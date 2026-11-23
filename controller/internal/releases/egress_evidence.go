@@ -35,7 +35,7 @@ type EgressObservation struct {
 
 func (s *Service) RecordEgressObservation(ctx context.Context, r EgressObservation) error {
 	now := s.options.Now()
-	if !r.NodeID.Valid() || !r.NodeRevision.Valid() || !r.DNS.Valid() || !r.Target.Valid() || !r.SourceIP.IsValid() || !r.Probe.IsValid() || r.Probe.Port() == 0 || !slices.Contains(s.options.EgressProbes, r.Probe) || r.ObservedAt.After(now) || r.ObservedAt.Before(now.Add(-time.Minute)) || !r.ExpiresAt.After(now) || r.ExpiresAt.After(r.ObservedAt.Add(2*time.Minute)) {
+	if !r.NodeID.Valid() || !r.NodeRevision.Valid() || !r.DNS.Valid() || !r.Target.Valid() || !r.SourceIP.IsValid() || !r.Probe.IsValid() || r.Probe.Port() == 0 || !slices.Contains(s.options.EgressProbes, r.Probe) || r.ObservedAt.After(now.Add(observationClockSkewTolerance)) || r.ObservedAt.Before(now.Add(-time.Minute)) || !r.ExpiresAt.After(now) || r.ExpiresAt.After(r.ObservedAt.Add(2*time.Minute)) {
 		return problem(domain.InvalidArgument)
 	}
 	snap, e := s.NodeSnapshot(ctx, r.NodeID)

@@ -36,7 +36,7 @@ type InventoryReport struct {
 
 func (s *Service) RecordInventory(ctx context.Context, r InventoryReport) error {
 	now := s.options.Now()
-	if !r.NodeID.Valid() || !r.NodeRevision.Valid() || r.ObservedAt.After(now) || r.ObservedAt.Before(now.Add(-5*time.Minute)) || !r.ExpiresAt.After(now) || r.ExpiresAt.After(r.ObservedAt.Add(10*time.Minute)) || len(r.Sockets) == 0 || len(r.Sockets) > 32 {
+	if !r.NodeID.Valid() || !r.NodeRevision.Valid() || r.ObservedAt.After(now.Add(observationClockSkewTolerance)) || r.ObservedAt.Before(now.Add(-5*time.Minute)) || !r.ExpiresAt.After(now) || r.ExpiresAt.After(r.ObservedAt.Add(10*time.Minute)) || len(r.Sockets) == 0 || len(r.Sockets) > 32 {
 		return problem(domain.InvalidArgument)
 	}
 	b := emptyV2(r.NodeID, r.NodeRevision, 1, r.DNS)

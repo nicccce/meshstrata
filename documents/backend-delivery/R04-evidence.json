@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-23",
+  "timezone": "Asia/Shanghai",
+  "session": "01a202cc-5c7e-7013-bc20-d69fae65fc8c",
+  "baseCommit": "7ff4f40f706d70a56387f40af62a2cd1e63f2952",
+  "scope": "User-authorized bounded clock tolerance repair and subsequent separately dispatched cross-host retest; no next product phase",
+  "repair": {
+    "futureClockLeadToleranceSeconds": 1,
+    "appliesTo": [
+      "inventory",
+      "egress observations"
+    ],
+    "reportedTimesUnchanged": true,
+    "absoluteExpiryNotExtended": true,
+    "pastFreshnessLimitsUnchanged": true,
+    "sessionRevisionDNSPinTargetProbeInterfaceFencesUnchanged": true,
+    "noSleep": true,
+    "noHostClockChange": true,
+    "externalAcceptanceBudgetsUnchanged": true
+  },
+  "tests": {
+    "oldCode": "red: +5ms and +1s inventory rejected with INVALID_ARGUMENT",
+    "newCode": "green: real gateway/SQLite accepts +5ms/+1s and preserves observed_at/expires_at; >1s, expired, stale, oversized TTL, old session/node/DNS/target bindings rejected",
+    "targetedPackages": [
+      "controller/internal/releases",
+      "controller/internal/control",
+      "agent/internal/control"
+    ],
+    "targetedTestAndVetExit": 0,
+    "initialBroaderRun": "releases passed; control httptest loopback sockets denied by sandbox; approved rerun passed, original log preserved"
+  },
+  "sourceSHA256": {
+    "controller/internal/releases/egress_evidence.go": "9001cac7aa96e5aa62c0f941bdabaf5d10e6763392e4441a9556074da59a1479",
+    "controller/internal/releases/infrastructure.go": "c2a00db2ef84ae560a8861f34febe8ae6487c1af024ec8cf2819c9203388972c",
+    "controller/internal/releases/observation_time.go": "a4bb03362d62395919759ff9145a75f2cc4b5779d0522143da4aa2e29c3c6beb",
+    "controller/internal/releases/observation_time_test.go": "264ee040a8afdf0197aabbab5aa611381aedda14f7018fb1d88bd931a3d40526",
+    "scripts/integration/r04/build.sh": "1b995a5cd7e8ed485dd06396cbc77c941ea583c649ba064605a50ed626d8ef23",
+    "scripts/integration/r04/README.md": "63d983cf094e1baa8175d0774fa4a430d123362dd59feb679d2415e6a69a9b3b"
+  },
+  "privateEvidence": [
+    {
+      "path": "/root/meshstrata/.local/r04/clock-skew-red.log",
+      "sha256": "65180d983fc01bf33e7583e74f1e8159287257120d5d9d3217afb00f6f7dc2c6"
+    },
+    {
+      "path": "/root/meshstrata/.local/r04/clock-skew-green.log",
+      "sha256": "a7e968515252b1b6cfc0d788ebd4ce9ae2a772013f38921d0723a7cc6a082db3"
+    },
+    {
+      "path": "/root/meshstrata/.local/r04/targeted-checks.log",
+      "sha256": "9ac714dd7229b34bcea9111772c6ffa3511f7b3b6beb48c6e4204e67231a616e"
+    },
+    {
+      "path": "/root/meshstrata/.local/r04/targeted-checks-approved.log",
+      "sha256": "b3589fd325311712d070b23996777855672fcc1116f781d1467c378e21654e10"
+    }
+  ],
+  "portPrecheck": {
+    "privateEvidenceRoot": "/root/meshstrata/.local/r04-network-20261122-132025",
+    "allTwelveEchoesPassed": true,
+    "ports": [
+      "Ubuntu TCP29443",
+      "Ubuntu TCP29444",
+      "Ubuntu TCP29445",
+      "Ubuntu UDP29443"
+    ],
+    "cleanup": "owned private roots removed; listener baselines identical",
+    "freshRetestStillRequired": "Dedicated new cross-host run must repeat fresh port/host preflight on its test date"
+  },
+  "crossHost": {
+    "status": "pending_independent_T03_R02",
+    "productCommitBinding": "Final committed product and full-commit release manifest; no uncommitted candidate substitution",
+    "minimumCases": [
+      "fresh cold/reconnect inventory in both directions",
+      "fresh SOCKS5 correct-first in both directions",
+      "same-node HTTP cleanup/archive then SOCKS5 wrong/new correct Pin/current/traffic in both directions",
+      "Node Default exact task/artifact/confirmed facts and retained/new traffic across both restarts",
+      "original R01 r09 layout independently retained once",
+      "complete original R03 publication history using sufficient explicitly declared non-overlapping test pools; offline expiry12s and delete cleanup90s",
+      "bidirectional shared suffix/different policy Pin and last reference real release",
+      "full generated-secret scan and host preservation/cleanup"
+    ]
+  },
+  "originalReportsSHA256": {
+    "R03.md": "ff5f4100e5789b2a21ffe1f53badcedf5287cd715429aca5949d07f6c7331cb8",
+    "R03-evidence.json": "8f18acfb9ce1335c37b2fd54e3f470bcf1855d8e40624b2c422f442cc430f884",
+    "T03.md": "6570a4cfa7d68c587a74287ce96f27c65ceba63c9769d5f8d459fd565a0e299c",
+    "T03-evidence.json": "641883fd309a231eecb47a2536d9ad01c14882697ddda5736d9d66471177e1be",
+    "T03-R01.md": "3492eecbd8cba6cebb7e38d3284ad1d257f64ac234a4e7545318f03d2ca56e25",
+    "T03-R01-evidence.json": "4a89b6c95b175070a2ff52d2242439d124570f05fbe02de7a7cd737009d2d5ca"
+  },
+  "unchanged": [
+    "T02 partial/interrupted and protected untracked paths untouched",
+    "migrations001-011 frozen;012-021 reserved",
+    "frontend demo/no stage4; no wire/schema change",
+    "no prior failures erased; R03-L01 and R01 r05/r09 not declared fixed by clock tolerance"
+  ]
+}

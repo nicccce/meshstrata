@@ -156,3 +156,7 @@ R03补充：完整make check/页面门禁通过，但完整I03-C CLI在到期后
 固定产品`a9398959b19cc5ffa0ab71e8a03efbe73aa14aa8`；报告提交以本轮最终回复/Git另记。13阶段按验收性质5pass/5fail/3blocked（runner原始5pass/8fail）。双方向冷库存及Node Default精确原task/artifact跨正常双端重启通过；Ubuntu fresh SOCKS5及正向共享/Pin隔离/最后引用回收通过。Alpine出口观察有三次持久化INVALID_ARGUMENT/负age_ms；Ubuntu HTTP清理后SOCKS5观察仍失败；正向完整历史HTTP入口task验证RELEASE_FAILED。额外Ubuntu TCP29443–29445/UDP29443本机成功而Alpine→Ubuntu超时，阻断反向三跳/共享；未改网络、未重跑失败。r11助手变量错误只以r13单次新状态补证，原记录保留。
 
 F01本轮冷首次观察通过、原根因未唯一证明；F02完整顺序阻断、F03仍失败；F04本轮精确路径双方向通过、原根因未唯一证明；R03-L01在前置失败/网络阻塞处未到达，保留未关闭，不用短lifecycle替代。报告也明确重连新鲜采样及初始管理员会话字面秘密扫描的助手覆盖缺口。260份远端+32份本地日志对记录秘密模式零匹配；两端九项摘要复核，原监听/PID/服务/路由/DNS/OOM保持，远端唯一私有根已精确删除，本地原始证据保留。只提交测试助手/脱敏报告与登记，原T03/R03四文件不变，T02 partial/interrupted及保护草稿不动；001–011冻结、012–021预留，前端demo。交付后停止，不自动派修复或阶段四。详见[T03-R01报告](backend-delivery/T03-R01.md)及[证据](backend-delivery/T03-R01-evidence.json)。
+
+## 2026-11-23｜R04 观察时钟容差
+
+用户明确授权继续测试并自行判断毫秒级时间戳问题。库存与出口观察增加最多1秒未来时钟容差，原时间窗/TTL/过期、session/revision/DNS/target等约束不变；真实SQLite定点红/绿及releases/control/Agent control测试和vet通过，沙箱socket失败及获批重跑分别留证。Ubuntu指定额外TCP/UDP端口先前12次回显成功，新专用多机轮仍需重新预检。完整历史将区分原3端口布局与足够且不重叠的正常测试布局；不以容差修复宣称r05/r09/R03-L01已关闭。见[R04](backend-delivery/R04.md)、[证据](backend-delivery/R04-evidence.json)。产品修复提交后构建固定产物，再按既有要求另开T03-R02专用测试会话；不进入阶段四，原记录、T02保护草稿和迁移冻结保持。
