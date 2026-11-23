@@ -202,6 +202,12 @@ func (s *Service) requestObservation(ctx context.Context, node domain.ID, target
 	if e != nil {
 		return nil, e
 	}
+	// A one-shot target probe cannot be persisted against stale inventory.
+	// Let the real inventory refresh finish before opening credentials or
+	// consuming the observation slot; callers can retry this admission state.
+	if target != nil && (p.Observation == nil || !p.Observation.Current) {
+		return nil, problem("OBSERVATION_UNAVAILABLE")
+	}
 	key, e := domain.NewID("observation")
 	if e != nil {
 		return nil, e

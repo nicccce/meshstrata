@@ -96,19 +96,24 @@ type Listener struct {
 	Reality     *Reality          `json:"reality-config,omitempty"`
 }
 
-// Hy2 uses a mapping for users; the remaining protocols use a sequence.
+// Hy2 uses a mapping for users. Shadowsocks must explicitly disable UDP:
+// the pinned kernel defaults to UDP enabled when the field is omitted.
 func (l Listener) MarshalJSON() ([]byte, error) {
 	type plain Listener
 	b, err := json.Marshal(plain(l))
 	if err != nil {
 		return nil, err
 	}
-	if l.Type != "hysteria2" {
+	if l.Type != "hysteria2" && l.Type != "shadowsocks" {
 		return b, nil
 	}
 	var m map[string]any
 	_ = json.Unmarshal(b, &m)
-	m["users"] = l.HyUsers
+	if l.Type == "hysteria2" {
+		m["users"] = l.HyUsers
+	} else {
+		m["udp"] = l.UDP
+	}
 	return json.Marshal(m)
 }
 func (l *Listener) UnmarshalJSON(b []byte) error {

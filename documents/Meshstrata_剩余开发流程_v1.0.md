@@ -167,3 +167,7 @@ F01本轮冷首次观察通过、原根因未唯一证明；F02完整顺序阻�
 固定产品 `805d79e2c0c9869f55977da6bc8812dfd79b58e3`，报告提交另记、仅本地保留不推送。13阶段按验收性质8pass/2fail/3blocked（runner8pass/3fail，另2个网络前置产品not_run）。双向新鲜观察、fresh SOCKS5及精确原任务跨正常双端重启通过；Alpine完整HTTP→SOCKS5顺序/旧策略过滤与反向三节点完整共享通过。Ubuntu顺序仍在新正确SOCKS5 current30s失败；原r09布局再次HTTP入口RELEASE_FAILED，根因未唯一定位。扩展历史池TCP28447–28455双向、Alpine→Ubuntu TCP29446–29452超时，R03-L01后段未到达/未关闭。正向共享第三订阅其实confirmed，之后下载链接HTTPS重置，归传输阻断，不误报task失败、不重跑；反向共享独立完整通过。
 
 原指定额外TCP29443–29445/UDP29443本轮预检通过。共享首次执行前另登记足够无重叠布局（额外Ubuntu仅SS2022），不替代完整历史。332份远端/最终本地日志对记录秘密/私有材料零匹配，初始cookie/CSRF已记录；13个远端状态根与固定产物副本根精确清理，原监听/PID/start/服务/路由/DNS/OOM保持。只写测试工具、脱敏报告与登记；原报告不改，T02保护草稿不动，迁移冻结、前端demo及GUI/TUN/IPv6/DNS/业务UDP/T07与延期矩阵保持。完成后停止，不自动修复/派发下一阶段。见[报告](backend-delivery/T03-R02.md)、[证据](backend-delivery/T03-R02-evidence.json)。
+
+## 2026-11-23｜R05 库存接纳与SS UDP
+
+R04独立T03-R02已提交af171b8：8pass/2fail/3blocked，时钟相关路径通过、Ubuntu顺序和原r09仍失败。隔离定点已复现并修正：出口validate须先有current库存，SS必须显式udp=false以覆盖锁定核默认true；真实DB/AEAD红绿、相关7包test/vet及实际锁定核端口占用对照通过，合入源SHA与已测副本一致。用户补开TCP28446–28447后双机8次回显通过，下一专用轮按五槽正常池验证完整历史。原失败/HTTPS重置及R03-L01仍待新产物证据，不混写R02结果，不进入阶段四。见[R05](backend-delivery/R05.md)、[证据](backend-delivery/R05-evidence.json)。

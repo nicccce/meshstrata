@@ -13,7 +13,6 @@ import (
 	"strconv"
 	"strings"
 
-	channel "github.com/nicccce/meshstrata/controller/internal/control"
 	"github.com/nicccce/meshstrata/controller/internal/egress"
 	"github.com/nicccce/meshstrata/controller/internal/releases"
 	"github.com/nicccce/meshstrata/controller/internal/routes"
@@ -29,6 +28,11 @@ import (
 	"github.com/nicccce/meshstrata/internal/secretstore"
 )
 
+// observationChannel keeps connection/session ownership in the control server.
+type observationChannel interface {
+	ObserveV2(context.Context, domain.ID, control.ObservationRequestV2) error
+}
+
 type Service struct {
 	Cipher        secretstore.Cipher
 	DB            storage.Database
@@ -39,7 +43,7 @@ type Service struct {
 	Subscriptions *subscriptions.Service
 	Client        stage3.ClientBuilder
 	Releases      *releases.Service
-	Channel       *channel.Server
+	Channel       observationChannel
 }
 
 func problem(code domain.ErrorCode) error { return &domain.Problem{Code: code} }

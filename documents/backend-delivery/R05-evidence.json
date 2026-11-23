@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-23",
+  "timezone": "Asia/Shanghai",
+  "session": "01a202cc-5c7e-7013-bc20-d69fae65fc8c",
+  "baseCommit": "af171b88cf9bc4d709a3dc0e393350780516d69c",
+  "testedIsolatedSourceBase": "805d79e2c0c9869f55977da6bc8812dfd79b58e3",
+  "scope": "User-authorized follow-up fixes for two reproduced normal-path defects; cross-host releases kept separate",
+  "findings": [
+    {
+      "id": "R05-P01",
+      "issue": "one-shot egress validation admitted before current inventory, then persistence fenced it and the fresh unpublished target was not selected by background refresh",
+      "evidence": "T03-R02 r05 revision5 egress REVISION_CONFLICT at07:27:59Z followed by inventory revision5 recorded07:28:00Z; SQL refresh requires live policy plus prior observation",
+      "fix": "existing OBSERVATION_UNAVAILABLE admission response before opening credentials or consuming slot while inventory is not current",
+      "bindingsPreserved": true,
+      "validation": "real SQLite and real AEAD; mocked ObserveV2 delivery boundary only; missing/old/expired/wrong DNS inventory rejected409 without decrypt/send; fresh inventory delivers exact request Pin/revision and private auth with HTTP202"
+    },
+    {
+      "id": "R05-P02",
+      "issue": "SS udp=false omitted by omitempty, so the locked kernel defaults UDP on and may collide with another UDP listener despite declared TCP-only service",
+      "sources": [
+        "https://github.com/MetaCubeX/mihomo/blob/v1.19.33/listener/parse.go#L73",
+        "https://github.com/MetaCubeX/mihomo/blob/v1.19.33/listener/sing_shadowsocks/server.go#L130"
+      ],
+      "fix": "force explicit UDP bool only for shadowsocks in Listener.MarshalJSON; preserve other protocol shapes",
+      "validation": "actual producer + locked Mihomo + owned UDP occupancy: legacy omitted no owned TCP listener, explicit false owned TCP listener; both kernels stay alive; enabled flag remains true in serializer regression",
+      "originalIncidentScope": "T03-R01/R02 original r09 attempted HTTP entry29443 while Hy2UDP29443 existed, but no original bind error was retained; mechanism reproduced, unique incident closure awaits same-prefix fresh remote test"
+    }
+  ],
+  "redGreen": {
+    "redExit": 1,
+    "greenExit": 0,
+    "redBaseline": "UDP producer unchanged; business dependency narrowed to its existing ObserveV2 capability to mock transport, no admission behavior change",
+    "targetedTestAndVetExit": 0,
+    "packages": [
+      "internal/mihomo/...",
+      "agent/internal/mihomo",
+      "agent/internal/runtime",
+      "internal/control",
+      "controller/internal/business",
+      "controller/internal/releases"
+    ],
+    "appliedSourceHashesEqualTestedSnapshot": true
+  },
+  "kernelProof": {
+    "path": "/root/meshstrata/.local/r05/udp-20261123-075807/result.json",
+    "sha256": "a7cea13830e3b8aff1cbc3127229e8cb8f1cee0046829a58f5b5891f6038b6c4",
+    "result": {
+      "kernel_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+      "producer_sha256": "3d5a01ae954742d8a2bf9d2de92c70d2040c40fb14c6d0961139b7ceb0ba411b",
+      "rows": [
+        {
+          "mode": "legacy-omitted",
+          "owned_tcp_listening": false,
+          "kernel_alive": true,
+          "config_sha256": "a605743bdb44a6699af24c9551eccecb6879ed0771657d37cfca42faeec9573c"
+        },
+        {
+          "mode": "producer-explicit",
+          "owned_tcp_listening": true,
+          "kernel_alive": true,
+          "config_sha256": "a1f6e662488bf07ab4218a863a7a3cb06cb196b2637a3cdfab39f8a7143f6546"
+        }
+      ],
+      "log_scan": {
+        "files": 3,
+        "patterns": 7,
+        "findings": 0
+      },
+      "cleanup": "owned PIDs stopped and IPC directory removed"
+    }
+  },
+  "privateEvidence": [
+    {
+      "path": "/root/meshstrata/.local/r05-candidate/red.log",
+      "sha256": "6ae2ebc53867c02095d82038947cf5e453aa9cf49617b44cd5a816d6af02b004"
+    },
+    {
+      "path": "/root/meshstrata/.local/r05-candidate/green.log",
+      "sha256": "f816452c78c88da4e7954dba659b7c8a4585f84b5c264ec8bb84dc0b5d11b414"
+    },
+    {
+      "path": "/root/meshstrata/.local/r05-candidate/targeted-checks.log",
+      "sha256": "d3479b5963f65acba9d8537960fb3ea5337f40fb0abf747a93f040b081e7a11a"
+    },
+    {
+      "path": "/root/meshstrata/.local/r05-candidate/targeted-checks.json",
+      "sha256": "5bc26bccee7cbd136f103c55808da7171f59e8b70e92ee9df64aea00568348d8"
+    },
+    {
+      "path": "/root/meshstrata/.local/r05-candidate/verification.json",
+      "sha256": "aeb439d329be18d06b0c36d386fa6ce0c2360d7c99ec3937504f873c0b2f257c"
+    },
+    {
+      "path": "/root/meshstrata/.local/r05-candidate/verified.patch",
+      "sha256": "0a3291e2efa5ee3917095ea5e546cf23b9fcae7b760a66d378bbab931d0d74dc"
+    }
+  ],
+  "invalidDiagnosticAttempts": [
+    {
+      "root": "/root/meshstrata/.local/r04/udp-contract-20261123-072254",
+      "reason": "diagnostic Go input names invalid; kernel not launched"
+    },
+    {
+      "root": "/root/meshstrata/.local/r04/udp-contract-20261123-072414",
+      "reason": "diagnostic DNS mode empty; both configs rejected before listening"
+    },
+    {
+      "root": "/root/meshstrata/.local/r04/udp-contract-20261123-072604",
+      "reason": "diagnostic numeric DNS defaults missing; both configs rejected before listening"
+    }
+  ],
+  "validPriorKernelContrasts": [
+    "/root/meshstrata/.local/r04/udp-contract-20261123-072635/result.json",
+    "/root/meshstrata/.local/r05-candidate/snapshot/.local/udp-contract-20261123-074824/result.json"
+  ],
+  "ports": {
+    "userConfirmedNewOpening": true,
+    "privateEvidence": "/root/meshstrata/.local/r05-network-20261123-075619/result.json",
+    "sha256": "152e34284152044f25022e206fbb98393dd5e7d2f34cef99fd0f770c483c17d8",
+    "checks": 8,
+    "allPassed": true,
+    "ports": [
+      "TCP28446",
+      "TCP28447"
+    ],
+    "directions": [
+      "Ubuntu/Alpine loopback",
+      "Ubuntu->Alpine",
+      "Alpine->Ubuntu"
+    ],
+    "cleanup": "both exact probe roots removed; listeners identical",
+    "nextLayout": "normal TCP28443-28447; Hy2UDP28446; extra Ubuntu TCP29444-29445 with Hy2UDP29443; all actual endpoints to be rechecked before fresh product cases"
+  },
+  "sourceSHA256": {
+    "internal/mihomo/config.go": "3d5a01ae954742d8a2bf9d2de92c70d2040c40fb14c6d0961139b7ceb0ba411b",
+    "internal/mihomo/udp_serialization_test.go": "f3c6f5d51a741d4e4fe87e79e14eabff593f56a7c8932c2e567e3446e5c75322",
+    "controller/internal/business/http.go": "aa5b917f6d8eaa8aa9b5502e2537ec4dec85ec79a5bc8551ea723e8440eda85d",
+    "controller/internal/business/nodes.go": "9addbb38e7155848fadff195c5a36b487f98b3c9425991a09516826bc42d8b30",
+    "controller/internal/business/observation_admission_test.go": "29aa873cc9d9d86cb3535ff616175cf9dec4528b8c634e8b89a02ac45308985d",
+    "scripts/integration/r05/udp_contract.py": "878ddffd49fc7ddb4305c120915566d46bc0b896fd97f664c90eec4c4b766924",
+    "scripts/integration/r05/build.sh": "5fa3ba8b3fb49203cff95dc1e2bb9d09b9d84b54677978ec5a7000fe1c2fe010",
+    "scripts/integration/r05/README.md": "1604fe423f3dccb8f5d4beee2417b5b41901ed0882cd633cec865523e656ac3f"
+  },
+  "crossHost": {
+    "status": "pending_independent_T03_R03",
+    "productCommitBinding": "final Git product commit and its separate immutable manifest",
+    "previousTestCommit": "af171b88cf9bc4d709a3dc0e393350780516d69c",
+    "noMixing": "R02 tested805 only; isolated R05 work changed no R02 release or live source until its final commit/stop"
+  },
+  "previousReportsSHA256": {
+    "T03.md": "6570a4cfa7d68c587a74287ce96f27c65ceba63c9769d5f8d459fd565a0e299c",
+    "T03-evidence.json": "641883fd309a231eecb47a2536d9ad01c14882697ddda5736d9d66471177e1be",
+    "R03.md": "ff5f4100e5789b2a21ffe1f53badcedf5287cd715429aca5949d07f6c7331cb8",
+    "R03-evidence.json": "8f18acfb9ce1335c37b2fd54e3f470bcf1855d8e40624b2c422f442cc430f884",
+    "T03-R01.md": "3492eecbd8cba6cebb7e38d3284ad1d257f64ac234a4e7545318f03d2ca56e25",
+    "T03-R01-evidence.json": "4a89b6c95b175070a2ff52d2242439d124570f05fbe02de7a7cd737009d2d5ca",
+    "R04.md": "7519a626cf10946d3387e14edeaec16c6fb39a7c80c4613e5d3682552cf12037",
+    "R04-evidence.json": "a225aad5025330d6e3c6ad6542514e50352ef31db4081a85e60b93f6775f63aa",
+    "T03-R02.md": "989b072603775d03cbe80d4ccc52b060af9f044fdc78de3492a17a745a6edefd",
+    "T03-R02-evidence.json": "ac85d8a07da9b647acfa3140e4f823108d55a12cb5aa07e236b583a89acb2bcb"
+  },
+  "unchanged": [
+    "R04 bounded1s future tolerance and all expiry/session/revision/Pin/probe/interface fences",
+    "no migrations/schema/control wire/frontend changes",
+    "original failures not erased; R03-L01 not yet reached",
+    "T02 partial/interrupted and protected drafts untouched"
+  ]
+}
