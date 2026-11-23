@@ -160,3 +160,10 @@ F01本轮冷首次观察通过、原根因未唯一证明；F02完整顺序阻�
 ## 2026-11-23｜R04 观察时钟容差
 
 用户明确授权继续测试并自行判断毫秒级时间戳问题。库存与出口观察增加最多1秒未来时钟容差，原时间窗/TTL/过期、session/revision/DNS/target等约束不变；真实SQLite定点红/绿及releases/control/Agent control测试和vet通过，沙箱socket失败及获批重跑分别留证。Ubuntu指定额外TCP/UDP端口先前12次回显成功，新专用多机轮仍需重新预检。完整历史将区分原3端口布局与足够且不重叠的正常测试布局；不以容差修复宣称r05/r09/R03-L01已关闭。见[R04](backend-delivery/R04.md)、[证据](backend-delivery/R04-evidence.json)。产品修复提交后构建固定产物，再按既有要求另开T03-R02专用测试会话；不进入阶段四，原记录、T02保护草稿和迁移冻结保持。
+
+
+## 2026-11-23｜T03-R02 独立双平台复验
+
+固定产品 `805d79e2c0c9869f55977da6bc8812dfd79b58e3`，报告提交另记、仅本地保留不推送。13阶段按验收性质8pass/2fail/3blocked（runner8pass/3fail，另2个网络前置产品not_run）。双向新鲜观察、fresh SOCKS5及精确原任务跨正常双端重启通过；Alpine完整HTTP→SOCKS5顺序/旧策略过滤与反向三节点完整共享通过。Ubuntu顺序仍在新正确SOCKS5 current30s失败；原r09布局再次HTTP入口RELEASE_FAILED，根因未唯一定位。扩展历史池TCP28447–28455双向、Alpine→Ubuntu TCP29446–29452超时，R03-L01后段未到达/未关闭。正向共享第三订阅其实confirmed，之后下载链接HTTPS重置，归传输阻断，不误报task失败、不重跑；反向共享独立完整通过。
+
+原指定额外TCP29443–29445/UDP29443本轮预检通过。共享首次执行前另登记足够无重叠布局（额外Ubuntu仅SS2022），不替代完整历史。332份远端/最终本地日志对记录秘密/私有材料零匹配，初始cookie/CSRF已记录；13个远端状态根与固定产物副本根精确清理，原监听/PID/start/服务/路由/DNS/OOM保持。只写测试工具、脱敏报告与登记；原报告不改，T02保护草稿不动，迁移冻结、前端demo及GUI/TUN/IPv6/DNS/业务UDP/T07与延期矩阵保持。完成后停止，不自动修复/派发下一阶段。见[报告](backend-delivery/T03-R02.md)、[证据](backend-delivery/T03-R02-evidence.json)。
