@@ -454,3 +454,12 @@ R04独立T03-R02已提交af171b8：8pass/2fail/3blocked，时钟相关路径通�
 原三槽前缀第四Hy2路线publish409 REVISION_CONFLICT，未到原HTTP TCP29443/Hy2UDP29443共存点；正向共享新完整策略Pin路线同样publish409，未到旧“第三订阅confirmed后download-link HTTPS-reset”位置，两项原记录不追认闭合。反向完整历史最小五槽45项预检中仅Alpine→Ubuntu TCP28447超时，产品not_run；不重试或扩大端口池，没有泛开端口要求。新问题T03-R03-F01（发布接纳冲突）、F02（最终内部端口释放）、N01（单次必要路径超时）及证据边界分别登记。
 
 18次冷库存最长8.994s；原55/50/30/90、24s客户端及12s到期预算保持。593份远端/最终本地助手日志对记录秘密编码和私有材料零匹配；初始cookie/CSRF已捕获，交付另扫描。11个远端状态根和两端固定产物seed已精确删除，九项摘要一致，原监听/PID/start/服务/路由/resolver/OOM保持。原报告/工具字节、T02 partial/interrupted与保护草稿、迁移冻结及前端demo保持。仅交付测试工具/脱敏报告/状态文档后停止，不修产品、不派新聊天、不发消息或进入阶段四。详见[报告](backend-delivery/T03-R03.md)、[证据](backend-delivery/T03-R03-evidence.json)。
+
+
+## 2026-11-24｜T03-R04 反向完整历史补测
+
+固定产品 `d1d49dd474bee28787f251514078910d1f375b73`；本次执行/报告均2026-11-24，独立本地报告提交、不推送。仅补做R03 r09旧product not_run路径：1新状态0pass/1fail/0blocked，45/45必要网络预检通过。Alpine Controller/Ubuntu首节点/Alpine中间节点/额外Ubuntu，真实客户端Ubuntu；四协议/wrongpin、保留多跳与HTTP/SOCKS5历史、provider/双身份/reset/renew/重加/规则采用/正常双端重启完整通过。离线45s到期拒绝5.592537s≤12，恢复后过期身份删除cleanup8.666s≤90，其他身份存量继续、重复删除稳定。
+
+最终11订阅及11入口revoked、15操作cleanup confirmed，八路线归档回执cleanup pending；Ubuntu首节点池重绑通过，Alpine中间owned kernel PID2821/start215355149在90s后仍持有TCP28443/28444（FD7/inode240759、FD10/inode240945，Unix peer PID一致），记T03-R04-F01，扩展旧T03-R03-F02平台范围。额外Ubuntu最终重绑依赖停止。公开history仍published，38任务succeeded不能证明内部link清零；公开API无retiring-link投影，未使用业务SQL，唯一根因未定位。R03-L01双向核心历史阳性但整体未关闭，旧Ubuntu残留、发布409、原同号端口前缀和HTTPS-reset问题不追认闭合，R03原7pass/3fail/1blocked不改。
+
+助手准备错误断言（commit字符串计数）在网络/产品启动前留证后改为JSON字段校验，只继续未执行的Alpine传输；网络和产品各一次，无失败例重跑。417份日志记录秘密编码/私有材料零匹配，精确交付另扫描；两端状态根精确删除、无seed，正常stop-runtime均0且不算产品cleanup通过。九项SHA/COMMIT/实际双CLI核验，原监听/PID/start/服务/路由/resolver/OOM保持。旧报告/助手99个保护摘要不变、T02保护/迁移冻结/前端demo及未验边界保持。只提交报告/助手与登记后停止，不修产品/推送/派新聊天/发消息/进下一阶段。见[报告](backend-delivery/T03-R04.md)、[证据](backend-delivery/T03-R04-evidence.json)。
