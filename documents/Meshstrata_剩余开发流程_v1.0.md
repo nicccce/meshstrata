@@ -189,3 +189,12 @@ R04独立T03-R02已提交af171b8：8pass/2fail/3blocked，时钟相关路径通�
 最终11订阅及11入口revoked、15操作cleanup confirmed，八路线归档回执cleanup pending；Ubuntu首节点池重绑通过，Alpine中间owned kernel PID2821/start215355149在90s后仍持有TCP28443/28444（FD7/inode240759、FD10/inode240945，Unix peer PID一致），记T03-R04-F01，扩展旧T03-R03-F02平台范围。额外Ubuntu最终重绑依赖停止。公开history仍published，38任务succeeded不能证明内部link清零；公开API无retiring-link投影，未使用业务SQL，唯一根因未定位。R03-L01双向核心历史阳性但整体未关闭，旧Ubuntu残留、发布409、原同号端口前缀和HTTPS-reset问题不追认闭合，R03原7pass/3fail/1blocked不改。
 
 助手准备错误断言（commit字符串计数）在网络/产品启动前留证后改为JSON字段校验，只继续未执行的Alpine传输；网络和产品各一次，无失败例重跑。417份日志记录秘密编码/私有材料零匹配，精确交付另扫描；两端状态根精确删除、无seed，正常stop-runtime均0且不算产品cleanup通过。九项SHA/COMMIT/实际双CLI核验，原监听/PID/start/服务/路由/resolver/OOM保持。旧报告/助手99个保护摘要不变、T02保护/迁移冻结/前端demo及未验边界保持。只提交报告/助手与登记后停止，不修产品/推送/派新聊天/发消息/进下一阶段。见[报告](backend-delivery/T03-R04.md)、[证据](backend-delivery/T03-R04-evidence.json)。
+
+
+## 2026-11-24｜R06 定点修复与下一独立复验
+
+R06沿用R05产品及最新两轮报告，在当前checkout串行修复内部退休兄弟链路相互阻断、同一publication的HTTP/worker接纳自竞争。旧R05归档组件稳定红、新真实SQLite/AEAD回归绿；完整make check、固定Mihomo、双CLI/SQLite烟测、页面/i18n通过。普通CLI新策略Pin第三订阅已实际下载/转发、同号Hy2UDP与HTTP/SS TCP及共享存量流保护通过；最终完整历史回收/重启结果、扫描与精确SHA以[R06](backend-delivery/R06.md)/[证据](backend-delivery/R06-evidence.json)为准。只本地提交并构建完整commit静态产物、不push、不SSH，不改旧跨机结论。
+
+下一步仍须主会话另派T03-R05专用双平台聊天：两方向原完整历史最后内部引用真实释放、原Hy2/HTTP同号前缀、新完整策略Pin发布→第三订阅完整下载转发→隔离回收、必要生命周期/原task精确重启。沿用55/50/30/90秒与12秒门槛，按R06矩阵先核验9项摘要及必要网络预检。R03-L01和原409/最终端口/HTTPS-reset记录不据本地结果追认关闭；无泛开端口、改时钟或重启机器依据。本轮交付后停止，不自动执行T03-R05或阶段四。T02保护、001–011冻结/012–021预留、前端demo及GUI/TUN/IPv6/公网三层DNS/接口/业务UDP/T07和扩展故障矩阵保持。
+
+R06本地最终事实补记：初始完整CLI例因助手对已revoked对象新键重复DELETE404保留fail，第一次继续的下游未启动准备失败也保留；同一私有历史下游优先普通恢复后，先证明两个中间/一个终端owned监听已恢复，再普通API完成14订阅清理和11路线归档。三节点池0.016/9.517/0.001秒真实重绑，kernel PID/start未变，后续正常Agent重启无复活；累计33日志/283实际秘密编码模式零匹配。按分段证据交付，不冒充无中断完整pass；跨机仍待独立T03-R05。

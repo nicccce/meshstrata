@@ -117,3 +117,21 @@ ORDER BY a.target_revision DESC LIMIT 1;
 SELECT * FROM b08_intents WHERE identity_key=?;
 -- name: I03Observation :one
 SELECT * FROM i03_egress_observations WHERE node_id=? AND node_revision=? AND target_digest=? AND dns_digest=?;
+
+-- name: I03InternalSendersPending :one
+SELECT EXISTS(
+ SELECT 1 FROM i03_link_fences f JOIN nodes sender ON sender.id=f.node_id
+ JOIN b04_artifacts a ON a.task_id=f.task_id AND a.node_id=f.node_id
+ JOIN b04_targets b ON b.task_id=a.task_id AND b.node_id=a.node_id
+ JOIN tasks t ON t.id=a.task_id JOIN task_nodes n ON n.task_id=a.task_id AND n.node_id=a.node_id
+ LEFT JOIN b04_node_state s ON s.node_id=a.node_id
+ WHERE f.link_id=sqlc.arg(link_id) AND sender.removed_at IS NULL AND (
+  (s.applied_revision=a.target_revision AND s.artifact_digest=a.target_digest)
+  OR t.state IN ('queued','running')
+  OR (b.fetched=1 AND n.rollback_state!='confirmed' AND (s.node_id IS NULL OR a.target_revision>s.applied_revision))
+ )) AS pending;
+
+-- name: I03InternalRetirementTask :one
+SELECT EXISTS(SELECT 1 FROM tasks t JOIN i03_v2_tasks v ON v.task_id=t.id
+ JOIN i03_target_links l ON l.task_id=t.id AND l.link_id=t.subject_id AND l.action='retire'
+ WHERE t.id=? AND t.kind='cleanup' AND v.entry_operation_id='') AS retirement;

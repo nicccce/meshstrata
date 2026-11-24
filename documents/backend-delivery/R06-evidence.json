@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-24",
+  "timezone": "Asia/Shanghai",
+  "session": "01a20ded-91a4-73e2-8f26-093a4265eb1f",
+  "requestedModel": "GPT-6.1 Sol / High; no independent runtime model inspection available",
+  "baseCommit": "d0f6684f564dc8949da1b2bfacd435e65542d042",
+  "oldProductCommit": "d1d49dd474bee28787f251514078910d1f375b73",
+  "branch": "codex/bootstrap-controller-agent",
+  "releaseCommitBinding": "The full Git commit containing R06 report/evidence; final reply and .local/stage3-artifacts/<fullcommit>/manifest.json bind actual release. Candidate CLI buildinfo is baseCommit, with exact tested overlays below; it is not the final release.",
+  "scope": {
+    "localOnly": true,
+    "push": false,
+    "ssh": false,
+    "remoteTest": false,
+    "worktree": false,
+    "newChat": false,
+    "subagent": false,
+    "crossChatMessage": false,
+    "stage4": false
+  },
+  "overall": "Two locally reproducible component defects fixed and gates passed; remote acceptance and unique retrospective attribution of both original publication409 remain open.",
+  "problems": [
+    {
+      "id": "P01",
+      "originalIssues": [
+        "T03-R03-F02",
+        "T03-R04-F01",
+        "R03-L01"
+      ],
+      "trigger": "final archive retires multiple internal siblings on the same owning node",
+      "cause": "cleanup retaining a different exact confirmed internal sibling was rejected because that sibling was already retiring/pending; worker never obtained the cleanup task",
+      "originalSafeTimeline": {
+        "path": "/root/meshstrata/.local/r06/original-safe-timeline.json",
+        "sha256": "e9f74f44210adb58c162ee6ac14d2609c4da66a208501585cded08b149f1c803"
+      },
+      "repair": "Only link retirement cleanup can carry a byte-equivalent confirmed sibling, preserving full Pin/Origin/base/session/receiver fences; normal sender artifacts must confirm removal before downstream retirement; permanent removed-node authorization semantics retained; physical release still follows confirmed cleanup",
+      "red": {
+        "path": "/root/meshstrata/.local/r06/p01-red-final.log",
+        "base": "d1d49dd474bee28787f251514078910d1f375b73",
+        "tests": [
+          "TestR06RetiringSiblings",
+          "TestR06SenderOrder"
+        ],
+        "result": "old siblings admission GRANT_ORIGIN_UNCERTAIN; old downstream admitted with current sender",
+        "testSHA256": "9de91419df03867bd0c7b1adef9c929de20d579536e2e9a3f92981c93c901054"
+      },
+      "green": "joint SQLite/AEAD regression, normal Controller reconstruction, offline pending, exact idempotency/history; full runtime tombstone and session suites; ordinary CLI full history and all-pool live rebind/restart",
+      "remoteConclusion": "Not closed until T03-R05 both directions reproduce the original full history and all three node pools really rebind within90s"
+    },
+    {
+      "id": "P02",
+      "originalIssues": [
+        "T03-R03-F01"
+      ],
+      "trigger": "HTTP and worker resume the same durable publication across its first gateway lookup and runtime revision advancement",
+      "cause": "the slower submitter can return REVISION_CONFLICT after the other submitter has accepted and confirmed that exact intent",
+      "originalFacts": "r07 node11->12; r10 three nodes5->6; preparation2 and route1 remained. r10 request start UTC08:41:20.177618; original r07 start was overwritten and not fabricated. Original collected task IDs exclude any unreturned new task; these facts do not uniquely prove the entire historical race.",
+      "repair": "per-publication in-process coordination through task binding, context cancellation and128 active-key limit; persistent exact task/plan/Pins/CAS remain authoritative; no CAS retry or Pin upgrade",
+      "red": {
+        "path": "/root/meshstrata/.local/r06/p02-red-gateway.log",
+        "base": "d1d49dd474bee28787f251514078910d1f375b73",
+        "test": "TestR06PublicationHTTPWorkerOverlap",
+        "boundary": "deterministic V2Session pause after real SubmitV2 initial task lookup; other ordinary ResumePublication and real result persistence finish first",
+        "testSHA256": "6600d7e0efd0cd600784460e07d49072f66570bae806f4b07cad1545f42d40c8"
+      },
+      "green": "both callers return one exact accepted task; repeated lost-response replay; inventory refresh and real user revision conflict; context-cancelled wait releases its slot; ordinary CLI new-policy third download and forwarding",
+      "remoteConclusion": "No unique retrospective closure of r07/r10, old HTTPS reset remains unlocated; T03-R05 must reach both prior blocked downstream positions"
+    }
+  ],
+  "componentBoundary": "real SQLite/AEAD/B06/B08/B04/worker contracts; joint fixtures simulate authenticated Agent delivery/results and inventory. Ordinary CLI evidence below uses real mTLS/kernel with no state injection.",
+  "candidateSourceManifest": {
+    "base": "d0f6684f564dc8949da1b2bfacd435e65542d042",
+    "overlay": {
+      "controller/internal/releases/retirement_v2.go": "2fa84c34ac66a6933b93e1411879389bdb705e3e15cf696bf4cf957b3c1933e9",
+      "controller/internal/releases/v2.go": "625c9a8aaa735349059b6375a0f47a7fedf34130297e87b7ffd43e20a0921fac",
+      "controller/internal/routes/publication.go": "bb6d4d7b6d0a857e661bd07147e5096afab74817d476ba7f2cddbf5b7b16236f",
+      "controller/internal/routes/service.go": "bbc883f5465f1bc33f3d1c0a2f034d46ab27fec24c04412a3d6e97201055c415",
+      "controller/internal/storage/dbgen/i03_gateway.sql.go": "4a5f469619d4678b1a719633a3e6402dec51fcf52202013aa08b11d95066517f",
+      "controller/internal/storage/queries/i03_gateway.sql": "d740c83ce80a584df70cc7bead4a94d06639b322d359c97215a7c28bf1bae760",
+      "controller/internal/releases/r06_retirement_test.go": "b201638121580db1e30f84a12be9326e87e11fbda6cc01a8b567b8e54e56c59e",
+      "controller/internal/releases/r06_publication_test.go": "6600d7e0efd0cd600784460e07d49072f66570bae806f4b07cad1545f42d40c8",
+      "controller/internal/routes/publication_lock.go": "77a8edca1898da9d9d9e6c586f83dc0baa1f6b151e8ae9005888fc34a6d88d73",
+      "controller/internal/routes/publication_lock_test.go": "ed0f28819c84e0641ea7df37f2b88e04d464e6320a35ce1386a25c8528d546f8"
+    }
+  },
+  "checks": [
+    {
+      "name": "affected packages test",
+      "result": "pass",
+      "packages": [
+        "controller/internal/releases",
+        "controller/internal/routes",
+        "controller/internal/business"
+      ],
+      "log": "affected-final-test.log"
+    },
+    {
+      "name": "final complete make check",
+      "result": "pass",
+      "log": "make-check-pages-approved.log",
+      "covers": [
+        "sqlc consistency",
+        "all archived+overlay Go test and vet",
+        "locked real Mihomo suites",
+        "embedded frontend/static dual CLI build",
+        "real process SQLite health shutdown smoke"
+      ]
+    },
+    {
+      "name": "pages/i18n",
+      "result": "pass",
+      "log": "make-check-pages-approved.log",
+      "routes": 19,
+      "scenarios": 6,
+      "modules": 12,
+      "bilingualMatchingKeys": 1990
+    },
+    {
+      "name": "initial complete gate",
+      "result": "failed_sandbox_socket_denied",
+      "log": "make-check-pages.log",
+      "followup": "normal require_escalated approval used for the same fixed candidate; no product validation softened"
+    }
+  ],
+  "ordinaryCLI": {
+    "initialFullHistory": {
+      "result": "fail",
+      "checks": [
+        "ordinary_controller_https_login_csrf",
+        "normal_agent_mtls_v2_observation",
+        "normal_agent_mtls_v2_observation",
+        "normal_agent_mtls_v2_observation",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "four_protocol_published_prefix_retained",
+        "http_correct_first_exact_pin_current_echo_and_negative_auth",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "http_actual_tcp_stopped_selected_exit_no_direct_fallback",
+        "existing_hy2_udp_and_http_ss_tcp_same_number_forwarded",
+        "socks5_wrong_auth_rejected_no_current_evidence",
+        "socks5_wrong_then_correct_exact_pin_current_echo_and_negative_auth",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "socks5_actual_tcp_stopped_selected_exit_no_direct_fallback",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "persistent_route_worker_publication",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "two_routes_same_full_suffix_share_one_owned_listener",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "new_policy_full_pin_third_subscription_download_forwarded",
+        "new_pin_cleanup_and_one_shared_reference_removal_preserve_other_stream",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "independent_provider_native_mihomo_https_fetch_actual_tcp",
+        "two_subscriptions_independent_credentials_ports_actual_tcp",
+        "reset_link_isolated_copy_after_refresh_proxy_identity_unchanged",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "renew_new_generation_old_client_rejected_other_subscription_live",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "route_remove_readd_new_identity_history_retained",
+        "reviewed_profile_adoption_next_download_same_entry_identity",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "controller_restart_persistent_subscription_intent_converges",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "agent_expiry_with_controller_offline_old_client_rejected",
+        "delete_download_revoked_real_cleanup_confirmed_other_subscription_live",
+        "outer_https_sensitive_malformed_methods_headers_no_redirect_no_token_echo",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "node_default_prepared_to_exact_confirmed_task_restart_digest_result_and_retained_stream"
+      ],
+      "binary_sha256": {
+        "controller": "4fd0b18cbf3ea3024e29ae990bf1cb653be415aff0572633aa7df503fb813c35",
+        "agent": "5e257e34b84d7053c1dd3eb8111b997e08b16abdea1d3734bbfa1d3799272e9b",
+        "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+      },
+      "versions": {
+        "controller": {
+          "component": "controller",
+          "version": "r06-candidate",
+          "commit": "d0f6684f564dc8949da1b2bfacd435e65542d042",
+          "build_time": "2026-11-24T14:38:26Z"
+        },
+        "agent": {
+          "component": "agent",
+          "version": "r06-candidate",
+          "commit": "d0f6684f564dc8949da1b2bfacd435e65542d042",
+          "build_time": "2026-11-24T14:38:26Z"
+        }
+      },
+      "scan": {
+        "log_files": 24,
+        "patterns": 267,
+        "findings": 0
+      },
+      "tool_sha256": "a66894a2a7d1230372d2ae329ca714196045fa35f3adfb9dd30178af8e903516",
+      "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+    },
+    "finalSameHistoryContinuation": {
+      "result": "pass",
+      "mode": "same_private_history_continuation",
+      "checks": [
+        "same_history_normal_recovery_restored_two_middle_and_one_terminal_owned_internal_listener",
+        "all_fourteen_subscription_cleanups_confirmed_eleven_route_archives_history_immutable",
+        "all_three_pools_rebound_with_same_owned_kernel_pid_start_after_product_cleanup",
+        "normal_agent_restart_after_cleanup_permanent_tombstones_no_pool_resurrection"
+      ],
+      "previous_result": "cli-c1.json remains fail",
+      "binary_sha256": {
+        "controller": "4fd0b18cbf3ea3024e29ae990bf1cb653be415aff0572633aa7df503fb813c35",
+        "agent": "5e257e34b84d7053c1dd3eb8111b997e08b16abdea1d3734bbfa1d3799272e9b",
+        "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+      },
+      "rebinds": [
+        {
+          "node_id": "node_e24856fb6a6fd7f18a0cc966dc9990bd",
+          "elapsed_seconds": 0.016
+        },
+        {
+          "node_id": "node_5cb65af4598ad86015378dea1bf53588",
+          "elapsed_seconds": 9.517
+        },
+        {
+          "node_id": "node_71c2adacc8e614b0e79f853817148abc",
+          "elapsed_seconds": 0.001
+        }
+      ],
+      "subscription_count": 14,
+      "route_count": 11,
+      "kernel_before": [
+        {
+          "node_id": "node_e24856fb6a6fd7f18a0cc966dc9990bd",
+          "owned": {
+            "pid": 664610,
+            "start": "183811476"
+          },
+          "ports": [
+            27000,
+            27002,
+            27004
+          ]
+        },
+        {
+          "node_id": "node_5cb65af4598ad86015378dea1bf53588",
+          "owned": {
+            "pid": 664559,
+            "start": "183810536"
+          },
+          "ports": [
+            10666,
+            10667
+          ]
+        },
+        {
+          "node_id": "node_71c2adacc8e614b0e79f853817148abc",
+          "owned": {
+            "pid": 664520,
+            "start": "183809736"
+          },
+          "ports": [
+            12816
+          ]
+        }
+      ],
+      "kernel_after": [
+        {
+          "node_id": "node_e24856fb6a6fd7f18a0cc966dc9990bd",
+          "owned": {
+            "pid": 664610,
+            "start": "183811476"
+          },
+          "ports": []
+        },
+        {
+          "node_id": "node_5cb65af4598ad86015378dea1bf53588",
+          "owned": {
+            "pid": 664559,
+            "start": "183810536"
+          },
+          "ports": []
+        },
+        {
+          "node_id": "node_71c2adacc8e614b0e79f853817148abc",
+          "owned": {
+            "pid": 664520,
+            "start": "183809736"
+          },
+          "ports": []
+        }
+      ],
+      "scan": {
+        "log_files": 33,
+        "patterns": 283,
+        "findings": 0
+      },
+      "tool_sha256": {
+        "local.py": "120b94a1937eb2bee565f69f9be7dab375fca460e191b5d23c3703509c544ad2",
+        "resume.py": "50b3a7719a826ebd5bc49e312feae0511d8cb7018e432a72f2aaa6cc0d26a3d5"
+      }
+    },
+    "status": "not an uninterrupted pass: initial harness-only duplicate DELETE404 retained; first continuation startup order failed before final cleanup; corrected downstream-first normal recovery restored the original owned listeners, then real cleanup/rebind and no-resurrection passed"
+  },
+  "ordinaryCLIDifferences": "single-host isolated loopback; private disjoint numeric pools; first node SS TCP/Hy2 UDP same number; multihop links SS2022. Not a claim of original remote29443 layout or Alpine coverage. Lifecycle uses unchanged I03-C/R03 ordinary primitives. Initial full flow has no SQL. Continuation uses an offline read-only index of public IDs and reuses the captured fixture login (read-only hash comparison, no credential/DB mutation); all state changes use ordinary production HTTP/worker. The imported expiry helper waits to expiry+1s then uses a12s wait; this is not a new precise elapsed-from-expiry measurement, and the strict cross-host<=12s criterion remains unchanged.",
+  "cliStageSummary": {
+    "total": 24,
+    "internalAdmissions": 5,
+    "internalReleases": 5,
+    "publicationAcceptEvents": 11,
+    "uniquePublicationTasks": 11,
+    "privatePath": "/root/meshstrata/.local/r06/cli-safe-stages.json"
+  },
+  "privateEvidence": {
+    "p01-red-final.log": {
+      "path": "/root/meshstrata/.local/r06/p01-red-final.log",
+      "sha256": "786d06234e63beb7092dd55b5faaa4dcae7721723a11b1059f3679e0217dc0a5"
+    },
+    "p02-red-gateway.log": {
+      "path": "/root/meshstrata/.local/r06/p02-red-gateway.log",
+      "sha256": "c4f0fc855db0939e61e76d640c0d710e057a37cc407643b706d1f8af788c0643"
+    },
+    "affected-final-test.log": {
+      "path": "/root/meshstrata/.local/r06/affected-final-test.log",
+      "sha256": "40c71823314e5dc3209ab4b60ca7b967090eac3b9e6d38f4551a53f6cd9c4f10"
+    },
+    "make-check-pages.log": {
+      "path": "/root/meshstrata/.local/r06/make-check-pages.log",
+      "sha256": "b5866a829848e5d50acd25889bb9d51d6764b26828c47606da0755ee9b8a2f8c"
+    },
+    "make-check-pages-approved.log": {
+      "path": "/root/meshstrata/.local/r06/make-check-pages-approved.log",
+      "sha256": "15ae16796d1afcf570a77fe2e1eb1f1ec33eb7d730d46822b22909175bd6a5ba"
+    },
+    "cli-c1.log": {
+      "path": "/root/meshstrata/.local/r06/cli-c1.log",
+      "sha256": "4230ee80bbfd9182f2a7c5954f2339492967491b62cbcc68e99b7c3f99277df7"
+    },
+    "cli-c1.json": {
+      "path": "/root/meshstrata/.local/r06/cli-c1.json",
+      "sha256": "379b4c72c6977c979d2d3c93b086b1d2a14fdbe52d0851f67a796de8bbe15c6b"
+    },
+    "cli-c1-continuation.log": {
+      "path": "/root/meshstrata/.local/r06/cli-c1-continuation.log",
+      "sha256": "cca355ba21177369c7303fceba2b8923610c52514ccd86264fad8ae160721a5c"
+    },
+    "cli-c1-continuation.json": {
+      "path": "/root/meshstrata/.local/r06/cli-c1-continuation.json",
+      "sha256": "4553dc99076da0eac725d543ea8e23c4792d5d3653be94f156f57c3fd16e6eb9"
+    },
+    "cli-c1-continuation-2.log": {
+      "path": "/root/meshstrata/.local/r06/cli-c1-continuation-2.log",
+      "sha256": "1be0542d88c3391f1b0538469e44ecfe5c1a1a03b122f82eff8a907beceefe0a"
+    },
+    "cli-c1-continuation-2.json": {
+      "path": "/root/meshstrata/.local/r06/cli-c1-continuation-2.json",
+      "sha256": "d48b4ede5bacffb8aa96bdbe10ef18e0f231ed2cfe8eb8124b08a1147418f99f"
+    },
+    "cli-safe-stages.json": {
+      "path": "/root/meshstrata/.local/r06/cli-safe-stages.json",
+      "sha256": "4e45275b5527dfce83d34a3d976ae5df562f5f396c4ac560bcc6d422753ed889"
+    },
+    "original-safe-timeline.json": {
+      "path": "/root/meshstrata/.local/r06/original-safe-timeline.json",
+      "sha256": "e9f74f44210adb58c162ee6ac14d2609c4da66a208501585cded08b149f1c803"
+    },
+    "protected-complete.json": {
+      "path": "/root/meshstrata/.local/r06/protected-complete.json",
+      "sha256": "128b2df41d61cd93e2018650062a882c38112c66027ed7967cdf6543730544a4"
+    }
+  },
+  "invalidOrIntermediateInvestigations": [
+    {
+      "path": "cli-c1.json",
+      "status": "initial helper fail after full lifecycle and precise restart: new idempotency key DELETE of already revoked subscription correctly returned404; no final archive/rebind reached. Original source/scan/result retained."
+    },
+    {
+      "path": "cli-c1-continuation.json",
+      "status": "continuation helper prepared ingress before starting receiving nodes, so normal restored sender probes had no echo and inventory55s expired; no final link cleanup checks reached. Original source/result retained; only uncompleted recovery/cleanup continued downstream-first on the same state."
+    },
+    {
+      "path": "p01-red.log",
+      "status": "invalid compile attempt; test used wrong helper name"
+    },
+    {
+      "path": "p01-red-valid.log",
+      "status": "invalid fixture setup: forgot to request subscription deletion, so no retiring links; excluded"
+    },
+    {
+      "path": "p02-red.log",
+      "status": "non-reproducing earlier pause captured old snapshot and allowed replay; excluded as red proof"
+    },
+    {
+      "path": "p02-red-final.log",
+      "status": "separate compile/snapshot race reproduced; final official red moves pause into gateway for exact /publication field path"
+    },
+    {
+      "path": "affected-test.log",
+      "status": "initial broader gate caught overly broad removed-sender dependency; same mutable checkout was edited while compilation continued and caused an invalid import error. Final fixed archive/overlay gate replaces validation, old log retained"
+    }
+  ],
+  "protected": {
+    "count": 157,
+    "privateManifest": "/root/meshstrata/.local/r06/protected-complete.json",
+    "sha256": "128b2df41d61cd93e2018650062a882c38112c66027ed7967cdf6543730544a4",
+    "allMatch": true
+  },
+  "toolSHA256": {
+    "scripts/integration/r06/README.md": "249f3408d46ed16f85a2c254f3a13f36a162986ce8d296ec92e17c789478ffcd",
+    "scripts/integration/r06/build.sh": "7939b0244c4b7e1724bccd2675b8d667988001ed1cc51910d314766890b9a1c6",
+    "scripts/integration/r06/candidate.py": "d8f73d92ea8acc3d39e6a5daa95fd578ad772f7b16df6f2c6e96c2df64b0069e",
+    "scripts/integration/r06/local.py": "120b94a1937eb2bee565f69f9be7dab375fca460e191b5d23c3703509c544ad2",
+    "scripts/integration/r06/resume.py": "50b3a7719a826ebd5bc49e312feae0511d8cb7018e432a72f2aaa6cc0d26a3d5"
+  },
+  "limitsSeconds": {
+    "coldInventory": 55,
+    "routeReview": 50,
+    "observationTotal": 30,
+    "taskCleanup": 90,
+    "offlineExpiryRefusal": 12
+  },
+  "fixedMihomoSHA256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+  "unchanged": [
+    "R04 max1s future tolerance and all observation/authorization fences",
+    "R05 inventory admission and explicit SS udp=false",
+    "migrations001-011 frozen;012-021 reserved; no schema change",
+    "history published is immutable; archive/current cleanup kept distinct",
+    "T02 partial/interrupted; three protected untracked paths not read/run/deleted/staged",
+    "frontend demo; GUI/TUN/IPv6/public or three-layer DNS/interface/businessUDP/T07 and extended capacity/fault matrix not verified"
+  ],
+  "next": "Separate user-owned T03-R05 chat dispatched by parent only, using final full-commit static artifacts; minimal both-direction matrix in R06.md. No automatic execution.",
+  "deliverySecretScan": {
+    "files": 21,
+    "additionalPrivateLogsAndCandidateBinaries": 19,
+    "patterns": 539,
+    "findings": 0,
+    "privateExactByteManifest": "/root/meshstrata/.local/r06/delivery-scan.json"
+  }
+}

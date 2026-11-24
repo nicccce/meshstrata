@@ -58,6 +58,7 @@ type preparedV2 struct {
 	fences      []dbgen.I03PutLinkFenceParams
 	grantHashes []string
 	refIDs      []domain.ID
+	retirement  bool
 }
 
 func (s *Service) SubmitV2(ctx context.Context, m domain.Mutation, p stage3.PublishPlan) (domain.TaskAccepted, error) {
@@ -239,6 +240,7 @@ func (s *Service) SubmitV2(ctx context.Context, m domain.Mutation, p stage3.Publ
 			t.refIDs = append(t.refIDs, id)
 		}
 		prepared[i] = t
+		prepared[i].retirement = p.Kind == domain.Cleanup && p.EntryOperationID == "" && len(p.Nodes) == 1 && slices.ContainsFunc(n.Template.RetiredLinks, func(r control.InternalRetirement) bool { return r.Link == p.Subject })
 		byNode[n.NodeID] = i
 	}
 	// Validate concrete credentials/tails against a real receiving bundle. A
@@ -577,11 +579,17 @@ func (s *Service) insertV2Resources(ctx context.Context, q *dbgen.Queries, t pre
 	task := t.artifact.TaskID
 	node := t.artifact.NodeID
 	for i, l := range b.Listeners {
+		carry := false
+		if t.retirement && l.Internal != nil && t.snap.Extended != nil {
+			carry = slices.ContainsFunc(t.snap.Extended.Listeners, func(old control.ListenerV2) bool {
+				return old.Internal != nil && *old.Internal == *l.Internal && control.SameInternalLink(old, l) == nil
+			})
+		}
 		row, e := q.B06InternalListener(ctx, string(l.Socket.ListenerID))
 		if e != nil {
 			return missing(e)
 		}
-		if row.NodeID != node || row.Protocol != string(l.Tail.Hops[0].Endpoint.Protocol) || row.ListenAddress != l.Socket.Address || row.ListenPort != int64(l.Socket.Port) || row.OuterTransport != l.Socket.Transport || row.CredentialRef != string(l.Socket.Credential.Ref) || row.CleanupState != "none" {
+		if row.NodeID != node || row.Protocol != string(l.Tail.Hops[0].Endpoint.Protocol) || row.ListenAddress != l.Socket.Address || row.ListenPort != int64(l.Socket.Port) || row.OuterTransport != l.Socket.Transport || row.CredentialRef != string(l.Socket.Credential.Ref) || (row.CleanupState != "none" && !(carry && row.CleanupState == "pending")) {
 			return problem(domain.GrantOriginUncertain)
 		}
 		var identity sql.NullString
@@ -609,7 +617,7 @@ func (s *Service) insertV2Resources(ctx context.Context, q *dbgen.Queries, t pre
 			if e != nil {
 				return e
 			}
-			if link.State != "active" || link.SuffixDigest != l.Internal.Digest || link.ListenerID != row.ID {
+			if (link.State != "active" && !(carry && link.State == "retiring")) || link.SuffixDigest != l.Internal.Digest || link.ListenerID != row.ID {
 				return problem(domain.GrantOriginUncertain)
 			}
 			if e = q.I03PutTargetLink(ctx, dbgen.I03PutTargetLinkParams{TaskID: task, NodeID: node, LinkID: link.ID, Action: "include"}); e != nil {
@@ -640,6 +648,15 @@ func (s *Service) insertV2Resources(ctx context.Context, q *dbgen.Queries, t pre
 		}
 	}
 	for _, r := range b.RetiredLinks {
+		if t.retirement && (t.snap.Extended == nil || !slices.Contains(t.snap.Extended.RetiredLinks, r)) {
+			pending, e := q.I03InternalSendersPending(ctx, string(r.Link.ID))
+			if e != nil {
+				return e
+			}
+			if pending {
+				return problem(domain.DependencyInUse)
+			}
+		}
 		link, e := q.B06LinkByID(ctx, string(r.Link.ID))
 		if e != nil {
 			return e
@@ -791,6 +808,10 @@ func (s *Service) checkV2Target(ctx context.Context, q *dbgen.Queries, task, nod
 			}
 		}
 	}
+	retirement, e := q.I03InternalRetirementTask(ctx, task)
+	if e != nil {
+		return e
+	}
 	links, e := q.I03TargetLinks(ctx, dbgen.I03TargetLinksParams{TaskID: task, NodeID: node})
 	if e != nil {
 		return e
@@ -799,7 +820,7 @@ func (s *Service) checkV2Target(ctx context.Context, q *dbgen.Queries, task, nod
 		if l.Action != "include" {
 			continue
 		}
-		if l.State != "active" {
+		if l.State != "active" && !(retirement && l.State == "retiring") {
 			return problem(domain.GrantOriginUncertain)
 		}
 		origin, e := q.I03Origin(ctx, l.ID)
@@ -840,7 +861,7 @@ func (s *Service) checkV2Target(ctx context.Context, q *dbgen.Queries, task, nod
 		if e != nil {
 			return e
 		}
-		if n.RemovedAt.Valid || n.RevocationEpoch != f.Epoch || st.Epoch != f.Epoch || st.Reconciliation != "matched" || st.AppliedRevision != f.TargetRevision || st.ArtifactDigest != f.ArtifactDigest || !confirmedRestriction || link.State != "active" {
+		if n.RemovedAt.Valid || n.RevocationEpoch != f.Epoch || st.Epoch != f.Epoch || st.Reconciliation != "matched" || st.AppliedRevision != f.TargetRevision || st.ArtifactDigest != f.ArtifactDigest || !confirmedRestriction || (link.State != "active" && !(retirement && link.State == "retiring")) {
 			return problem(domain.GrantOriginUncertain)
 		}
 	}

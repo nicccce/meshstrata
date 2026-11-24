@@ -463,3 +463,12 @@ R04独立T03-R02已提交af171b8：8pass/2fail/3blocked，时钟相关路径通�
 最终11订阅及11入口revoked、15操作cleanup confirmed，八路线归档回执cleanup pending；Ubuntu首节点池重绑通过，Alpine中间owned kernel PID2821/start215355149在90s后仍持有TCP28443/28444（FD7/inode240759、FD10/inode240945，Unix peer PID一致），记T03-R04-F01，扩展旧T03-R03-F02平台范围。额外Ubuntu最终重绑依赖停止。公开history仍published，38任务succeeded不能证明内部link清零；公开API无retiring-link投影，未使用业务SQL，唯一根因未定位。R03-L01双向核心历史阳性但整体未关闭，旧Ubuntu残留、发布409、原同号端口前缀和HTTPS-reset问题不追认闭合，R03原7pass/3fail/1blocked不改。
 
 助手准备错误断言（commit字符串计数）在网络/产品启动前留证后改为JSON字段校验，只继续未执行的Alpine传输；网络和产品各一次，无失败例重跑。417份日志记录秘密编码/私有材料零匹配，精确交付另扫描；两端状态根精确删除、无seed，正常stop-runtime均0且不算产品cleanup通过。九项SHA/COMMIT/实际双CLI核验，原监听/PID/start/服务/路由/resolver/OOM保持。旧报告/助手99个保护摘要不变、T02保护/迁移冻结/前端demo及未验边界保持。只提交报告/助手与登记后停止，不修产品/推送/派新聊天/发消息/进下一阶段。见[报告](backend-delivery/T03-R04.md)、[证据](backend-delivery/T03-R04-evidence.json)。
+
+
+## 2026-11-24｜R06 内部链路退休与发布自竞争
+
+只读已有安全DTO/时间线/已扫描日志，定位最终owned内部端口残留对应的retire worker GRANT_ORIGIN_UNCERTAIN：逐条退休时其他同节点退休listener被active/none校验拒绝。内部退休cleanup现在只可携带当前确认基线完全相同的兄弟链路，保留完整Pin/Origin/session/节点/接收方fence；普通发送者确认移除前下游保持pending，永久移除节点保留既有授权及独立清理语义，真实确认后才释放端口。
+
+发布HTTP与worker可同时恢复同一意向，在初次gateway task lookup后相互推进runtime revision，较慢一方回假409。新增按publication/context、最多128活跃键的准备到绑定协调；不重试CAS/换Pin/随机任务。真实用户修订仍409，原r07/r10阶段采证不足不追认唯一事故链。旧R05组件红、新组件与完整make check/页面门禁绿；普通双CLI完整历史事实、扫描/源码摘要、完整commit产物与独立T03-R05矩阵见[R06](backend-delivery/R06.md)、[证据](backend-delivery/R06-evidence.json)。不改旧报告/工具、迁移和T02保护路径；仅精确本地提交、不push/SSH/远端测试/开聊天/派子代理/发消息，交付停止。
+
+R06本地最终事实补记：初始完整CLI例因助手对已revoked对象新键重复DELETE404保留fail，第一次继续的下游未启动准备失败也保留；同一私有历史下游优先普通恢复后，先证明两个中间/一个终端owned监听已恢复，再普通API完成14订阅清理和11路线归档。三节点池0.016/9.517/0.001秒真实重绑，kernel PID/start未变，后续正常Agent重启无复活；累计33日志/283实际秘密编码模式零匹配。按分段证据交付，不冒充无中断完整pass；跨机仍待独立T03-R05。

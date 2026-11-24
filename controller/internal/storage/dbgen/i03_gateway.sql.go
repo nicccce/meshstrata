@@ -261,6 +261,40 @@ func (q *Queries) I03Interface(ctx context.Context, arg I03InterfaceParams) (int
 	return up, err
 }
 
+const i03InternalRetirementTask = `-- name: I03InternalRetirementTask :one
+SELECT EXISTS(SELECT 1 FROM tasks t JOIN i03_v2_tasks v ON v.task_id=t.id
+ JOIN i03_target_links l ON l.task_id=t.id AND l.link_id=t.subject_id AND l.action='retire'
+ WHERE t.id=? AND t.kind='cleanup' AND v.entry_operation_id='') AS retirement
+`
+
+func (q *Queries) I03InternalRetirementTask(ctx context.Context, id string) (bool, error) {
+	row := q.db.QueryRowContext(ctx, i03InternalRetirementTask, id)
+	var retirement bool
+	err := row.Scan(&retirement)
+	return retirement, err
+}
+
+const i03InternalSendersPending = `-- name: I03InternalSendersPending :one
+SELECT EXISTS(
+ SELECT 1 FROM i03_link_fences f JOIN nodes sender ON sender.id=f.node_id
+ JOIN b04_artifacts a ON a.task_id=f.task_id AND a.node_id=f.node_id
+ JOIN b04_targets b ON b.task_id=a.task_id AND b.node_id=a.node_id
+ JOIN tasks t ON t.id=a.task_id JOIN task_nodes n ON n.task_id=a.task_id AND n.node_id=a.node_id
+ LEFT JOIN b04_node_state s ON s.node_id=a.node_id
+ WHERE f.link_id=?1 AND sender.removed_at IS NULL AND (
+  (s.applied_revision=a.target_revision AND s.artifact_digest=a.target_digest)
+  OR t.state IN ('queued','running')
+  OR (b.fetched=1 AND n.rollback_state!='confirmed' AND (s.node_id IS NULL OR a.target_revision>s.applied_revision))
+ )) AS pending
+`
+
+func (q *Queries) I03InternalSendersPending(ctx context.Context, linkID string) (bool, error) {
+	row := q.db.QueryRowContext(ctx, i03InternalSendersPending, linkID)
+	var pending bool
+	err := row.Scan(&pending)
+	return pending, err
+}
+
 const i03Inventory = `-- name: I03Inventory :one
 SELECT node_id, node_revision, dns_digest, dns, loops, observed_at, expires_at FROM i03_node_inventory WHERE node_id=?
 `

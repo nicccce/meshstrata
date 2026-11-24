@@ -23,8 +23,9 @@ import (
 )
 
 type Service struct {
-	opts    stage3.RoutesOptions
-	entropy sync.Mutex
+	opts         stage3.RoutesOptions
+	entropy      sync.Mutex
+	publications publicationLocks
 }
 
 var _ stage3.Routes = (*Service)(nil)

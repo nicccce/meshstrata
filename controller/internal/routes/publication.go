@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"slices"
 	"time"
 
@@ -130,7 +131,27 @@ func (s *Service) ResumePublication(ctx context.Context, id domain.ID) (domain.T
 	return task, nil
 }
 
-func (s *Service) resumePublication(ctx context.Context, id domain.ID, subject control.Pin) (domain.TaskAccepted, error) {
+func (s *Service) resumePublication(ctx context.Context, id domain.ID, subject control.Pin) (accepted domain.TaskAccepted, failure error) {
+	started := time.Now()
+	stage := "wait"
+	defer func() {
+		code := domain.ErrorCode("")
+		if failure != nil {
+			code = issueFor(failure, "").Code
+		}
+		attrs := []any{"publication", id, "route", subject.ID, "revision", subject.Revision, "digest", subject.Digest, "stage", stage, "task", accepted.TaskID, "code", code, "elapsed_ms", time.Since(started).Milliseconds()}
+		if failure != nil {
+			slog.Warn("Publication remains unaccepted", attrs...)
+		} else {
+			slog.Info("Publication accepted", attrs...)
+		}
+	}()
+	release, e := s.publications.acquire(ctx, id)
+	if e != nil {
+		return domain.TaskAccepted{}, e
+	}
+	defer release()
+	stage = "load"
 	none := domain.TaskAccepted{}
 	pub, rows, err := s.loadPublication(ctx, id)
 	if err != nil {
@@ -153,6 +174,7 @@ func (s *Service) resumePublication(ctx context.Context, id domain.ID, subject c
 			}
 			return none, problem(domain.TaskExpired, "/deadline")
 		}
+		stage = "compile"
 		plan, route, err := s.compilePublication(ctx, id, subject, deadline)
 		if err != nil {
 			// No gateway submission has happened at this point. Only deterministic
@@ -164,6 +186,7 @@ func (s *Service) resumePublication(ctx context.Context, id domain.ID, subject c
 			}
 			return none, err
 		}
+		stage = "prepare"
 		if err = s.preparePublication(ctx, pub, plan, route); err != nil {
 			if definitive(err) {
 				if e := s.markFailure(ctx, pub.ID, "preparing", "failed", err); e != nil {
@@ -199,6 +222,7 @@ func (s *Service) resumePublication(ctx context.Context, id domain.ID, subject c
 	}
 	// Gateway first looks up the existing task by this stable operation key.
 	// This is necessary even after expiry: a prior Submit may have committed.
+	stage = "accept"
 	out, err := s.opts.Publisher.SubmitV2(ctx, domain.Mutation{ExpectedRevision: subject.Revision, IdempotencyKey: string(id)}, plan)
 	if err != nil {
 		e := dependency(ctx, err, "/publication")
@@ -216,6 +240,7 @@ func (s *Service) resumePublication(ctx context.Context, id domain.ID, subject c
 	if !out.TaskID.Valid() {
 		return none, problem(domain.GrantOriginUncertain, "/task")
 	}
+	stage = "bind"
 	err = s.opts.DB.Write(ctx, func(q *dbgen.Queries) error {
 		row, err := q.B06Publication(ctx, string(id))
 		if err != nil {
