@@ -1,0 +1,9 @@
+# I04-P1 local validation
+
+`candidate.py --base <full commit> --out /root/meshstrata/.local/i04p1/<new-name> --overlay <explicit JSON list>` extracts only the committed archive and copies exact approved files. It refuses T02/D07 paths, symlinks, traversal and existing output. Candidate manifest binds every overlay byte. It does not walk untracked external work.
+
+Use the root `.local/cache/backend-check.lock` and `.local/frontend-check.lock`, CGO=0, GOMAXPROCS=1, `-p 1`, shared caches. `check-pages.sh` already takes the frontend lock: do not wrap it in another flock. On a candidate, symlink the already installed locked frontend dependencies, use `make -o controller/web/node_modules/.meshstrata-installed check GO_PARALLEL=1 COMMIT=<fixed-base> VERSION=i04p1-candidate`. This does not install or update dependencies.
+
+`MESHSTRATA_I04_ADAPTER=1 go test -p 1 ./controller/internal/controller -run TestFrontendAdapterLoopback -v` requires Node/frontend dependencies and permission for its own `127.0.0.1` ephemeral TLS listener. It creates private temporary provisioning/SQLite, initializes through ordinary proof-protected HTTPS, consumes the actual shared TypeScript adapter from Node, creates and renames a node, injects one lost response and replays the original mutation, checks real409/CSRF rejection, creates/reads a real removal Task, creates a real Profile202/Pin, checks source diagnostics and password/logout revocation. No DB success injection, Agent/Mihomo execution, TUN, remote service or host network change. Node supplies test-only browser Origin/cookie emulation; production transport supplies neither. Errors suppress raw auth diagnostics.
+
+`build.sh` packages both static CLIs and the embedded frontend from the current committed archive into `.local/stage4-artifacts/<fullcommit>/`, validates full version/commit, ELF interpreter absence and SHA256. It does not modify stage3 artifacts, install services or publish anything.

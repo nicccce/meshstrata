@@ -505,3 +505,173 @@ add safe error codes without changing DTO shapes. The opt-in control extension
 `meshstrata.control.v2.observation-status` is between Controller and Agent;
 frontend clients do not send it. V1 and base V2 remain supported. Frontend mode
 remains demo; no live UI phase is enabled by R03.
+
+## I04-P1 shared live foundation (2026-11-26)
+
+This section supersedes earlier B00 four-method transport and I03-C ownership
+statements. It does **not** enable business pages. The shipped `main.ts` still
+installs `createWorkspaceContext()` and all 19 prototype routes remain demo.
+`AppLayout` mounts `DemoLayout` only in demo; live renders `LiveUnavailable` and
+the router redirects to its shared route before loading an unimplemented feature.
+No LoginPage is converted to real login in P1. No automatic auth/bootstrap/network
+query is added. Only explicit `ControllerInfo` can query system in demo.
+
+### Actual imports and composition
+
+- `data/http.ts`: `createHTTP(options?: HTTPOptions): ApiClient`, `Request<T>`,
+  `Method`. `request<T>(input: Request<T>): Promise<T>`, `generation`, `signal`,
+  `invalidate()`. One injectable fetch boundary; `api.ts:getSystem` uses it too.
+  Paths are controlled relative `/api/v1/` resources, queries only cursor/limit/
+  node_id, no arbitrary origins, traversal, credentials or fragments. Ordinary
+  calls use credentials same-origin, no-store, redirect:error, no-referrer and
+  AbortSignal. JSON responses accept 200/202 by default; explicit empty accepts
+  only 204 without parsing JSON. Each action chooses its decoder; 202 is not a
+  generic Task. Bootstrap initialization is deliberately outside this client.
+- `data/errors.ts`: `APIError` holds safe `problem/status/issues/retryAfterMs`,
+  a `failure` classification and a code-only JSON projection. Decoder drops
+  arbitrary params, unknown fields and non-schema diagnostic paths. Never log
+  request/URL/body/raw response/error cause, including sensitive-action failures.
+  401 expires one session generation; 403 retains it; 409 keeps CAS/current_revision;
+  429 exposes bounded Retry-After, 501 means unavailable. A network-lost write is
+  `OUTCOME_UNKNOWN`; no automatic retry. Cancellation/stale generations never
+  commit data. Missing APIs never become empty success or demo data.
+- `data/session.ts`: `createSession(api)` implements `restore(signal)`,
+  `login(username,password,signal)`, `logout(signal)`,
+  `changePassword(currentPassword,newPassword,signal)`, `clear()` and a readonly
+  `state` ref (`unknown/anonymous/authenticated` with username/expiresAt only).
+  `csrfToken/unauthorized` are transport wiring hooks, not feature persistence.
+  Login204 then GET session obtains CSRF; each write reads the current token.
+  Password success and uncertain network outcome clear local authority; logout
+  clears even on failure, and failure still rejects. Restore and concurrent401
+  deduplicate; expiry cancels active requests. No credentials or session state
+  enter storage. A 401 never means uninitialized; initialization stays local-proof
+  protected. B09 uses `safeReturnTo` before navigating after login.
+- `data/context.ts`: `createLiveContext({fetcher?,storage?})` is inert. Explicitly
+  restore/login, then `refreshCapabilities(signal)` and `services()`.
+  `LiveServices={api,read,session,capabilities}` is the common input type for future
+  private `createB09(services)`, `createB10(services)`, `createB11(services)`;
+  these private factories do not exist yet. `createFoundationExample(services)`
+  is a compiled actual consumer. `createDemoContext(drafts?)` has api/read/session
+  null; `app/demo-context.ts` alone bridges existing demo storage.
+  `app/context.ts:useAppContext()/replaceAppContext(next)` manage injection;
+  callers resolve dirty forms **before** replacement. Replacement disposes prior
+  context and remounts the layout; no UI mode switch is exposed.
+- `data/live.ts:createLiveData(api)` retains listNodes/getNode/renameNode/getTask.
+  Central migration: renameNode is now `(id,name,mutation,signal)`, with no manual
+  csrf argument; construction accepts the common `ApiClient`, not a second fetch.
+  No feature used the former signature. Demo's four-method read adapter remains.
+
+### Installed APIs and disabled journeys
+
+`GET /api/v1/capabilities` is Guard.Read protected, no-store/no-referrer, only
+registered by ordinary secure composition. Its version is
+`meshstrata.frontend.v1`; instance_id is the actual SQLite instance. `api` has
+`auth/nodes/tasks` for secure V1; `preparation/routes/catalog/egress/subscriptions`
+only with secure.enable_v2. Development HTTP has no capability handler. A system
+200 proves no business capability. These flags describe installed APIs, not
+finished pages or host/runtime verification. `requireCapability(services,key)`
+rejects unavailable use with 501.
+
+`journeys.node_setup/dual_reality/cleanup_status/bounded_logs` are explicitly
+`unavailable`, projected to false `nodeSetup/dualReality/cleanupStatus/boundedLogs`.
+No routePublish acceptance flag is inferred: installed routes may be developed,
+but release/cleanup signoff retains T03-R06/D07 restrictions. Current A complete
+positive history and older B positive history do not sign off D's missing final
+history or persistent egress-failure same-intent recovery. P1 does not modify
+retirement, runtime execution or network-test scope.
+
+### Read DTOs, pins, actions and lifecycle
+
+`data/read.ts:createSharedRead(api)` exports actual nodes/node/enrollment/
+preparation, routes/route/routeHistory, profiles/profile, domainSets/domainSet,
+egressTargets/egressPolicies/egressTarget/egressPolicy, subscriptions/subscription,
+tasks/task and paginated references(resource,id,query,signal). All other methods
+have the `(id?,query?,signal)` signatures in source; lists never report a total.
+No private feature adapter or demo Workspace is imported. Call details for fields
+not in lists. All `data/decoder.ts` families are runtime projections, not casts.
+Pin objects are frozen; route list omits hops, unpublished is null, draft endpoint
+port=0 is legitimate; subscription public port absent remains absent.
+
+`newMutation(expectedRevision)` validates 0 for create and positive safe revision
+for edit and generates one crypto UUID key. `mutationIntent(api,request)` snapshots
+and freezes method/path/body/key/decoder in the current session generation and
+returns `execute(signal)`. Lost-response replay calls the same execute; edits
+create a separately reviewed intent. It never upgrades a Pin/CAS or creates a new
+Task automatically, rejects cross-session replay and excludes non-persistent
+observe/validate/preview/download/auth/enrollment/credential actions. The intent
+is memory-only and its JSON projection omits body. `immutablePin` and
+`task-references.samePin` support exact dependency checks.
+
+`operations.createCursorPages()` keeps returned opaque cursors untouched in an
+in-memory back stack; refresh/reset begins at page1. `pollUntil({signal,query,done,
+budgetMs,intervalMs?,maxAttempts?,retryObservationAdmission?})` is bounded to120s/
+100attempts, cancels waiting and active queries, rejects POLL_EXPIRED, and only
+optionally retries409 OBSERVATION_BUSY/BACKOFF/UNAVAILABLE within the same budget.
+Observation request_id is not a durable Task. Pass a scope bound to the current
+context signal. `useAuthScope()` binds leave/unmount/mode lifetime and is required for auth
+transitions (login invalidates the old session signal itself). Normal
+`useRequestScope()` cancels on unmount/leave/session/mode;
+`useLiveQuery<T>()` explicitly runs a query, preserves a previous success on
+failure, discards old responses and exposes only safe errors. Leaving never
+sends server Task cancel. Returning may explicitly GET the known Task.
+
+`task-references.ts:createTaskReferences()` remembers an actual task-response
+source link in memory; no source type is guessed from subject.id.
+`taskLocation(taskID)` uses the existing release-detail parameter. Unproven
+sources remain an unlinked public subject. This registry clears on session
+invalidation; it is not a fabricated activity/events API.
+
+### Drafts, locale and sensitive responses
+
+`useDraft` gets its DraftStore from AppContext, preserving demo dirty/Save/Discard/
+Stay/reset behavior. Live storage is optional and only exists after auth and
+capability instance binding. Namespace is
+`meshstrata.drafts.v1.live.<instance>.<public username>.<draftID>`; it never reads
+demo snapshots. The current live whitelist is intentionally flat: id/feature/name/
+nodeIds/routeIds/objectId/profileId/step/updatedAt. Unsupported data fields reject
+DRAFT_FIELD_UNSUPPORTED; sensitive keys, capability URLs, PEM and full config YAML
+reject SENSITIVE_DRAFT_REJECTED. No silent form save of fields that are discarded.
+A store captured before logout/mode/session expiry rejects DRAFT_SCOPE_EXPIRED.
+Richer safe form projections require one reviewed shared extension, not feature
+localStorage calls. UI locale is the independent `meshstrata.ui.v1` preference
+(`preferences.ts:uiLocale/setUILocale`); demo boot adopts legacy preference and
+bridges legacy demo locale changes. i18n has no demo-workspace import and language
+is never a fake server Settings save. Existing demo drafts remain untouched.
+
+`decoder.downloadLink(trustedPublicOrigin)` validates the explicit POST response
+as HTTPS/same configured public origin/exact config capability path; it never
+trusts an origin supplied by that response. Public download origin comes from
+trusted deployment configuration, not a system inference. B11 holds the URL only
+through copy/manual fallback and clears on completion/leave/logout. Full YAML/
+provider export is not implemented by P1's JSON/empty transport: any extension
+must stay in the sole shared transport and be reviewed serially, with no second
+feature fetch. No sensitive link/YAML is part of SharedRead or draft storage.
+
+### Quick setup and next owners
+
+`quick-setup.ts` declares the Q1 public choices/plan/status/PreparedRealityHop/
+DualRealityChoices and an actual throwing disabled gate; it makes no setup HTTP
+call. Follow [I04-Q1-spec](../../documents/backend-delivery/I04-Q1-spec.md), all
+new setup endpoints/CLI/control messages are **not implemented**. Importantly,
+route hop.node_config is the selected SocketSpec Pin (same as socket), not a
+nodeID/revision or artifact Pin (`routes/review.go` checks exact socket Pin).
+Node Default still requires actual node_default target Pin and single-MATCH
+policy Pin; default Profile requires real POST and returned Pin. No seeds, empty
+egress, implicit third-party DNS or user-rule overwrite. Keep generated tun
+options; platform-specific TUN coverage is tested separately.
+
+B09 exclusively owns auth/nodes/node-detail/settings + data/b09; B10 owns routes/
+route-editor/egress + data/b10; B11 owns subscriptions/rule-profiles/activity/
+overview + data/b11. Shared imports above are frozen; feature owners do not change
+shared context/HTTP/DTO/router/i18n/API/Go/SQL/Git. Q1+B10+B11 may proceed together;
+B09's setup flow waits for Q1's actual endpoints. At most three business chats.
+The first client acceptance is standard HTTPS full subscription loaded and
+forwarded by an actual recorded Mihomo version/mode, with no prerequisite GUI
+brand/OS or GUI URL-import requirement. This does not promise all older cores or
+all OS TUN behavior. Existing v1.19.33 evidence used explicit/TUN-off core mode;
+continuous dual REALITY and actual domestic network behavior remain unverified.
+
+Validation: `scripts/check-pages.sh` includes runtime data tests and independent
+`check-live-boundary.mjs`; opt-in `MESHSTRATA_I04_ADAPTER=1 go test -p1
+./controller/internal/controller` runs the real loopback TLS/SQLite/Node adapter
+closure. Exact evidence, candidate hashes and limits: [I04-P1](../../documents/backend-delivery/I04-P1.md).

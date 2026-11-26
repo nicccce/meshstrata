@@ -158,6 +158,7 @@ func composeSecure(ctx context.Context, cfg config.ControllerSecure, store *stor
 	}()
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/auth/", guard.Handler())
+	mux.Handle("GET /api/v1/capabilities", guard.Read(capabilitiesHandler(store.InstanceID, cfg.EnableV2)))
 	mux.Handle("/api/v1/nodes", nodes.ManagementHandler())
 	mux.Handle("/api/v1/nodes/", nodes.ManagementHandler())
 	mux.Handle("/api/v1/tasks", publication.ManagementHandler())

@@ -1,6 +1,8 @@
 import { onBeforeUnmount, ref } from 'vue'
+import { useAppContext } from '../app/context'
 import { onBeforeRouteLeave } from 'vue-router'
 export function useSimulatedTask() {
+ if (useAppContext().mode !== 'demo') throw new Error('SIMULATION_UNAVAILABLE_IN_LIVE')
  const state = ref<'idle' | 'running' | 'success' | 'error' | 'cancelled'>('idle')
  let timer: ReturnType<typeof setTimeout> | undefined
  let settle: ((result: boolean) => void) | undefined

@@ -32,7 +32,8 @@ export function createSafeReturnTo(resolve: Router['resolve']) {
  return (value: unknown): string | undefined => {
  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\#\x00-\x20]/.test(value) || value.length > 1200) return
  const resolved = resolve(value)
- if (!resolved.name || ['not-found', 'login'].includes(String(resolved.name))) return
+ if (Object.values(resolved.params).some(v => typeof v !== 'string' || !/^[a-zA-Z0-9_.-]{1,128}$/.test(v))) return
+ if (!resolved.name || ['not-found', 'login', 'live-unavailable'].includes(String(resolved.name))) return
  return resolve({ name: resolved.name, params: resolved.params, query: sanitizeQuery(String(resolved.name), resolved.query) }).fullPath
  }
 }

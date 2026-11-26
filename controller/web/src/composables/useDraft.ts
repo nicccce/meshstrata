@@ -2,16 +2,19 @@ import { computed, ref, onBeforeUnmount, watch, h } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { useDialog, NButton } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import { useWorkspace, resetEpoch } from '../demo/workspace'
+import { useAppContext } from '../app/context'
 import type { Draft } from '../domain'
 export function useDraft(id: string, initial: Draft) {
- const { workspace, commands } = useWorkspace(); const dialog = useDialog(); const { t } = useI18n()
- const restored = workspace.drafts.find(d => d.id === id)
+ const available = useAppContext().drafts
+ if (!available) throw new Error('DRAFT_CONTEXT_UNAVAILABLE')
+ const store = available
+ const dialog = useDialog(); const { t } = useI18n()
+ const restored = store.load(id)
  const value = ref<Draft>(JSON.parse(JSON.stringify(restored ?? initial)))
  const baseline = ref(JSON.stringify(value.value))
- watch(resetEpoch, () => { value.value = JSON.parse(JSON.stringify(initial)); baseline.value = JSON.stringify(value.value) })
+ watch(store.epoch, () => { value.value = JSON.parse(JSON.stringify(initial)); baseline.value = JSON.stringify(value.value) })
  const dirty = computed(() => JSON.stringify(value.value) !== baseline.value)
- function save() { commands.saveDraft(value.value); baseline.value = JSON.stringify(value.value) }
+ function save() { store.save(value.value); baseline.value = JSON.stringify(value.value) }
  function discard() { value.value = JSON.parse(baseline.value) }
  onBeforeRouteLeave(() => {
   if (!dirty.value) return true

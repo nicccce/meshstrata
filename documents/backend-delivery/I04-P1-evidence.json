@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "task": "I04-P1",
+  "date": "2026-11-26",
+  "timezone": "Asia/Shanghai",
+  "requestedModel": "GPT-6.1 Sol / High; no independent runtime model inspection available",
+  "branch": "codex/bootstrap-controller-agent",
+  "base": "4759a10a3df72d1b77d4f8df744f30d07168d668",
+  "priorProduct": "e39ec2f4ca23a9d5f4a08aba421f34b18c93e4bd",
+  "originUnchanged": "7ff4f40f706d70a56387f40af62a2cd1e63f2952",
+  "p0ReviewedOriginalSha256": {
+    "documents/backend-delivery/I04-P0.md": "24a309450df6a7b6877d12446a484e32b58f69383b49e7091ecdeb0757dfd6b4",
+    "documents/backend-delivery/阶段4交接-草案.md": "fa1763c2cf7dfd6d1793e270ef79f2a653f3e140a16d2bcda7bf506782f3da49",
+    "documents/backend-delivery/v1-core范围建议.md": "d745b1c348e248f2c7d1c04f6a71789a5ee18810611f10ea5502e02a3e206529"
+  },
+  "candidate": {
+    "path": ".local/i04p1/candidate-final3",
+    "base": "4759a10a3df72d1b77d4f8df744f30d07168d668",
+    "exactOverlaySha256": {
+      "controller/api/CONTRACT.md": "4bb991267ed39aab72ea286a4cf9927b5ae4a21d5f544ad156ab30edbe8adb59",
+      "controller/api/contract_test.go": "17e05e3b4f7f0d76f92be1c15748f78ecc1fbb90c90e93d28ddbd122246945c7",
+      "controller/api/openapi.json": "944dd38e79b5fd1692f70e6d6fe4d253cf74a11fa45348c88f7bff3866c82377",
+      "controller/internal/controller/capabilities.go": "735a29b2f71adfae580127ad4eaf95a41e1a1daea08501cf40249111733175ec",
+      "controller/internal/controller/frontend_adapter_test.go": "a7d42483ab645448f3de51f13aaae9dd3870631a11642e798fa5844ca97279a2",
+      "controller/internal/controller/secure.go": "460c141c329ac9becd20d2693c0d3a84d9b76cc64b659bd2338fea46013c6e00",
+      "controller/web/FRONTEND_CONTRACT.md": "d0c7699169e2c33e13329e3bd8c5458b3fc9efb5998f4b5b56e6e27df0e77634",
+      "controller/web/scripts/check-data-contracts.mjs": "d0ff3247c5b072140fdc2e9eb17d50d4cf26f1372c1bddcbf1574c135e594287",
+      "controller/web/scripts/check-live-boundary.mjs": "eee9e375405cf3dc8b8e652c4c67cf2432395943ca8ed2f71189675481db4963",
+      "controller/web/scripts/check-live-controller.mjs": "34a697821d79f75ddaff790114ce7f422ee35b60199eaee746116fb5aa29a169",
+      "controller/web/scripts/check-pages.sh": "d5cc938bd230422defab50f962cc9e4586d6250c40ad813ba102a0ba6962437f",
+      "controller/web/scripts/data-test-loader.mjs": "cb0b4ba6ad143f02e03730491e4e1f4731829022d19f214785a44f59a90e0549",
+      "controller/web/src/api.ts": "deef9d74e1aa672802489a1543fd284fd3c45a1985322eccec44310543e35d24",
+      "controller/web/src/app/AppLayout.vue": "3cb3580df44889a4b3f5bd1b0224ec32ec7a0a36bf17f43e790e9fb4ef1d9ee5",
+      "controller/web/src/app/DemoLayout.vue": "0123993ea5f931818039f4708cf3368ce4ba89e9584248f39bcf0ac7d3b204c9",
+      "controller/web/src/app/context.ts": "5353828b5e585ed7d3d2e4c55c03d0162766e2628f11da8c39cf0847de8b2a36",
+      "controller/web/src/app/demo-context.ts": "bfcbd465a5ff5c481613342b2306d1a901f432c02c383b15f52304509da7bd7f",
+      "controller/web/src/app/query.ts": "4c5c1ad12f164d51ab3366abe0927e555b68130d0e70ca5f1b3f4a4a813fad47",
+      "controller/web/src/app/router.ts": "cfd19d33960b22973932dda531e15ffe703c2075f0e57c70f7bae47261acfb76",
+      "controller/web/src/components/LiveUnavailable.vue": "71702e37cb6e5044f0601ccc8775e5ce28ced9557023ce07a7b419dc9b8219ff",
+      "controller/web/src/composables/useDraft.ts": "6ff38c4bba8b7c997dee9581c837d656b3d2d93981ddc00825df8bf4777bf0bb",
+      "controller/web/src/composables/useLiveQuery.ts": "f280e1899c97a033e0e6c37f25cfbdbc9f8915c1498c077fc6e9de96c571ec4e",
+      "controller/web/src/composables/useRequestScope.ts": "0231551f3598a6071fa110131fdb10da75e8bbc850e6e3625d40ffcb5122bb91",
+      "controller/web/src/composables/useSimulatedTask.ts": "c5048e23e2420190228451a7b9f7cbd334fa8184d96aa4af4adc133f52e9b16e",
+      "controller/web/src/data/context.ts": "4549c0d680e6d86b65aa32fde50d38133a0452c11767ca1999a627bf955789ee",
+      "controller/web/src/data/contracts.ts": "38975361cf9f363901a122bda32f8220c88396c0e9db9abac1094be4ecb255d3",
+      "controller/web/src/data/decoder.ts": "8adebdfa97989b72e44e8153bf8b3391911dd881dfee032b192de1fd625a0c29",
+      "controller/web/src/data/demo.ts": "69fd64a3d69a4ffda9c819a30957f01847f8cc6b6b2fd6ecfa858b807a644e14",
+      "controller/web/src/data/drafts.ts": "5adbdfcd98ea9dccff7cc79a886b38ea1d9b15a3a766c3112c25163e21fb3197",
+      "controller/web/src/data/errors.ts": "5dcad4e20b09f336d2fa36a594f0978e83fc06ce606124c9ec7495ba398b1378",
+      "controller/web/src/data/foundation-example.ts": "150cfe168f4d7d5183bf1ab78e980024e0ab481a23da4e5a81f1ecbfcfec890b",
+      "controller/web/src/data/http.ts": "696ee75c5c16906353748a5a16bf877cc0f3a7ade5923b14f177b2e9eda99026",
+      "controller/web/src/data/live.ts": "517b3be30be45e5bb8b57559651d5644da1c4ea8b9b65018c9ad607bb4f1f517",
+      "controller/web/src/data/mutation.ts": "0485eb53bbcb4523eae6ab4dd141a28ccc233bfbacae9bf1f32eb7e36d9aca7e",
+      "controller/web/src/data/operations.ts": "a0220040f45361f1873ffdde68a5b93d67591a86ff01775a851d3a26f6d11dbe",
+      "controller/web/src/data/paths.ts": "4ba2e8e1bb92f0fd0c4e39e227cc34a431c5238112ac2e3acbb6b69b25faa420",
+      "controller/web/src/data/quick-setup.ts": "868ae011f8639b2391e8f3ed24173e81aa013a1d802e87f642db5482a6be0b79",
+      "controller/web/src/data/read.ts": "47069ebd8376b20e76d2b897115c7a4e58b66db5afc38c2de27230551c34e349",
+      "controller/web/src/data/session.ts": "028d6c9aca0800dd1d45ad337905dc2e19085d5b30065fb8db99703e0170b1d7",
+      "controller/web/src/data/task-references.ts": "0143ad97db50a0085f8c33b478cdc8630ae7f0d7aa2de7544a35ad9b4dc8a367",
+      "controller/web/src/features/settings/SettingsPage.vue": "acb36b5472886f81e2b5687ea2057797bc458445c70478cfdd300aaee5111a35",
+      "controller/web/src/i18n.ts": "943dbfa4d7e1d760fc99fb3b96f18f8f673ead1f22f203234f05db9d81c5993c",
+      "controller/web/src/locales/en.ts": "1176b4c00063437627cf66952831569155e3e3c75f8187b0ef1a93d104a71115",
+      "controller/web/src/locales/zh-CN.ts": "35195eb4cce0f87f0eb5530e9d52c2dea293f27c36099ab09468d0231556ee37",
+      "controller/web/src/main.ts": "de21c7344ceff97881ddfaf4402399a48c43ae2e767ba3b9dc85c289bd70c5d5",
+      "controller/web/src/preferences.ts": "e5c3e123d7662f69e6c38fd753a9b5c2402dc998803ae40fa0066fb03593dd50",
+      "scripts/integration/i04p1/README.md": "0e3f2ee0c737c55c59f104f331c00781a36b9d78129c878462d820118d35873e",
+      "scripts/integration/i04p1/build.sh": "b69e1ade03c30816979dd2f8d6a375eb904833060a1bce28fcc6a8a8cb46820d",
+      "scripts/integration/i04p1/candidate.py": "c47697db9c4e3683bc61c4f8c0f0a7b7d74340f0c71042b94bd33576af7cf56a"
+    },
+    "manifestSha256": "e36faf9b62aea72e5ec8cb81f461c6d9003f97f22b2febca4046b65d50eab454",
+    "externalDraftsCopied": false
+  },
+  "implemented": {
+    "transport": "src/data/http.ts: injected single administrative JSON/empty boundary",
+    "session": "memory login/restore/logout/password/expiry/CSRF/401 dedup and generation fences; late old logout does not clear new login; auth lifecycle scope survives its own login generation transition",
+    "capabilityEndpoint": "GET /api/v1/capabilities; Guard.Read; secure V1/V2 actual composition only",
+    "safeDTOs": [
+      "nodes",
+      "enrollment status",
+      "preparation",
+      "routes/history/review",
+      "catalog",
+      "egress",
+      "subscriptions/preview",
+      "tasks/accepted",
+      "observation accepted",
+      "references",
+      "archive"
+    ],
+    "liveServicesFactoryInput": "LiveServices={api,read,session,capabilities}",
+    "compiledConsumer": "src/data/foundation-example.ts:createFoundationExample",
+    "lifecycle": [
+      "immutable body/key/Pin",
+      "same-generation explicit replay",
+      "cursor back stack",
+      "bounded cancellable poll",
+      "live query scope",
+      "proven task source registry"
+    ],
+    "draftScope": "mode/instance/public subject; flat whitelist; no cache or secrets",
+    "locale": "independent meshstrata.ui.v1; legacy demo bridge"
+  },
+  "compatibilityChanges": [
+    "createLiveData(api: ApiClient), renameNode(id,name,mutation,signal): no manual CSRF; no prior feature caller",
+    "one private feature locale migration: controller/web/src/features/settings/SettingsPage.vue",
+    "existing business top-level issues added to ErrorResponse schema; no behavior change",
+    "live old business routes blocked; production main stays demo"
+  ],
+  "frozenMigrationsSha256": {
+    "controller/internal/storage/migrations/001_initial.sql": "549eebb41b63decb04ab49cfd4e9ab905be8187d1b6620db7fe561cf4ae38699",
+    "controller/internal/storage/migrations/002_foundation.sql": "07495b64a4bf03ac762f418cf3d7f960701c86cbdfa141c8a9cc097741dba93f",
+    "controller/internal/storage/migrations/003_b01.sql": "19c53ecbd6668d3eab58e7a043ba191e750ce9590bb027fb106ea39ea62a8d78",
+    "controller/internal/storage/migrations/004_b02.sql": "c80a1ab72d1d5c349855c392626ff6c5e8dde64cceb3c3b2a54c4c9b038a4a74",
+    "controller/internal/storage/migrations/005_b03.sql": "981210aadaf3a298f6ed797ce86de7dd248135ac96173a30819e861f737ff82d",
+    "controller/internal/storage/migrations/006_b04.sql": "997497ef80bcf930acef0861a16e8595bf00dcc4e412b5c863f2f8d8775035cb",
+    "controller/internal/storage/migrations/007_b05.sql": "33b5fc2ec1688460f4db10d7b6038125a1cf32d58a700a4819338bb191bc4ed9",
+    "controller/internal/storage/migrations/008_b06.sql": "99b85234b3750a76290674f57f9a0e2ae51ef13be3a2e4d7e8cfffec8c93986b",
+    "controller/internal/storage/migrations/009_b07.sql": "837bc29604fedbb18a114eae1e2dbb85b46b9e2ee42242aac8c43f3628eeb622",
+    "controller/internal/storage/migrations/010_b08.sql": "6051bf5bf1cc2a3de8f01244bdfac2c4069ebe0c67d953359595b0f00aaddd45",
+    "controller/internal/storage/migrations/011_i03c.sql": "17c14098fdb237b2bbb40c7b91e989f3338c920f5cce98ec2de85adc5b7a713a"
+  },
+  "tests": [
+    {
+      "name": "ordinary Controller/SQLite adapter2 + Controller/API tests",
+      "log": ".local/i04p1/adapter2-backend.log",
+      "exitCode": 0,
+      "sha256": "2cccd6a319094b7856737a4acaa38661bb3611ebda9b2521a012356465b73a4a"
+    },
+    {
+      "name": "initial existing page/i18n/flow/data/activity/type/build",
+      "log": ".local/i04p1/pages-check.log",
+      "exitCode": 0,
+      "sha256": "491eec2ee8ea99f97b11db9e5abccca2d746aa0b41766beb427c60bb81bf50d3"
+    },
+    {
+      "name": "full make check (before final frontend-only auth scope consumption fix)",
+      "log": ".local/i04p1/make-check-final2.log",
+      "exitCode": 0,
+      "sha256": "729100f67450875e06a7be45f5a02ec58bdba03ce9ef43cd830879d7fcfe824a"
+    },
+    {
+      "name": "foundation/i18n/flow/data/live boundary/activity on final2",
+      "log": ".local/i04p1/pure-final2.log",
+      "exitCode": 0,
+      "sha256": "c765a018aadbf8f01515ad348ffaad20cb6f45a98447c96ffdc19d928868719b"
+    },
+    {
+      "name": "final3 actual adapter + existing foundation/i18n/flow/data/live boundary/activity/typecheck/build",
+      "log": ".local/i04p1/affected-final3.log",
+      "exitCode": 0,
+      "sha256": "9fc89f331810889209ba4f0065f35ca905e254a5ed3114b072e23607a14a8968"
+    }
+  ],
+  "retainedFailures": [
+    {
+      "log": ".local/i04p1/initial-backend.log",
+      "status": "failed",
+      "reason": "sandbox denied local listener; not a product failure",
+      "sha256": "58a6db1b359bbf608d2f893041f347a2ecd12c5caeb0b94f04d70f1296f8d85f"
+    },
+    {
+      "log": ".local/i04p1/adapter-backend.log",
+      "status": "failed",
+      "reason": "test fixture state subdirectory missing; fixed fixture before successful adapter2",
+      "sha256": "52115c556b767be5a33c4570e53a3e649c414b3323f04f24a6106c4d0c133441"
+    },
+    {
+      "status": "cancelled own process only",
+      "reason": "accidental nested frontend flock; confirmed own PIDs 720528/720529 and terminated; no competing check/build ran"
+    }
+  ],
+  "permissions": {
+    "loopback": "normal require_escalated approval after initial sandbox failure",
+    "autoReviewRejected": false,
+    "remoteNetworkUsed": false,
+    "hostNetworkingModified": false
+  },
+  "realAdapter": {
+    "status": "passed on final3; full ordinary secure Controller/SQLite closure",
+    "server": "ordinary composeSecure; real SQLite; proof-protected HTTPS initialize; own tcp4 127.0.0.1 ephemeral listener",
+    "nodeConsumer": "actual TypeScript modules; test-only native-fetch browser Origin/cookie emulation; production supplies neither",
+    "operations": [
+      "restore401",
+      "login204+session/CSRF",
+      "capabilities",
+      "create node",
+      "rename lost-response original replay",
+      "real stale-revision409",
+      "wrong CSRF403",
+      "remove202+Task GET",
+      "default Profile202+Pin GET",
+      "rule source issues",
+      "password revokes old session",
+      "login/logout/restore401"
+    ],
+    "dbSuccessInjected": false,
+    "agentOrMihomoExecuted": false
+  },
+  "disabled": {
+    "globalLive": true,
+    "oldBusinessPagesLive": true,
+    "nodeSetup": true,
+    "dualRealityJourney": true,
+    "cleanupFinalSummary": true,
+    "boundedLogs": true,
+    "fullYamlProviderExportHelper": true
+  },
+  "capabilityFlags": {
+    "nodeSetup": false,
+    "dualReality": false,
+    "cleanupStatus": false,
+    "boundedLogs": false
+  },
+  "clientBoundary": {
+    "guiBrandOrOSPrerequisite": false,
+    "required": "standard HTTPS full subscription; recorded actual Mihomo version/mode; real load+forward",
+    "priorCoreVersion": "v1.19.33",
+    "priorMode": "explicit/core, TUN-off",
+    "newCoreOrDomesticNetworkTestRun": false,
+    "defaultTunChanged": false,
+    "platformTunCoverage": "separate; not inferred for all OS/old cores"
+  },
+  "remainingEvidence": [
+    "T03-R06 D complete shared final history after peer-identity assertion failure",
+    "persistent egress failure followed by same-intent recovery",
+    "Q1 clean-node trusted installation/local REALITY/public report/Pin bridge",
+    "continuous dual REALITY and actual domestic network",
+    "T04 browser live UI",
+    "basic bounded logs; B17/B18 Ubuntu-systemd/Alpine-OpenRC services/recovery"
+  ],
+  "protectedExcludedPaths": [
+    "agent/integration/t02-artifact/",
+    "scripts/integration/t02/",
+    "scripts/integration/__pycache__/",
+    "scripts/integration/d07/",
+    "documents/backend-delivery/D07.md",
+    "documents/backend-delivery/D07-evidence.json",
+    ".local/d07/"
+  ],
+  "next": {
+    "handoff": "documents/backend-delivery/阶段4交接.md",
+    "proposalNotImplemented": "documents/backend-delivery/I04-Q1-spec.md",
+    "parallelOrder": "Q1+B10+B11; B09 core setup waits for Q1; at most three business chats",
+    "autoDispatched": false
+  },
+  "delivery": {
+    "commit": "the enclosing precise local commit; final reply records full SHA",
+    "push": false,
+    "artifactScript": "scripts/integration/i04p1/build.sh",
+    "artifactDirectory": ".local/stage4-artifacts/<enclosing full commit>/",
+    "artifactManifest": "built and verified after final commit; final reply gives actual path/hash",
+    "stage3ArtifactsReplaced": false
+  },
+  "validationSequence": [
+    {
+      "candidate": "candidate-final",
+      "gate": "full make check",
+      "exitCode": 0,
+      "laterChanges": "frontend-only auth generation completion guards and regression"
+    },
+    {
+      "candidate": "candidate-final2",
+      "gate": "full make check",
+      "status": "passed",
+      "laterChanges": "frontend-only auth lifecycle scope + regression; no backend source changes",
+      "exitCode": 0
+    },
+    {
+      "candidate": "candidate-final3",
+      "gate": "affected ordinary TLS/SQLite adapter + full existing page/i18n/data/boundary/type/build checks",
+      "status": "passed",
+      "exitCode": 0
+    }
+  ],
+  "finalFrontendOnlyDeltaFromFullGate": [
+    "controller/web/FRONTEND_CONTRACT.md",
+    "controller/web/scripts/check-data-contracts.mjs",
+    "controller/web/src/composables/useRequestScope.ts",
+    "controller/web/src/data/context.ts"
+  ],
+  "backendAndSchemaBytesMatchFullMakeCheck": true,
+  "actualFrontendChecks": {
+    "routes": 19,
+    "localeModules": 12,
+    "matchingI18nKeys": 1992,
+    "liveSharedDependencyModules": 11,
+    "newBrowserAcceptance": false
+  },
+  "checksSummary": {
+    "sqlcConsistency": "passed",
+    "allGoTests": "passed",
+    "allGoVet": "passed",
+    "staticCLIBuildAndSmoke": "passed",
+    "finalFrontendAffectedChecks": "passed",
+    "frozen001to011": "unchanged",
+    "gitDiffCheck": "passed",
+    "manifestOverlayMatchesWorkspace": true
+  }
+}

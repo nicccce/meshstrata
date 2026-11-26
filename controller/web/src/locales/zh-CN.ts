@@ -1,4 +1,5 @@
 export default {
+  live: { unavailable: '真实页面暂不可用', boundary: '真实共享服务已提供接入接口。本构建尚未启用业务页面和节点自动准备。' },
   "app": {
     "name": "Meshstrata",
     "label": "工作区",

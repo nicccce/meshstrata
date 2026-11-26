@@ -8999,6 +8999,52 @@
           }
         }
       }
+    },
+    "/api/v1/capabilities": {
+      "get": {
+        "operationId": "getFrontendCapabilities",
+        "summary": "Authenticated installed API composition; not host verification or journey acceptance",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Secure V1/V2 composition. Development HTTP does not install this handler.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrontendCapabilities"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9086,6 +9132,13 @@
         "properties": {
           "error": {
             "$ref": "#/components/schemas/Problem"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessIssue"
+            },
+            "description": "Optional top-level rules diagnostics, emitted by administrative business handlers."
           }
         },
         "required": [
@@ -10738,6 +10791,94 @@
           "sockets",
           "dependencies",
           "observation"
+        ],
+        "additionalProperties": false
+      },
+      "FrontendAPIs": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "type": "boolean"
+          },
+          "nodes": {
+            "type": "boolean"
+          },
+          "tasks": {
+            "type": "boolean"
+          },
+          "preparation": {
+            "type": "boolean"
+          },
+          "routes": {
+            "type": "boolean"
+          },
+          "catalog": {
+            "type": "boolean"
+          },
+          "egress": {
+            "type": "boolean"
+          },
+          "subscriptions": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "auth",
+          "nodes",
+          "tasks",
+          "preparation",
+          "routes",
+          "catalog",
+          "egress",
+          "subscriptions"
+        ],
+        "additionalProperties": false
+      },
+      "FrontendJourneys": {
+        "type": "object",
+        "properties": {
+          "node_setup": {
+            "const": "unavailable"
+          },
+          "dual_reality": {
+            "const": "unavailable"
+          },
+          "cleanup_status": {
+            "const": "unavailable"
+          },
+          "bounded_logs": {
+            "const": "unavailable"
+          }
+        },
+        "required": [
+          "node_setup",
+          "dual_reality",
+          "cleanup_status",
+          "bounded_logs"
+        ],
+        "additionalProperties": false
+      },
+      "FrontendCapabilities": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "const": "meshstrata.frontend.v1"
+          },
+          "instance_id": {
+            "type": "string"
+          },
+          "api": {
+            "$ref": "#/components/schemas/FrontendAPIs"
+          },
+          "journeys": {
+            "$ref": "#/components/schemas/FrontendJourneys"
+          }
+        },
+        "required": [
+          "contract",
+          "instance_id",
+          "api",
+          "journeys"
         ],
         "additionalProperties": false
       }

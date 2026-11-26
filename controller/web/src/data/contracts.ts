@@ -38,13 +38,13 @@ export interface DataAccess {
   readonly mode: 'demo' | 'live'
   listNodes(query: ListQuery, signal: AbortSignal): Promise<Page<NodeSummary>>
   getNode(id: ID, signal: AbortSignal): Promise<NodeSummary>
-  renameNode(id: ID, name: string, mutation: Mutation, csrf: string, signal: AbortSignal): Promise<NodeSummary>
+  renameNode(id: ID, name: string, mutation: Mutation, signal: AbortSignal): Promise<NodeSummary>
   getTask(id: ID, signal: AbortSignal): Promise<TaskWire>
 }
 
 // I03-C wire DTOs. These declarations do not activate live mode or issue requests.
 // Every Pin is immutable; a new draft does not move a confirmed subscription.
-export interface PinWire { id: ID; revision: Revision; digest: string }
+export interface PinWire { readonly id: ID; readonly revision: Revision; readonly digest: string }
 export interface BusinessIssueWire { path: string; line: number; column: number; code: string }
 export interface ProxyEndpointWire {
   host: string; port: number; protocol: 'ss2022' | 'trojan' | 'vless' | 'hysteria2'
@@ -104,3 +104,24 @@ export interface PreparationWire {
   dependencies: ID[]
   observation: { revision: Revision; observed_at: string; expires_at: string; current: boolean; capabilities: { available: boolean; protocol: ProxyEndpointWire['protocol']; business_udp: Verification }[] } | null
 }
+
+// I04-P1: safe wire contracts, not demo entities. Secrets are action-scoped only.
+export interface AuthSessionWire { username: string; expires_at: string; csrf_token: string }
+export interface TaskAcceptedWire { task_id: ID }
+export interface ObservationAcceptedWire { request_id: ID; state: 'pending'; expires_at: string }
+export interface CapabilitiesWire {
+  contract: 'meshstrata.frontend.v1'; instance_id: string
+  api: { auth: boolean; nodes: boolean; tasks: boolean; preparation: boolean; routes: boolean; catalog: boolean; egress: boolean; subscriptions: boolean }
+  journeys: { node_setup: 'unavailable'; dual_reality: 'unavailable'; cleanup_status: 'unavailable'; bounded_logs: 'unavailable' }
+}
+export interface Capabilities {
+  auth: boolean; nodes: boolean; tasks: boolean; preparation: boolean; routes: boolean; catalog: boolean; egress: boolean; subscriptions: boolean
+  nodeSetup: false; dualReality: false; cleanupStatus: false; boundedLogs: false
+}
+export interface EnrollmentStatusWire { node_id: ID; state: string; expires_at: string | null; relay_node_id: ID | null }
+export interface RouteReviewWire { pin: PinWire; nodes: ID[]; blocking: BusinessIssueWire[]; warnings: BusinessIssueWire[] }
+export interface SubscriptionPreviewWire {
+  proxy_labels: { name: string; display_name: string; entry_id: ID }[]
+  groups: { name: string; selected_entry_id: ID }[]; issues: BusinessIssueWire[]
+}
+export interface ArchiveWire { id: ID; archived: true; cleanup: 'pending' | 'not_required' }

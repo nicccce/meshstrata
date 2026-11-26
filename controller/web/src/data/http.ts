@@ -1,0 +1,110 @@
+import type { Decode } from './decoder'
+import { record, problem, businessIssue, array } from './decoder'
+import { APIError, argument, invalid, cancelled } from './errors'
+export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+interface RequestBase { method: Method; path: string; signal: AbortSignal; body?: unknown }
+export type Request<T> = RequestBase & ({ response?: 'json'; decode: Decode<T>; statuses?: readonly number[] } | { response: 'empty'; decode?: never; statuses?: readonly number[] })
+export interface ApiClient {
+  readonly generation: number
+  readonly signal: AbortSignal
+  request<T = void>(request: Request<T>): Promise<T>
+  invalidate(): void
+}
+export interface HTTPOptions {
+  fetcher?: typeof fetch
+  signal?: AbortSignal
+  csrf?: () => string | undefined
+  onUnauthorized?: (generation: number) => void
+}
+const resources = 'nodes|tasks|routes|rule-profiles|domain-sets|egress-targets|egress-policies|subscriptions'
+const identity = '[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}'
+const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities)|auth/(?:login|session|logout|password)|(?:${resources})(?:/${identity}(?:/(?:enrollment|remove|certificates/revoke|preparation|observe|drain-legacy|switch-v2|cancel|retry|rollback|history|validate|publish|references|copy|credentials|preview|renew|reset-token|rule-profile|download-link))?)?)$`)
+export function controlledPath(path: string, method: Method): string {
+  if (typeof path !== 'string' || path.length > 2048 || /[\\#\x00-\x20]/.test(path)) return argument()
+  const [base, query, extra] = path.split('?')
+  if (!adminPath.test(base!) || extra !== undefined) return argument()
+  if (query !== undefined) {
+    if (method !== 'GET' || !query) return argument()
+    const params = new URLSearchParams(query); const seen = new Set<string>()
+    for (const [key, value] of params) {
+      if (seen.has(key)) return argument(); seen.add(key)
+      if (key === 'limit' ? !/^(?:[1-9]\d?|1\d\d|200)$/.test(value) : key === 'cursor' ? !/^[A-Za-z0-9_=-]{1,512}$/.test(value) : key === 'node_id' ? !new RegExp(`^${identity}$`).test(value) : true) return argument()
+    }
+  }
+  return path
+}
+function retryAfter(value: string | null): number | undefined {
+  if (!value) return
+  const ms = /^\d{1,8}$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now()
+  return Number.isFinite(ms) ? Math.min(86400000, Math.max(0, ms)) : undefined
+}
+// Sole administrative fetch boundary. Inert until explicitly called; no retries or logging.
+export function createHTTP(options: HTTPOptions = {}): ApiClient {
+  let epoch = 0, lifetime = new AbortController()
+  const fetcher = options.fetcher ?? ((...args) => fetch(...args))
+  const client: ApiClient = {
+    get generation() { return epoch }, get signal() { return options.signal ? AbortSignal.any([lifetime.signal,options.signal]) : lifetime.signal },
+    invalidate() { epoch++; lifetime.abort(); lifetime = new AbortController() },
+    async request<T>(input: Request<T>): Promise<T> {
+      const path = controlledPath(input.path, input.method)
+      if (!['GET','POST','PUT','PATCH','DELETE'].includes(input.method) || input.method === 'GET' && input.body !== undefined) return argument()
+      const current = epoch, epochSignal = lifetime.signal
+      const signal = AbortSignal.any([input.signal, epochSignal, ...(options.signal ? [options.signal] : [])])
+      if (signal.aborted) throw cancelled()
+      const write = input.method !== 'GET', login = path === '/api/v1/auth/login' && input.method === 'POST'
+      const headers: Record<string,string> = { Accept: 'application/json' }
+      if (write && !login) {
+        const csrf = options.csrf?.()
+        if (!csrf) throw new APIError({ code: 'UNAUTHENTICATED' },401)
+        headers['X-CSRF-Token'] = csrf
+      }
+      let body: string | undefined
+      if (input.body !== undefined) {
+        try { body = JSON.stringify(input.body) } catch { return argument() }
+        if (!body || body.length > 262144) return argument()
+        headers['Content-Type'] = 'application/json'
+      }
+      const fresh = () => { if (current !== epoch) throw new APIError({ code: 'STALE_RESPONSE' }); if (signal.aborted) throw cancelled() }
+      let response: Response
+      try {
+        response = await fetcher(path, { method: input.method, signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', headers, ...(body === undefined ? {} : { body }) })
+      } catch {
+        fresh()
+        throw new APIError({ code: write ? 'OUTCOME_UNKNOWN' : 'NETWORK_UNAVAILABLE' })
+      }
+      fresh()
+      if (response.redirected || response.type === 'opaqueredirect') return invalid()
+      if (response.status === 401) options.onUnauthorized?.(current)
+      // 401 invalidates sibling requests, but this request retains its precise auth error.
+      if (response.status === 401) throw new APIError({ code: 'UNAUTHENTICATED' },401)
+      let value: unknown
+      if (response.status !== 204) {
+        try {
+          if (response.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json') return invalid()
+          const raw = await response.text()
+          if (raw.length > 2 * 1024 * 1024) return invalid()
+          value = JSON.parse(raw)
+        } catch (e) {
+          fresh()
+          if (e instanceof APIError) throw e
+          throw new APIError({ code: write && response.ok ? 'OUTCOME_UNKNOWN' : 'INVALID_API_RESPONSE' },response.status)
+        }
+      }
+      fresh()
+      if (!response.ok) {
+        let safe = { code: 'INVALID_API_RESPONSE' }, issues: ReturnType<typeof businessIssue>[] = []
+        try { if (record(value)) { safe = problem(value.error); if (value.issues !== undefined) issues = array(businessIssue,128)(value.issues) } } catch { /* no raw error escapes */ }
+        throw new APIError(safe,response.status,issues,retryAfter(response.headers.get('Retry-After')))
+      }
+      const allowed = input.statuses ?? (input.response === 'empty' ? [204] : [200,202])
+      if (!allowed.includes(response.status)) return invalid()
+      if (input.response === 'empty') {
+        if (response.status !== 204) return invalid()
+        return undefined as T
+      }
+      if (response.status === 204) return invalid()
+      try { return input.decode(value) } catch { return invalid() }
+    },
+  }
+  return client
+}

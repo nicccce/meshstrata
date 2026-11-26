@@ -129,3 +129,28 @@ RuleProfile 通过订阅 `rule-profile` 显式审阅采用新 Pin，下次下载
 没有原地修改已授权身份。观察请求不是可重启恢复的 check_egress Task；prepare 详情依赖和订阅历史
 operation 数量有明确上限。full HTTPS 下载由本地验收工具正常校验 CA 后保存，再由 Mihomo CLI 加载；
 这不等同于客户端 GUI 的原生 URL 导入，也不代表宿主 TUN 或跨机已验收。见 [I03-C](../../documents/backend-delivery/I03-C.md)。
+
+## I04-P1 authenticated frontend capability projection
+
+`GET /api/v1/capabilities` is installed only by secure composition, under Guard.Read
+and no-store/no-referrer. Version `meshstrata.frontend.v1` returns the real SQLite
+instance ID and installed APIs: secure V1 exposes auth/nodes/tasks; explicit V2 also
+exposes preparation/routes/catalog/egress/subscriptions. `/api/v1/system` is build
+metadata and is never evidence that those business APIs are installed. Development
+HTTP does not register the capability endpoint. The four journey fields node_setup,
+dual_reality, cleanup_status and bounded_logs remain `unavailable`; installed API
+flags are not host verification, page readiness or release acceptance.
+
+The optional top-level `ErrorResponse.issues` now documents the business handler's
+existing `{path,line,column,code}` diagnostics. This is a schema correction, not a
+new server response. Route draft endpoint port=0 is legitimate for planned pool
+allocation. The frontend decodes safe DTO fields explicitly, retains opaque cursors,
+keeps full immutable Pins and only replays original mutation body/key within one
+session generation. 202 responses remain action-specific (DTO, short observation
+or Task); 204 auth operations have no JSON body.
+
+No setup endpoint/CLI/control extension is implemented here. The next proposal is
+[I04-Q1-spec](../../documents/backend-delivery/I04-Q1-spec.md); none of its future
+paths are marked implemented in OpenAPI. Existing provisioning allowlists and
+private-material boundaries remain. The frontend defaults to demo; future page
+ownership and actual import signatures are frozen in [stage4 handoff](../../documents/backend-delivery/阶段4交接.md).

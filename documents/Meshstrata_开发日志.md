@@ -494,3 +494,11 @@ A最后归档请求起点至最终实际三池重绑保守上界为 4.295614秒�
 受影响核心路径不得签收；未改产品或重跑失败分支。用户首版目标收敛为“客户端→国内中转机→境外出口机”的两段加密代理，VLESS/REALITY/Vision优先；连续两段VLESS/REALITY完整流程仍需后续专项验收。本轮只证明相应清理/恢复底座，不证明真实国内环境抗识别或全首版可交付。旧A持续出口故障后的同一持久删除/task恢复收敛仍缺证，授权隔离/撤销/恢复清理不得作为非核心删减；精确race/Origin/迟到receipt沿用R06组件证据。GUI URL、默认TUN、IPv6、三层DNS、指定接口、业务UDP、T07、容量与扩展故障矩阵可后延，完整原v1未签收。
 
 两例已扫描归档并正常stop-runtime，自有PID/socket/监听清空后精确删除远端root，无seed；原监听PID/start/EXE、路由/resolver及OOM保持。Ubuntu A服务列表摘要变化，D初始基线新增packagekit.service且摘要与A最终相等；D结束列表较开始少fwupd/packagekit。服务激活/退出原因未采证，本轮没有启停宿主服务，不声称服务列表完全不变。SSH监听进程命令摘要变化但PID/start/EXE保持，原值留证。准备阶段SSH socket被沙箱禁止，留证并经正常审批后才执行产品。初始cookie/CSRF、实际私钥及记录秘密编码扫描和最终精确交付扫描见证据；零匹配仅限记录模式。205个保护旧文件摘要保持，T02保护草稿/迁移冻结保持。并行I04-P0三个规划文档与本轮独立，未改动/暂存/提交。只本地精确提交、不push、不派聊天/子代理或发消息，不自动扩大回归/修产品/进入开发，交付后停止。见[报告](backend-delivery/T03-R06.md)、[证据](backend-delivery/T03-R06-evidence.json)。
+
+## 2026-11-26｜I04-P1 共享基础与快速准备契约
+
+实现统一HTTP/安全decoder、memory session/CSRF/过期与401世代、live/demo context与真实能力投影、跨模块只读facade、immutable intent/Pin、cursor与有界poll/取消、独立live基础草稿白名单/本地语言、Task来源及编译消费例；旧业务页面live统一不可用，生产入口继续demo。最小后端只增加secure受认证capabilities和既有顶层规则issues schema。实际代码/候选hash/验证/限制见[I04-P1报告](backend-delivery/I04-P1.md)、[证据](backend-delivery/I04-P1-evidence.json)。普通安全Controller+SQLite的真实adapter闭环已通过；完整门禁结果以证据为准。初次本地socket被沙箱拒绝、随后测试子目录未创建的失败保留，不改写为pass。
+
+[正式阶段4交接](backend-delivery/阶段4交接.md)冻结实际import、私有factory统一LiveServices输入、Q1/B09/B10/B11独占与disabled清单。[I04-Q1-spec](backend-delivery/I04-Q1-spec.md)是待实现的安装/keygen/公共认证报告/服务端Pin桥接契约；一条命令快速准备尚未交付。三个P0文档已核对父hash并按最新客户端约束修订纳入：标准HTTPS完整订阅+记录实际版本/模式Mihomo实载转发，不再问GUI平台；保留默认TUN选项，平台覆盖分列。既有v1.19.33明确内核模式不是全平台承诺；双REALITY与国内网络效果待专项。
+
+不修retirement或扩大网络测试，不改T03-R06旧结果；相关D末段/持续故障后原意向恢复仍限制清理签收。保护并行D07及T02三未跟踪目录；精确文件表stage、本地commit及stage4静态双CLI，不push/SSH/子代理/聊天/消息，交付停止。

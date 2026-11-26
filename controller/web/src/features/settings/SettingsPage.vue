@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { normalizeLocale } from '../../locale'
+import { setUILocale } from '../../preferences'
 import { networkRegulationLevels } from '../../domain/access-environment'
 import { computed, h, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
@@ -59,7 +61,7 @@ const levels = computed(() => ['error', 'warn', 'info', 'debug'].map(value => ({
 const providers = computed(() => [{ value: 'demo', label: text('demoProvider') }, { value: 'custom', label: text('customProvider') }])
 function changeLocale(value: string) {
   form.locale = value; baseline.value.locale = value
-  commands.updateSettings({ locale: value })
+  commands.updateSettings({ locale: value }); setUILocale(normalizeLocale(value))
 }
 const portFields = ['defaultPortStart', 'defaultPortEnd', 'webPort', 'controlPort'] as const
 const logFields = [{ key: 'fileMiB', max: 1024 }, { key: 'fileCount', max: 100 }, { key: 'totalMiB', max: 10240 }, { key: 'retentionDays', max: 365 }] as const
