@@ -17,6 +17,9 @@ func (r *Runtime) executeV2(ctx context.Context, c control.Command, data []byte)
 	if err != nil || b.BindCommand(c) != nil {
 		return r.finishFailure(c, false, "none", domain.InvalidArgument)
 	}
+	if r.o.PolicyV2 != nil && r.o.PolicyV2(b) != nil {
+		return r.finishFailure(c, false, "none", domain.Forbidden)
+	}
 	if err := r.o.State.SaveArtifact(ctx, key, data); err != nil {
 		return control.Result{}, err
 	}

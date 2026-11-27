@@ -19,3 +19,6 @@ var BundleSchema []byte
 
 //go:embed bundle-v2.schema.json
 var OfflineBundleV2Schema []byte
+
+//go:embed control-setup.schema.json
+var ControlSetupSchema []byte

@@ -74,7 +74,13 @@ type ProvisionedTarget struct {
 	Spec control.EgressTarget `json:"spec"`
 	Auth *control.EgressAuth  `json:"auth,omitempty"`
 }
+type SetupPolicy struct {
+	Choices  control.SetupChoices  `json:"choices"`
+	Material control.LocalMaterial `json:"material"`
+}
+
 type AgentRuntime struct {
+	Setup        *SetupPolicy            `json:"setup,omitempty"`
 	EnableV2     bool                    `json:"enable_v2,omitempty"`
 	Provisioning *Provisioning           `json:"provisioning,omitempty"`
 	MihomoBinary string                  `json:"mihomo_binary"`
@@ -163,13 +169,19 @@ func LoadAgent(path string) (Agent, error) {
 	}
 	if cfg.Runtime != nil && cfg.Runtime.EnableV2 {
 		p := cfg.Runtime.Provisioning
-		if p == nil || len(p.Sockets) < 1 || len(p.Sockets) > 32 || !p.DNS.Pin.Valid() || len(p.Topology.ProtectedEndpoints) == 0 || p.Topology.ProtectedNetworks == nil || p.Topology.ProtectedInterfaces == nil || len(p.EgressProbes) < 1 || len(p.EgressProbes) > 8 || len(p.Targets) > control.MaxEgressTargets {
+		if p == nil || (cfg.Runtime.Setup == nil && (len(p.Sockets) < 1 || !p.DNS.Pin.Valid())) || len(p.Sockets) > 32 || len(p.Topology.ProtectedEndpoints) == 0 || p.Topology.ProtectedNetworks == nil || p.Topology.ProtectedInterfaces == nil || len(p.EgressProbes) < 1 || len(p.EgressProbes) > 8 || len(p.Targets) > control.MaxEgressTargets {
 			return cfg, errors.New("V2 requires bounded local provisioning and explicit protection topology")
 		}
 		for _, probe := range p.EgressProbes {
 			if !probe.IsValid() || probe.Port() == 0 || probe.Addr().IsUnspecified() || probe.Addr().IsMulticast() {
 				return cfg, errors.New("invalid numeric canary")
 			}
+		}
+	}
+	if cfg.Runtime != nil && cfg.Runtime.Setup != nil {
+		p := cfg.Runtime.Setup
+		if !cfg.Runtime.EnableV2 || !p.Choices.Valid() || !p.Material.ID.Valid() || p.Material.Purpose != "reality_private_key" {
+			return cfg, errors.New("invalid setup policy")
 		}
 	}
 	if cfg.Runtime != nil && cfg.Runtime.Provisioning != nil {

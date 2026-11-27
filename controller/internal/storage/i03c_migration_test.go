@@ -32,6 +32,10 @@ func TestI03CUpgradePreservesPopulatedLedgerAndRollsBack(t *testing.T) {
 	}
 	old, all, broken := fstest.MapFS{}, fstest.MapFS{}, fstest.MapFS{}
 	for _, m := range list {
+		// This regression isolates the historical 010 -> 011 upgrade.
+		if m.version > 11 {
+			continue
+		}
 		data, e := migrations.ReadFile(m.name)
 		if e != nil {
 			t.Fatal(e)

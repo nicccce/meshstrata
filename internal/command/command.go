@@ -42,6 +42,10 @@ func Execute[C Configuration](app Component[C], args []string, stdout, stderr io
 	flags := flag.NewFlagSet("meshstrata-"+component+" "+cmd, flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	path := flags.String("config", "", "JSON configuration file (relative paths use the working directory)")
+	var setupStdin *bool
+	if cmd == "setup" {
+		setupStdin = flags.Bool("input-stdin", false, "read the bounded setup input from stdin")
+	}
 	flags.Usage = func() {
 		fmt.Fprintf(stderr, "Usage: meshstrata-%s [run|check-config|version", component)
 		for name := range app.Actions {
@@ -60,6 +64,10 @@ func Execute[C Configuration](app Component[C], args []string, stdout, stderr io
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
+		return 2
+	}
+	if setupStdin != nil && !*setupStdin {
+		logger.Error("setup requires -input-stdin")
 		return 2
 	}
 	if flags.NArg() != 0 {

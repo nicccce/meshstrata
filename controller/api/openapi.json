@@ -9016,7 +9016,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FrontendCapabilities"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FrontendCapabilities"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FrontendSetupCapabilities"
+                    }
+                  ]
                 }
               }
             },
@@ -9043,7 +9050,400 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "contract",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meshstrata.frontend.v2"
+              ]
+            },
+            "description": "Absent preserves byte-compatible frontend.v1; explicit v2 discovers core APIs only."
+          }
+        ]
+      }
+    },
+    "/api/v1/nodes/{node_id}/setup-plan": {
+      "post": {
+        "summary": "Q1-A setup-plan core API; complete installer journey unavailable",
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Administrator session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, DEPENDENCY_IN_USE, SETUP_PLAN_STALE or SETUP_REPORT_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Public setup result; Applied does not imply current observed readiness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupPlan"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "SETUP_UNSUPPORTED"
+          },
+          "503": {
+            "description": "SETUP_UNAVAILABLE"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740990
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "contract": {
+                    "const": "meshstrata.setup.v1"
+                  },
+                  "choices": {
+                    "$ref": "#/components/schemas/SetupChoices"
+                  }
+                },
+                "required": [
+                  "expected_revision",
+                  "idempotency_key",
+                  "contract",
+                  "choices"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "operationId": "setup_plan"
+      }
+    },
+    "/api/v1/nodes/{node_id}/setup": {
+      "get": {
+        "summary": "Q1-A setup core API; complete installer journey unavailable",
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Administrator session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, DEPENDENCY_IN_USE, SETUP_PLAN_STALE or SETUP_REPORT_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Public setup result; Applied does not imply current observed readiness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatus"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "SETUP_UNSUPPORTED"
+          },
+          "503": {
+            "description": "SETUP_UNAVAILABLE"
+          }
+        },
+        "operationId": "setup"
+      }
+    },
+    "/api/v1/nodes/{node_id}/setup-apply": {
+      "post": {
+        "summary": "Q1-A setup-apply core API; complete installer journey unavailable",
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Administrator session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, DEPENDENCY_IN_USE, SETUP_PLAN_STALE or SETUP_REPORT_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Public setup result; Applied does not imply current observed readiness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatus"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "SETUP_UNSUPPORTED"
+          },
+          "503": {
+            "description": "SETUP_UNAVAILABLE"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740990
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "contract": {
+                    "const": "meshstrata.setup.v1"
+                  },
+                  "plan": {
+                    "$ref": "#/components/schemas/Pin"
+                  },
+                  "report": {
+                    "$ref": "#/components/schemas/Pin"
+                  }
+                },
+                "required": [
+                  "expected_revision",
+                  "idempotency_key",
+                  "contract",
+                  "plan",
+                  "report"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "operationId": "setup_apply"
       }
     }
   },
@@ -10879,6 +11279,396 @@
           "instance_id",
           "api",
           "journeys"
+        ],
+        "additionalProperties": false
+      },
+      "SetupChoices": {
+        "type": "object",
+        "properties": {
+          "protocol": {
+            "const": "vless"
+          },
+          "listen_address": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "requested_port": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "pool_first": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "pool_last": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "advertise_host": {
+            "type": "string",
+            "format": "ipv4",
+            "description": "Q1-A: explicit reviewed numeric IPv4 advertised/dial endpoint; hostname setup is unsupported, and no private interface substitution is performed."
+          },
+          "reality_destination": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "A: explicit numeric IPv4 endpoint; SNI stays separately approved."
+          },
+          "server_names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253
+            },
+            "maxItems": 8
+          },
+          "dns": {
+            "type": "object",
+            "properties": {
+              "bootstrap": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8
+              },
+              "resolvers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8
+              },
+              "ipv6": {
+                "const": false
+              }
+            },
+            "required": [
+              "bootstrap",
+              "resolvers",
+              "ipv6"
+            ],
+            "additionalProperties": false
+          },
+          "canary": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string",
+                "format": "ipv4"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "host",
+              "port"
+            ],
+            "additionalProperties": false
+          },
+          "allowed_next_nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ID"
+            },
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "protocol",
+          "listen_address",
+          "requested_port",
+          "pool_first",
+          "pool_last",
+          "advertise_host",
+          "reality_destination",
+          "server_names",
+          "dns",
+          "canary",
+          "allowed_next_nodes"
+        ],
+        "additionalProperties": false
+      },
+      "SetupPlan": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "const": "meshstrata.setup.v1"
+          },
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "node_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Pin"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "choices": {
+            "$ref": "#/components/schemas/SetupChoices"
+          }
+        },
+        "required": [
+          "contract",
+          "node_id",
+          "node_revision",
+          "plan",
+          "expires_at",
+          "choices"
+        ],
+        "additionalProperties": false
+      },
+      "SetupCandidate": {
+        "type": "object",
+        "properties": {
+          "dns": {
+            "$ref": "#/components/schemas/DNSInput"
+          },
+          "sockets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PinnedSocketSpecV2"
+            },
+            "maxItems": 1
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/BusinessEndpoint"
+          }
+        },
+        "required": [
+          "dns",
+          "sockets",
+          "endpoint"
+        ],
+        "additionalProperties": false
+      },
+      "PreparedRealityHop": {
+        "type": "object",
+        "properties": {
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "node_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "node_config": {
+            "$ref": "#/components/schemas/Pin"
+          },
+          "dns": {
+            "$ref": "#/components/schemas/Pin"
+          },
+          "socket": {
+            "$ref": "#/components/schemas/Pin"
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/BusinessEndpoint"
+          },
+          "dial_ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "node_id",
+          "node_revision",
+          "node_config",
+          "dns",
+          "socket",
+          "endpoint",
+          "dial_ip"
+        ],
+        "additionalProperties": false
+      },
+      "SetupStatus": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "const": "meshstrata.setup.v1"
+          },
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "node_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "unplanned",
+              "awaiting_install",
+              "awaiting_report",
+              "reported",
+              "observing",
+              "ready",
+              "failed",
+              "stale"
+            ]
+          },
+          "issue": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SetupCandidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prepared": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "preparation": {
+                    "$ref": "#/components/schemas/BusinessPreparation"
+                  },
+                  "hop": {
+                    "$ref": "#/components/schemas/PreparedRealityHop"
+                  }
+                },
+                "required": [
+                  "preparation",
+                  "hop"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "contract",
+          "node_id",
+          "node_revision",
+          "plan",
+          "report",
+          "state",
+          "observed_at",
+          "expires_at",
+          "candidate",
+          "prepared"
+        ],
+        "additionalProperties": false
+      },
+      "FrontendSetupCapabilities": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "const": "meshstrata.frontend.v2"
+          },
+          "instance_id": {
+            "type": "string"
+          },
+          "api": {
+            "$ref": "#/components/schemas/FrontendAPIs"
+          },
+          "journeys": {
+            "$ref": "#/components/schemas/FrontendJourneys"
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "contract": {
+                "const": "meshstrata.setup.v1"
+              },
+              "control_protocol": {
+                "const": "meshstrata.control.v2.setup-v1"
+              },
+              "api_installed": {
+                "const": true
+              },
+              "installer": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "contract",
+              "control_protocol",
+              "api_installed",
+              "installer"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "contract",
+          "instance_id",
+          "api",
+          "journeys",
+          "setup"
         ],
         "additionalProperties": false
       }

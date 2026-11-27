@@ -675,3 +675,13 @@ Validation: `scripts/check-pages.sh` includes runtime data tests and independent
 `check-live-boundary.mjs`; opt-in `MESHSTRATA_I04_ADAPTER=1 go test -p1
 ./controller/internal/controller` runs the real loopback TLS/SQLite/Node adapter
 closure. Exact evidence, candidate hashes and limits: [I04-P1](../../documents/backend-delivery/I04-P1.md).
+
+## I04-Q1-A共享增量（2026-11-27）
+
+P1所有public signatures保留，默认capabilities v1投影不变；全局live仍gate。`data/quick-setup.ts`新增真实`createQuickSetup(services:LiveServices)`：`discover(signal)`显式frontend.v2发现；`status(nodeId,signal)`读当前状态；`planIntent(nodeId,choices,mutation,signal)`和`applyIntent(nodeId,plan,report,mutation,signal)`返回原body/key可重放intent，调用`.execute(signal)`。没有网络发生在factory构建时。新增安全`decodeSetupChoices/Plan/Status/Capabilities`逐字段丢额外秘密，严格类型/enum与ready完整Pin交叉校验，不能cast demo。
+
+核心API已安装（v2的`setup.api_installed=true`），完整安装旅程未完成（`setup.installer='unavailable'`、四journeys仍unavailable、`quickSetupAvailable=false`）。不要以P1的`requireQuickSetup()`放行完整旅程；显式核心消费者调用factory真实API，不用假501屏蔽它。HTTP唯一transport仅兼容新增三个setup action及精确v2发现query，未扩全文导出。
+
+HTTP plan200/get200/apply202；apply不是Task，重放保存原observing结果，当前ready须GET。B09先读当前node_revision；enrollment材料重签等推进revision后旧plan显式stale，需要用户重新认可同choices+新mutation，身份/本地私钥复用，不手改数字。409真实处理，不自动CAS重试；丢响应仅精确原body/key重放。apply后使用已有observe admission与预算poll；离页取消跟踪不取消后台任务。
+
+`SetupStatusWire.prepared`仅ready非null；hop的node_config/socket都是同一完整SocketSpec Pin，dns也是完整Pin，含实际dial_ip；endpoint.port=0仍是池意向。节点revision、计划/期望/观察失效撤销ready投影，旧线路Pin不升级。错误：REVISION_CONFLICT/current_revision、IDEMPOTENCY_CONFLICT、DEPENDENCY_IN_USE、SETUP_PLAN_STALE、SETUP_REPORT_MISMATCH、LOCAL_POLICY_DENIED403、SETUP_UNSUPPORTED501、SETUP_UNAVAILABLE503。B10本批仍只消费固定P1，不依赖此增量。B11仅Copy URL；full YAML统一transport留后续。A的CLI仅受信本地配置/二进制，真实安装与正式Ubuntu/systemd+Alpine/OpenRC服务待Q1-B，B09页面与I04/T04仍需独立接入/验收。

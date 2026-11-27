@@ -54,6 +54,9 @@ func (s *Service) preparation(ctx context.Context, key domain.ID) (Preparation, 
 			return errors.New("invalid preparation")
 		}
 		out.Dependencies, e = q.I03CNodeDependencies(ctx, string(key))
+		if out.Dependencies == nil {
+			out.Dependencies = []string{}
+		}
 		if e != nil {
 			return e
 		}
@@ -97,26 +100,8 @@ func (s *Service) prepareNode(w http.ResponseWriter, r *http.Request) (any, erro
 	if e != nil {
 		return nil, e
 	}
-	plan := control.PreparationV2{NodeRevision: in.ExpectedRevision + 1, DNS: in.DNS, Sockets: in.Sockets}
-	if !plan.Valid() || plan.DNS.IPv6 {
-		return nil, problem(domain.InvalidArgument)
-	}
-	dnsDigest, e := control.ComponentDigest(control.DNSPolicy{Bootstrap: in.DNS.Bootstrap, Resolvers: in.DNS.Resolvers, IPv6: in.DNS.IPv6})
-	if e != nil || dnsDigest != in.DNS.Pin.Digest {
-		return nil, problem(domain.InvalidArgument)
-	}
-	seen := map[control.Pin]bool{}
-	for _, p := range in.Sockets {
-		digest, e := control.ComponentDigest(p.Spec)
-		if e != nil || digest != p.Pin.Digest || seen[p.Pin] {
-			return nil, problem(domain.InvalidArgument)
-		}
-		seen[p.Pin] = true
-		switch p.Protocol {
-		case domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2:
-		default:
-			return nil, problem(domain.InvalidArgument)
-		}
+	if e := validatePreparation(in.ExpectedRevision, in.DNS, in.Sockets); e != nil {
+		return nil, e
 	}
 	rawDNS, _ := json.Marshal(in.DNS)
 	rawSockets, _ := json.Marshal(in.Sockets)
@@ -133,61 +118,7 @@ func (s *Service) prepareNode(w http.ResponseWriter, r *http.Request) (any, erro
 		if !errors.Is(e, sql.ErrNoRows) {
 			return e
 		}
-		n, e := q.GetNode(r.Context(), string(key))
-		if e != nil {
-			return e
-		}
-		if n.RemovedAt.Valid {
-			return problem(domain.NotFound)
-		}
-		if n.Revision != int64(in.ExpectedRevision) {
-			return conflict(domain.Revision(n.Revision))
-		}
-		prior, e := q.I03CPreparation(r.Context(), string(key))
-		if e != nil && !errors.Is(e, sql.ErrNoRows) {
-			return e
-		}
-		if e == nil && !bytes.Equal(prior.Dns, rawDNS) {
-			count, e := q.I03CActiveListeners(r.Context(), string(key))
-			if e != nil {
-				return e
-			}
-			if count > 0 {
-				return problem(domain.DependencyInUse)
-			}
-		}
-		if e == nil {
-			var oldSockets []control.PinnedSocketSpecV2
-			if json.Unmarshal(prior.Sockets, &oldSockets) != nil {
-				return problem(domain.RevisionConflict)
-			}
-			for _, p := range oldSockets {
-				found := false
-				for _, next := range in.Sockets {
-					if reflect.DeepEqual(p, next) {
-						found = true
-						break
-					}
-				}
-				if !found {
-					count, e := q.I03CActiveListeners(r.Context(), string(key))
-					if e != nil {
-						return e
-					}
-					if count > 0 {
-						return problem(domain.DependencyInUse)
-					}
-				}
-			}
-		}
-		rows, e := q.I03CPrepareNode(r.Context(), dbgen.I03CPrepareNodeParams{ID: string(key), Revision: n.Revision, TargetDnsRevision: int64(in.DNS.Pin.Revision), UpdatedAt: time.Now().UTC().Format(time.RFC3339Nano)})
-		if e != nil {
-			return e
-		}
-		if rows != 1 {
-			return conflict(domain.Revision(n.Revision))
-		}
-		if e = q.I03CPutPreparation(r.Context(), dbgen.I03CPutPreparationParams{NodeID: string(key), Revision: n.Revision + 1, Digest: digest, Dns: rawDNS, Sockets: rawSockets}); e != nil {
+		if e := savePreparation(r.Context(), q, key, in.ExpectedRevision, in.DNS, in.Sockets, digest, rawDNS, rawSockets); e != nil {
 			return e
 		}
 		return q.I03CPutMutation(r.Context(), dbgen.I03CPutMutationParams{Operation: op, IdemKey: in.IdempotencyKey, Digest: digest, Result: []byte(`{}`)})
@@ -269,4 +200,91 @@ func (s *Service) switchV2(w http.ResponseWriter, r *http.Request) (any, error) 
 		return nil, e
 	}
 	return s.Releases.SwitchNodeV2(r.Context(), key, m)
+}
+
+func validatePreparation(revision domain.Revision, dns control.DNSInput, sockets []control.PinnedSocketSpecV2) error {
+	plan := control.PreparationV2{NodeRevision: revision + 1, DNS: dns, Sockets: sockets}
+	if !plan.Valid() || plan.DNS.IPv6 {
+		return problem(domain.InvalidArgument)
+	}
+	dnsDigest, e := control.ComponentDigest(control.DNSPolicy{Bootstrap: dns.Bootstrap, Resolvers: dns.Resolvers, IPv6: dns.IPv6})
+	if e != nil || dnsDigest != dns.Pin.Digest {
+		return problem(domain.InvalidArgument)
+	}
+	seen := map[control.Pin]bool{}
+	for _, p := range sockets {
+		digest, e := control.ComponentDigest(p.Spec)
+		if e != nil || digest != p.Pin.Digest || seen[p.Pin] {
+			return problem(domain.InvalidArgument)
+		}
+		seen[p.Pin] = true
+		switch p.Protocol {
+		case domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2:
+		default:
+			return problem(domain.InvalidArgument)
+		}
+	}
+	return nil
+}
+
+// savePreparation runs in the caller transaction after canonical content validation.
+func savePreparation(ctx context.Context, q *dbgen.Queries, key domain.ID, revision domain.Revision, dns control.DNSInput, sockets []control.PinnedSocketSpecV2, digest string, rawDNS, rawSockets []byte) error {
+	n, e := q.GetNode(ctx, string(key))
+	if e != nil {
+		return e
+	}
+	if n.RemovedAt.Valid {
+		return problem(domain.NotFound)
+	}
+	if n.Revision != int64(revision) {
+		return conflict(domain.Revision(n.Revision))
+	}
+	prior, e := q.I03CPreparation(ctx, string(key))
+	if e != nil && !errors.Is(e, sql.ErrNoRows) {
+		return e
+	}
+	if e == nil && !bytes.Equal(prior.Dns, rawDNS) {
+		count, e := q.I03CActiveListeners(ctx, string(key))
+		if e != nil {
+			return e
+		}
+		if count > 0 {
+			return problem(domain.DependencyInUse)
+		}
+	}
+	if e == nil {
+		var oldSockets []control.PinnedSocketSpecV2
+		if json.Unmarshal(prior.Sockets, &oldSockets) != nil {
+			return problem(domain.RevisionConflict)
+		}
+		for _, p := range oldSockets {
+			found := false
+			for _, next := range sockets {
+				if reflect.DeepEqual(p, next) {
+					found = true
+					break
+				}
+			}
+			if !found {
+				count, e := q.I03CActiveListeners(ctx, string(key))
+				if e != nil {
+					return e
+				}
+				if count > 0 {
+					return problem(domain.DependencyInUse)
+				}
+			}
+		}
+	}
+	rows, e := q.I03CPrepareNode(ctx, dbgen.I03CPrepareNodeParams{ID: string(key), Revision: n.Revision, TargetDnsRevision: int64(dns.Pin.Revision), UpdatedAt: time.Now().UTC().Format(time.RFC3339Nano)})
+	if e != nil {
+		return e
+	}
+	if rows != 1 {
+		return conflict(domain.Revision(n.Revision))
+	}
+	if e = q.I03CPutPreparation(ctx, dbgen.I03CPutPreparationParams{NodeID: string(key), Revision: n.Revision + 1, Digest: digest, Dns: rawDNS, Sockets: rawSockets}); e != nil {
+		return e
+	}
+	return nil
 }

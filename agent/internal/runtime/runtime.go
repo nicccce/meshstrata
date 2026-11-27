@@ -39,6 +39,7 @@ type Process interface {
 var _ Kernel = (*mihomo.Adapter)(nil)
 
 type Options struct {
+	PolicyV2               func(control.BundleV2) error // optional trusted local setup policy; nil retains existing behavior
 	EnableV2               bool
 	Inventory              func(context.Context) (control.LoopInventory, error)
 	Observations           *ObservationOptionsV2 // opt-in local provisioning; no management input

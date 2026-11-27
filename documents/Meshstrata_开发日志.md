@@ -502,3 +502,7 @@ A最后归档请求起点至最终实际三池重绑保守上界为 4.295614秒�
 [正式阶段4交接](backend-delivery/阶段4交接.md)冻结实际import、私有factory统一LiveServices输入、Q1/B09/B10/B11独占与disabled清单。[I04-Q1-spec](backend-delivery/I04-Q1-spec.md)是待实现的安装/keygen/公共认证报告/服务端Pin桥接契约；一条命令快速准备尚未交付。三个P0文档已核对父hash并按最新客户端约束修订纳入：标准HTTPS完整订阅+记录实际版本/模式Mihomo实载转发，不再问GUI平台；保留默认TUN选项，平台覆盖分列。既有v1.19.33明确内核模式不是全平台承诺；双REALITY与国内网络效果待专项。
 
 不修retirement或扩大网络测试，不改T03-R06旧结果；相关D末段/持续故障后原意向恢复仍限制清理签收。保护并行D07及T02三未跟踪目录；精确文件表stage、本地commit及stage4静态双CLI，不push/SSH/子代理/聊天/消息，交付停止。
+
+## 2026-11-27｜I04-Q1-A 本地材料与准备核心
+
+基于固定I04-P1 `08a79bc87154c67a28fee83468ed5e201fef5a18`实现真实setup-plan/get/apply、SQLite幂等/CAS/期限/依赖、规范DNS/Socket完整Pin桥接、节点本地X25519/short-id保管及公共报告outbox、独立mTLS setup-v1协商与旧协议兼容、共享createQuickSetup安全消费；012真实迁移，001–011不改。默认P1能力字节与全局live gate保持；显式v2只声明核心API安装，完整安装/双REALITYjourney仍unavailable。可信分发、一条安装入口和Ubuntu/systemd+Alpine/OpenRC归Q1-B；B09/I04/T04仍待后续。实际检查/失败事实与最终本地commit见[交付](backend-delivery/I04-Q1-A.md)及[证据](backend-delivery/I04-Q1-A-evidence.json)。D07九公开父审文件原hash归档`8e27fdc82fdae9bd6ea95f9e9a0f77f2fdf2e41b`，旧fail不改、私有不提交。未改B10/B11页面及暂存状态，不push/SSH/新会话/子代理/跨会话消息；T02保护和stage3固定产物保持。

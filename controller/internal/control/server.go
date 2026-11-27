@@ -66,7 +66,12 @@ type ArtifactResolver interface {
 type ObservationStore interface {
 	RecordObservation(context.Context, domain.ID, protocol.ObservationReportV2) error
 }
+type SetupStore interface {
+	RecordSetupReport(context.Context, domain.ID, protocol.SetupReport) (protocol.SetupReceipt, error)
+}
+
 type Options struct {
+	Setup            SetupStore
 	EnableV2         bool // explicit opt-in; requires recovered dual-format execution
 	RequireRuntime   bool
 	Authenticator    Authenticator
@@ -91,6 +96,7 @@ type peer struct {
 	session            domain.ID
 	v2                 bool
 	observationStatus  bool
+	setup              bool
 	recovery           atomic.Int32
 	ready              atomic.Bool
 	runtime            atomic.Bool
@@ -156,7 +162,11 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 	supported := false
 	v2 := false
 	observationStatus := false
+	setup := false
 	for _, v := range websocket.Subprotocols(r) {
+		if v == protocol.SubprotocolV2Setup && s.o.EnableV2 && s.o.Setup != nil {
+			supported, v2, observationStatus, setup = true, true, true, true
+		}
 		if v == protocol.SubprotocolV2ObservationStatus && s.o.EnableV2 {
 			supported, v2, observationStatus = true, true, true
 		}
@@ -179,6 +189,9 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 	if observationStatus {
 		selected = protocol.SubprotocolV2ObservationStatus
 	}
+	if setup {
+		selected = protocol.SubprotocolV2Setup
+	}
 	up := websocket.Upgrader{Subprotocols: []string{selected}, ReadBufferSize: 4096, WriteBufferSize: 4096, HandshakeTimeout: 10 * time.Second, CheckOrigin: func(r *http.Request) bool { return r.Header.Get("Origin") == "" }, EnableCompression: false}
 	conn, e := up.Upgrade(w, r, http.Header{"Cache-Control": []string{"no-store"}, "Referrer-Policy": []string{"no-referrer"}})
 	if e != nil {
@@ -192,7 +205,7 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx = protocol.WithSession(ctx, session)
-	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus}
+	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus, setup: setup}
 	s.mu.Lock()
 	if s.closed {
 		s.mu.Unlock()
@@ -268,9 +281,17 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		}
 		var m protocol.Message
 		var report *protocol.ObservationReportV2
+		var setupReport *protocol.SetupReport
 		if p.v2 {
 			var v protocol.SessionV2
-			v, e = protocol.DecodeSessionV2(data, id)
+			if p.setup {
+				var sv protocol.SetupSession
+				sv, e = protocol.DecodeSetupSession(data, id)
+				v = sv.SessionV2
+				setupReport = sv.SetupReport
+			} else {
+				v, e = protocol.DecodeSessionV2(data, id)
+			}
 			if e == nil && v.SessionID != p.session {
 				e = ErrUnavailable
 			}
@@ -303,6 +324,21 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		}
 		first = false
 		switch m.Type {
+		case "setup_report":
+			if !p.setup || !p.ready.Load() || !p.runtime.Load() || setupReport == nil || !s.current(id, p) {
+				return
+			}
+			receipt, err := s.o.Setup.RecordSetupReport(ctx, id, *setupReport)
+			if err != nil || !s.current(id, p) {
+				return
+			}
+			msgID, err := domain.NewID("msg")
+			if err != nil {
+				return
+			}
+			if s.sendSetup(p, protocol.SetupSession{SessionV2: protocol.SessionV2{Message: protocol.Message{Version: 2, Type: "setup_receipt", MessageID: msgID, NodeID: id, SentAt: s.o.Now()}, SessionID: p.session}, SetupReceipt: &receipt}) != nil {
+				return
+			}
 		case "observation":
 			if !p.ready.Load() || !p.runtime.Load() || report == nil || s.recordObservation(p, id, *report) != nil {
 				return
@@ -686,4 +722,29 @@ func (s *Server) RecoverySession(node domain.ID) (string, int) {
 		return "", 0
 	}
 	return string(p.session), 2
+}
+
+func (s *Server) sendSetup(p *peer, v protocol.SetupSession) error {
+	if !p.setup || v.Validate(v.NodeID) != nil {
+		return ErrUnavailable
+	}
+	b, e := json.Marshal(v)
+	if e != nil || len(b) > protocol.MaxMessageBytes {
+		return ErrUnavailable
+	}
+	p.write.Lock()
+	defer p.write.Unlock()
+	_ = p.conn.SetWriteDeadline(time.Now().Add(s.o.WriteTimeout))
+	return p.conn.WriteMessage(websocket.TextMessage, b)
+}
+
+// SetupSupport distinguishes a connected old peer from an offline/unknown host.
+func (s *Server) SetupSupport(node domain.ID) (bool, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.peers[node]
+	if p == nil || !p.ready.Load() {
+		return false, false
+	}
+	return true, p.setup && p.v2 && p.runtime.Load()
 }

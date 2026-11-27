@@ -734,6 +734,30 @@ type I03cPreparation struct {
 	Sockets  []byte
 }
 
+type I04SetupApplied struct {
+	PlanID       string
+	NodeRevision int64
+}
+
+type I04SetupPlan struct {
+	ID            string
+	NodeID        string
+	NodeRevision  int64
+	Digest        string
+	ExpiresAt     string
+	Plan          []byte
+	IdemKey       string
+	RequestDigest string
+}
+
+type I04SetupReport struct {
+	PlanID   string
+	NodeID   string
+	ReportID string
+	Digest   string
+	Report   []byte
+}
+
 type Listener struct {
 	ID             string
 	NodeID         string

@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "meshstrata.i04q1a.evidence.v1",
+  "date": "2026-11-27",
+  "timezone": "Asia/Shanghai",
+  "fixedBaseline": "08a79bc87154c67a28fee83468ed5e201fef5a18",
+  "branch": "codex/bootstrap-controller-agent",
+  "requestedModel": "GPT-6.1 Sol / High; runtime model not independently verified",
+  "productCommit": "the containing local commit; full commit/version/hash verified by the final committed-archive artifact manifest",
+  "status": "Q1-A core implemented and validated; full installer/journeys unavailable",
+  "implemented": [
+    "real guarded setup-plan/get/apply",
+    "persistent plans/reports/original apply result and CAS/expiry/dependencies",
+    "canonical independent DNS/Socket component Pins",
+    "local X25519/short-id immutable private storage and resumable runtime initialization",
+    "explicit setup-v1 mTLS/current-session protocol with durable public outbox/receipts",
+    "typed createQuickSetup real API consumer and strict DTO decoders",
+    "numeric approved advertised dial endpoint and selected canary; protected topology retained"
+  ],
+  "gates": {
+    "defaultCapabilitiesV1": "unchanged",
+    "explicitV2CoreAPIInstalled": true,
+    "installer": "unavailable",
+    "quickSetupAvailable": false,
+    "node_setup": "unavailable",
+    "dual_reality": "unavailable",
+    "globalLiveEnabled": false
+  },
+  "sourceCandidate": {
+    "path": ".local/i04q1a/candidate17",
+    "manifest_sha256": "a321cd70368163125f01a2a9b230218c99c3a623279688ed8150855cf9b21cd3",
+    "base": "08a79bc87154c67a28fee83468ed5e201fef5a18",
+    "isolation": "fixed git archive plus explicit owned overlay; rejects protected/feature/private adapter paths"
+  },
+  "files_sha256": {
+    "agent/cmd/main.go": "034b9679a7c7c5ef34f9c8674cc34ef3853a2dfca07b870c65307cbddad1b30f",
+    "agent/internal/agent/app.go": "bd3695917defed72448cc0c977f17836ab4001333e5b86c5b53341d9c7925cbf",
+    "agent/internal/agent/runtime.go": "a8e4a04c01310eb3e2a9a2b0570f0c713c63b30703feacd2416bc220e3baf4ab",
+    "agent/internal/agent/setup.go": "0db7aa64051501cf54ac6a2ee8ea36d2e378b4b858206532663a891df9cd109b",
+    "agent/internal/agent/setup_test.go": "5935bfaa23436472c2da0f90984a7de34cb7dff4cec081b969a7e80d09857d20",
+    "agent/internal/checkpoint/private.go": "02e794e29136ba25e8472b5c26943ec78e8bda758b939e4906ea370f1075f506",
+    "agent/internal/control/client.go": "909c072cb71502946e9804f0affa45cd9c703184e72c7e14139f9781e07301e7",
+    "agent/internal/control/control_only.go": "a37830f80064f30d74088ac89157316654f60ba27abfdf7e356f93a4c8fec06e",
+    "agent/internal/control/setup_test.go": "e9b87663fa81d355fc2a8d0b6af6b338af575dcfaf8f181fcbb6a4a3de922e2e",
+    "agent/internal/runtime/execute.go": "ce6053d73afb649cb1ded49da5e4ac92afadfad9c06d8f4b088408de144ac1ee",
+    "agent/internal/runtime/execute_v2.go": "632d602edd650d6d6e33434e18bd2bdad184421379f66358730bc187d7837bf8",
+    "agent/internal/runtime/render_v2.go": "c70db442080452247aea99d463984ea5ba0f9ade2862880401121ab1213f3c25",
+    "agent/internal/runtime/runtime.go": "548687cb84c105c6861d3838ef25ec2f23d1069fba618b43810560f8be0e7023",
+    "agent/internal/runtime/setup_policy_test.go": "eced4145bac08be789ea683f8c09eabfa835c4e2340c22be9f4f2dbbca0b1bbe",
+    "controller/api/CONTRACT.md": "8827985f7d85c440c1b36c51c36d8ce1ce08b8ae3903146a98251ff68db6b281",
+    "controller/api/contract_test.go": "2532466761f18f93124db1bd0cdb3f5ea49fba96f896dde64868f9a31c096d17",
+    "controller/api/control-setup.schema.json": "8583523b67d7ed030d9843a5c27196d61a3b871063a7aa3a81aa8c21c118d9bf",
+    "controller/api/doc.go": "2648f14e39f69779b51f490fe283a685bbb2dcd5ed17e119c30b9cae6577876a",
+    "controller/api/openapi.json": "63223055b35205449848c82818c6e01ded9800f479ecc337f1989255833bd9d6",
+    "controller/internal/business/http.go": "df06d2234e289239463f752c2f36707e885d91241acb58c0827503e6d3aba26f",
+    "controller/internal/business/nodes.go": "67b8236d51a5f4c5ce3e2057e88feba007c08b59237cd44c366ac9d5c4c1f2ff",
+    "controller/internal/business/setup.go": "e6884f07d5782425c91572859204b6a5e7053ccb4e8d3eaa45418eafff9f2411",
+    "controller/internal/business/setup_test.go": "5091ca561e5a01a004f6749bde35d0a22061f7facd65fcd160643ef1a6231769",
+    "controller/internal/control/server.go": "9c02dd2cd5095fb1e42545fa3ed9fcd8333792ac08156cb570de3a3acd111ffd",
+    "controller/internal/control/setup_test.go": "ed7622d5f25961df9cd7aa077956c39987cd66337fdd57381b0c787beeca5ed1",
+    "controller/internal/controller/capabilities.go": "28215ee4a77a416c213362ac518c1972e2f8008b335cb7f8389a4b97b48204c6",
+    "controller/internal/controller/secure.go": "0d34fd194103c733d8afa375e80862ed78762c934097d967102cb36759876eb8",
+    "controller/internal/controller/setup_test.go": "af99a99b237fe68457b8540cf6b319868b185a5270bcb23a6ebae21aa89e6d34",
+    "controller/internal/storage/dbgen/i04q1a.sql.go": "c5effac5205bd4508a75206956c6e3deddede7ebd1c1bed74379f1db259736c6",
+    "controller/internal/storage/dbgen/models.go": "1cdf8a6cc542d3bace27834a26e403f9bb00eb10bb1f0ad45feb5a213d792c61",
+    "controller/internal/storage/i03c_migration_test.go": "d9fbc1b21d109b6a286c5cc977c05aff6a84281e5560bf2319e89b5ee3e614f1",
+    "controller/internal/storage/migrations/012_i04q1a.sql": "4f64d7bdb534426e7ac3308eec01954197336a684c3b83de3a701d40606b692f",
+    "controller/internal/storage/queries/i04q1a.sql": "ef71f780689c2ee1ca513253d12f53d5e70f0e2b5015bd1d88faed149b6ce7a3",
+    "controller/web/FRONTEND_CONTRACT.md": "66155e1c42a397fffc6697d2236096f3fa8c010525b3adaa573746534cb53b58",
+    "controller/web/src/data/http.ts": "ea12243005d5d34f8b0bb86144a4fe1e728d05b0f340c31dbfb875f96edff053",
+    "controller/web/src/data/quick-setup.ts": "532986a0b3e59425bbf36ab0a7a4f7e8518fab2b1b659872b7abcfad152ac5f1",
+    "documents/Meshstrata_剩余开发流程_v1.0.md": "aceea2d26c90c37c6a5e2a68d7987b1059a3e6e704dd14a5fe5d09b017f88ae6",
+    "documents/Meshstrata_开发日志.md": "4b6237f47003d7fb0b7246b80a07b7c5f80f64ee4331f3f78750b1a7f06c0077",
+    "documents/backend-delivery/I04-Q1-A.md": "bb308845d9f925cbaa11b30f513404d7c6d833ce4ddc67a9448a3c2a93192df4",
+    "documents/backend-delivery/I04-Q1-B-spec.md": "95bccf706de594c5805e1ac78189ec5fe6850d1e205fd9272f76bc39d2dc98fc",
+    "documents/backend-delivery/I04-Q1-spec.md": "d21da44d812ada4ac226f503fab576bc01c1fade98711fa45301026e8f2fe186",
+    "documents/backend-delivery/会话登记.md": "af3cd3693e5a42bbe3372d8817be0d28ddb72b6c4ea8c18275bdf8fb0e659e2f",
+    "documents/backend-delivery/阶段4交接.md": "22ed1608c4f1c1c71375c7254661f9fdd989bb6a330ea0c3630fa3f6064949bd",
+    "internal/command/command.go": "a8c52d4ee33bd2bd5b91aadbb3c9681dc574be29eae5f8abea07dc951872a636",
+    "internal/config/config.go": "7942037401df7c1f805280e42d30a17496cd9e5ed5caa33252a6ba5eacbaf47e",
+    "internal/control/setup.go": "e9ded455f2c6cc6cbfc43dbac8db1472d86fe9976dce500a387c3c0a9f7043f4",
+    "internal/control/setup_test.go": "c70fae8ad1bcafc888a69c97a0233ce889bec3a0bd01926e9351ce029e94d370",
+    "scripts/integration/i04q1a/README.md": "e92a4bf39e90348a7b3bbfbf8461f8fd8faaa7de2f29e843dedebf950855f42b",
+    "scripts/integration/i04q1a/build.sh": "f5bb6c32302bf86a9ab3aabb49cf76891c13d5dd371a673daa4de44ebab78e58",
+    "scripts/integration/i04q1a/candidate.py": "8369b22c58f7ea7669e9881568675ee997abaaf1be2cc8e03a83cbe6e87ed64b",
+    "scripts/integration/i04q1a/frontend.mjs": "95a8f5da46de631d96d43e369623499bb164e4455df510876e8c6f9337aebd85",
+    "scripts/integration/i04q1a/local.py": "620f5194084d36ce650833bf0e8527039315ca38fec6fc5b8028451a58a30ad7",
+    "scripts/integration/i04q1a/scan.py": "658898740b78b8fc2e53140033a598c08417f1d6e38f4aa801aced4d315a2585"
+  },
+  "selfHash": "evidence JSON itself is excluded from its recursive hash list; final committed-file sidecar includes it",
+  "migrations_sha256": {
+    "controller/internal/storage/migrations/001_initial.sql": "549eebb41b63decb04ab49cfd4e9ab905be8187d1b6620db7fe561cf4ae38699",
+    "controller/internal/storage/migrations/002_foundation.sql": "07495b64a4bf03ac762f418cf3d7f960701c86cbdfa141c8a9cc097741dba93f",
+    "controller/internal/storage/migrations/003_b01.sql": "19c53ecbd6668d3eab58e7a043ba191e750ce9590bb027fb106ea39ea62a8d78",
+    "controller/internal/storage/migrations/004_b02.sql": "c80a1ab72d1d5c349855c392626ff6c5e8dde64cceb3c3b2a54c4c9b038a4a74",
+    "controller/internal/storage/migrations/005_b03.sql": "981210aadaf3a298f6ed797ce86de7dd248135ac96173a30819e861f737ff82d",
+    "controller/internal/storage/migrations/006_b04.sql": "997497ef80bcf930acef0861a16e8595bf00dcc4e412b5c863f2f8d8775035cb",
+    "controller/internal/storage/migrations/007_b05.sql": "33b5fc2ec1688460f4db10d7b6038125a1cf32d58a700a4819338bb191bc4ed9",
+    "controller/internal/storage/migrations/008_b06.sql": "99b85234b3750a76290674f57f9a0e2ae51ef13be3a2e4d7e8cfffec8c93986b",
+    "controller/internal/storage/migrations/009_b07.sql": "837bc29604fedbb18a114eae1e2dbb85b46b9e2ee42242aac8c43f3628eeb622",
+    "controller/internal/storage/migrations/010_b08.sql": "6051bf5bf1cc2a3de8f01244bdfac2c4069ebe0c67d953359595b0f00aaddd45",
+    "controller/internal/storage/migrations/011_i03c.sql": "17c14098fdb237b2bbb40c7b91e989f3338c920f5cce98ec2de85adc5b7a713a",
+    "controller/internal/storage/migrations/012_i04q1a.sql": "4f64d7bdb534426e7ac3308eec01954197336a684c3b83de3a701d40606b692f"
+  },
+  "futureReservedSlots": {
+    "B09": 13,
+    "B10": 14,
+    "B11": 15,
+    "B12": 16,
+    "B13": 17,
+    "B14": 18,
+    "B15": 19,
+    "B16": 20,
+    "B17": 21,
+    "B18": 22
+  },
+  "validation": {
+    "makeCheck": {
+      "candidate": "candidate17",
+      "command": "CGO_ENABLED=0 GOMAXPROCS=1 MESHSTRATA_I04_ADAPTER=1 make -o controller/web/node_modules/.meshstrata-installed check GO_PARALLEL=1 COMMIT=08a79bc87154c67a28fee83468ed5e201fef5a18 VERSION=i04q1a-candidate17",
+      "exitCode": 0,
+      "coverage": [
+        "sqlc consistency",
+        "all Go test",
+        "all Go vet",
+        "P1 actual HTTPS/SQLite TypeScript adapter",
+        "frontend typecheck/build",
+        "static dual CLI",
+        "embedded assets/SQLite/lifecycle/health/shutdown smoke"
+      ]
+    },
+    "sharedFrontend": {
+      "candidate": "candidate9",
+      "exitCode": 0,
+      "note": "same final shared TypeScript bytes; check-pages owns the shared frontend lock",
+      "checks": [
+        "foundation",
+        "i18n",
+        "flows",
+        "data boundaries",
+        "live dependency gate",
+        "activity",
+        "typecheck",
+        "build"
+      ]
+    },
+    "directComponents": [
+      "keygen permissions/reuse/corrupt/missing established material/public-private mismatch",
+      "outbox restart and exact receipt mismatch",
+      "new/base protocol strict isolation and ordinary netip observation regression",
+      "actual mTLS current/old session and same report replay",
+      "plan/report/apply replay, CAS, expiry, ownership, body conflict",
+      "DNS history allocation and independent component identities",
+      "local vs remote protected port overlap",
+      "approved public dial address vs local listener evidence",
+      "selected numeric canary retains approved set",
+      "V2 local policy forbids V1 artifact bypass"
+    ],
+    "ordinaryTwoNode": {
+      "result": "pass",
+      "cli_versions": {
+        "controller": {
+          "component": "controller",
+          "version": "i04q1a-candidate17",
+          "commit": "08a79bc87154c67a28fee83468ed5e201fef5a18",
+          "build_time": "2026-11-27T06:23:43Z"
+        },
+        "agent": {
+          "component": "agent",
+          "version": "i04q1a-candidate17",
+          "commit": "08a79bc87154c67a28fee83468ed5e201fef5a18",
+          "build_time": "2026-11-27T06:23:43Z"
+        }
+      },
+      "mihomo_version": "Mihomo Meta v1.19.33 linux amd64 with go1.26.10 Wed Oct 21 16:39:55 UTC 2026",
+      "checks": [
+        "ordinary_controller_https_login_csrf",
+        "node0_normal_single_plan_single_setup_identity_key_reuse_report_apply_observation_socket_pin",
+        "pending_report_normal_agent_restart_new_session_exact_report_receipt",
+        "node1_reenrollment_stale_explicit_reapprove_identity_key_reuse_report_apply_observation_socket_pin",
+        "actual_shared_createQuickSetup_decoder_plan_apply_replay_CAS409",
+        "persistent_route_worker_publication",
+        "standard_https_full_config_download",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "two_vless_reality_vision_standard_https_locked_mihomo_explicit_proxy_tcp_loopback",
+        "active_route_dependency_rejects_material_plan",
+        "node_revision_change_invalidates_ready"
+      ],
+      "log_scan": {
+        "files": 16,
+        "patterns": 78,
+        "findings": 0
+      },
+      "network": "private loopback IPv4 TCP; client explicit proxy TUN-off; no real domestic network",
+      "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+      "binary_sha256": {
+        "controller": "2ed2935c28fccb7b8961a6ff7565456fe93863ea4a040e4f20c0c97484c13735",
+        "agent": "d673088ca46126491bd3c0029964437dbc322170a1399ec07a1c865fc405d47c"
+      }
+    },
+    "naturalExpiry": {
+      "run": "local-final17",
+      "check": "expired_inventory_withdraws_ready_during_normal_agent_disconnect",
+      "passedPrefix": true,
+      "overallRun": "failed later at optional subscription loopback-literal fixture; retained unchanged"
+    },
+    "fixtureQualification": "final18 uses explicit test.local route/client hosts fixture and fixed loopback node dials; original setup Pins/crypto/SNI and product validation unchanged; no public-network or full automatic journey claim",
+    "normalFlow": "new node/token -> one plan -> one setup CLI -> apply -> existing observe/read ready; exact repetitions are idempotency checks",
+    "staleFlow": "explicit enrollment material reissue increments revision; old plan stale; second approved plan/input reuses identity/material hashes; no hand-edited revision or automatic CAS override",
+    "scope": "own loopback/Unix/PID only; controlled numeric DNS/SNI/TLS/canary fixture; locked Mihomo explicit proxy; original generated TUN syntax preserved; no host network/time/service changes or SSH"
+  },
+  "failedOrSupersededFacts": [
+    {
+      "case": "initial compile1/tests1 overlay",
+      "result": "invalid for isolation; initial diff collection accidentally included concurrent feature files; only Go checks ran; no feature was staged; replaced with explicit rejecting whitelist"
+    },
+    {
+      "case": "candidate2 components",
+      "result": "sandbox socket denial and initially incomplete implemented-endpoint allowlist; failure logs retained; normal escalation used for sockets"
+    },
+    {
+      "case": "old queued checks",
+      "result": "obsolete own candidate2 typecheck/queued candidate3 checks stopped only after exact PID/start/path validation; no other task PID touched"
+    },
+    {
+      "case": "candidate4",
+      "result": "test-only TailHop name compile error; corrected to HopSpec"
+    },
+    {
+      "case": "local5",
+      "result": "fixture incorrectly required first enrollment to bump revision; actual first setup accepted; retained fail; own runtime stopped normally"
+    },
+    {
+      "case": "local5-helper6",
+      "result": "new setup decoder rejected legacy netip text fields; fixed by preserving original strict V2 decoder for base payloads and added regression"
+    },
+    {
+      "case": "candidate6",
+      "result": "test dir lacked explicit0700 and old011 upgrade test included012; fixed tests/scope without rewriting migrations"
+    },
+    {
+      "case": "candidate10 first full check",
+      "result": "unchanged legacy 3-second WebSocket test failed once; exact isolated retry passed0.41s and same-candidate full check passed; no timeout/product change to that test"
+    },
+    {
+      "case": "local-final11 and local-final16",
+      "result": "both real nodes reached observed ready; strict real adapter rejected null dependencies; first normalization missed ready DTO assembly; fixed actual assembly, retained both failures"
+    },
+    {
+      "case": "local-final17 optional subscription",
+      "result": "strict real adapter and route publication passed; existing subscription compiler rejected loopback-literal endpoint400. Only the explicit route DNS/client-hosts fixture was corrected; final18 separately passed."
+    },
+    {
+      "case": "later source changes",
+      "result": "fresh DNS identity/version allocation, accurate local port overlap, approved advertised dial address and canary selection received affected checks/full checks; no D07/retirement speculation"
+    }
+  ],
+  "logs": {
+    ".local/i04q1a/candidate10-check.log": {
+      "sha256": "b47174340606b36a8b533352cb50b088196399c00a219c354c3a147d0422e579",
+      "bytes": 4061
+    },
+    ".local/i04q1a/candidate10-recheck.log": {
+      "sha256": "d1ac1210ca253f44325a7c56fec66dcb017b440b846020b8ea446b1ed9718fad",
+      "bytes": 13515
+    },
+    ".local/i04q1a/candidate10-ws-recheck.log": {
+      "sha256": "29885a7fe6dc5d15618fabefee0a306f24e253e352f23afaf9970b90f10405ee",
+      "bytes": 210
+    },
+    ".local/i04q1a/candidate12-check.log": {
+      "sha256": "d6e7069aab00ce1f4ac8036f9e065600c05781478d6ece2a853d87cabf6bb5a0",
+      "bytes": 13459
+    },
+    ".local/i04q1a/candidate13-check.log": {
+      "sha256": "b486bb9e271690d5605327bfe35054667cb50fe66eade46982a885e84dddb0f0",
+      "bytes": 13459
+    },
+    ".local/i04q1a/candidate15-build.log": {
+      "sha256": "eecc3778e30b456f91544c44bae3840d4adc3848da0e672e62e931ac3d3a0830",
+      "bytes": 9914
+    },
+    ".local/i04q1a/candidate16-build.log": {
+      "sha256": "2dd63056599556dcac15271719e9aabe19ebd67809fb3addbe8fb09e803835d8",
+      "bytes": 9914
+    },
+    ".local/i04q1a/candidate16-check.log": {
+      "sha256": "be61d77f1165f204f0d272226ddf36a2bff7a24e6caa3163b65112e3984a9de0",
+      "bytes": 13459
+    },
+    ".local/i04q1a/candidate17-build.log": {
+      "sha256": "79eb24ff46bc422245f161704a42dc5ed4e9122c47b05bbde860409a310c8e9f",
+      "bytes": 9914
+    },
+    ".local/i04q1a/candidate17-check.log": {
+      "sha256": "a8b785c17b19b3ad6bda776134cc3c257ec0e65626ccc8da9840a3f62ad5d254",
+      "bytes": 13459
+    },
+    ".local/i04q1a/candidate2-pages.log": {
+      "sha256": "8ebe7b59e0434c66cb16eadf5046d84e6a10d9663908494aa6befb360e367189",
+      "bytes": 1143
+    },
+    ".local/i04q1a/candidate2-tests.log": {
+      "sha256": "b7c03e886d4b4c2df33aeef2f2f0623f9103eebd3f956fb65600b58221748669",
+      "bytes": 3567
+    },
+    ".local/i04q1a/candidate3-build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    ".local/i04q1a/candidate3-tests.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    ".local/i04q1a/candidate4-tests.log": {
+      "sha256": "3c7cf65290404b9d7f3019ddbc6656e878f92fe0335ad63b6f926b24f63ebe7a",
+      "bytes": 769
+    },
+    ".local/i04q1a/candidate5-build.log": {
+      "sha256": "44acf1ff793c0b8b7c370a84b86721eaf34b47b009c6aea1304206f3dd577a7a",
+      "bytes": 9910
+    },
+    ".local/i04q1a/candidate6-check.log": {
+      "sha256": "38e11a266ec11a2ded375fba1f300b4ce0126a24ffd11681f9ffbb2366a251b2",
+      "bytes": 3884
+    },
+    ".local/i04q1a/candidate7-check.log": {
+      "sha256": "59b7daeb528527289a1168512016cabe4f6ef0fb70b5a25bbf95ed01d39cb7fb",
+      "bytes": 13455
+    },
+    ".local/i04q1a/candidate8-check.log": {
+      "sha256": "19d20d4aef3681835307b8fa8233f89c19ee14a4b9e660d5c126442e9683e21b",
+      "bytes": 13455
+    },
+    ".local/i04q1a/candidate9-pages.log": {
+      "sha256": "bea3c6eb08517944d6a8e12f2510c070359a31dcc56be0611374ec59298077b2",
+      "bytes": 9912
+    },
+    ".local/i04q1a/local-final11.log": {
+      "sha256": "67ce2382ae8e4b6b613e9316a873809770cae4ab087fb2509af808924e2ec863",
+      "bytes": 2367
+    },
+    ".local/i04q1a/local-final16.log": {
+      "sha256": "ce2eb9400df7ab89dcc5f0f38950c47f63a883969f1025a49f93acc2f91a171a",
+      "bytes": 2367
+    },
+    ".local/i04q1a/local-final17.log": {
+      "sha256": "2aeb8182b9ff887563ec899377b3de58d11631db3311c361a9418c018dc47e84",
+      "bytes": 4045
+    },
+    ".local/i04q1a/local-final18.log": {
+      "sha256": "ae319be1d6e505f0e11010a160a86a502b74dda98ef0686d32bb8b313af7eb37",
+      "bytes": 2411
+    },
+    ".local/i04q1a/local5-helper6.log": {
+      "sha256": "6a234ceb73d279df647a4e95b32f1a3c4886bb57fed547a627924ec7616a2067",
+      "bytes": 1534
+    },
+    ".local/i04q1a/local5-stop.log": {
+      "sha256": "26c30558b7ce4f82f10e0db74d5ca9c5e3768446f77ff329f46ba10051795783",
+      "bytes": 46
+    },
+    ".local/i04q1a/local5.log": {
+      "sha256": "fcbe8c74345499542aa6e8430df4cc1d448cbd915806cfd1036c7a3caa82055a",
+      "bytes": 1625
+    },
+    ".local/i04q1a/tests1.log": {
+      "sha256": "9b036fb7e75fd3089fc4ef8ea1b48e44cf916801074238da5a2ccb29389eef58",
+      "bytes": 660
+    }
+  },
+  "D07": {
+    "archiveCommit": "8e27fdc82fdae9bd6ea95f9e9a0f77f2fdf2e41b",
+    "publicFiles_sha256": {
+      "documents/backend-delivery/D07.md": "5b08425361775f5cde3a9d60c5d5004ce790cbdff3ac5e9be1caca2564358452",
+      "documents/backend-delivery/D07-evidence.json": "2c93c4d43c036bac601a5c962449a5d2be37c49f7b299a8fdfa92541d3260fd0",
+      "scripts/integration/d07/README.md": "78fa653f471d2529b5b6fbcd1e1610a07e2288c65620fde4b728af19f72526b8",
+      "scripts/integration/d07/history.py": "0ae038982043c534c0250690b422f4fb92e9e02a53b2d8b4ec8d7c7c8a9041ee",
+      "scripts/integration/d07/local.py": "4303bbb3b3fc1df6df1069c9a5b27c0fcbc8ea232721e6c18ab1867c6a40d4e3",
+      "scripts/integration/d07/negative.py": "f3e19a2cad1fd9250c47d2fbc55493f915ec9280aae0d98e533d351cc804090a",
+      "scripts/integration/d07/peer.py": "ebbc3ea6c0435cbb9c52fae968613661ecb995456e1af969a7f58c3e439d01bb",
+      "scripts/integration/d07/resume.py": "ea47798d104532ac28c2cd2fabab69f57ad145bb188851f27127e9714224d968",
+      "scripts/integration/d07/scan.py": "8945baa27373b4732d557608d387922a416607cd0185b97d9dd647890348e2bc"
+    },
+    "oldFailuresUnchanged": true,
+    "executed": false,
+    "privateDataCommitted": false
+  },
+  "notClaimed": [
+    "quick installer/release delivery/systemd/OpenRC",
+    "formal Ubuntu/Alpine installation/runtime acceptance",
+    "global live frontend or B09 integration",
+    "formal dual-REALITY product journey or real domestic network",
+    "all OS TUN/IPv6/DNS bypass/old kernel compatibility",
+    "D07 old peer reconstruction or RELEASE_FAILED-only-exit-recovery acceptance"
+  ],
+  "next": [
+    "Q1-B minimal trusted distribution/one installer entry/systemd+OpenRC",
+    "B09 page consumer and explicit stale handling",
+    "I04 integration",
+    "separate Ubuntu+Alpine multi-host T04"
+  ],
+  "operations": {
+    "push": false,
+    "ssh": false,
+    "newThreadsOrSubagents": false,
+    "crossThreadMessages": false,
+    "protectedT02Touched": false,
+    "fixedR06ArtifactsOverwritten": false,
+    "concurrentFeatureFilesStaged": false
+  },
+  "secretScan": {
+    "result": "pass",
+    "publicFiles": 63,
+    "ownedLogs": 16,
+    "patterns": 109,
+    "findings": [],
+    "privateResult": ".local/i04q1a/final-scan.json",
+    "method": "literal/JSON/base64/base64url/hex of actual fixture secrets and all captured Python/Node sessions; final rescan after this static summary update"
+  }
+}

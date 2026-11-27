@@ -10,8 +10,10 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/nicccce/meshstrata/controller/internal/egress"
 	"github.com/nicccce/meshstrata/controller/internal/releases"
@@ -34,6 +36,10 @@ type observationChannel interface {
 }
 
 type Service struct {
+	SetupSession  func(domain.ID) domain.ID
+	SetupSupport  func(domain.ID) (bool, bool)
+	SetupProbes   []netip.AddrPort
+	SetupNow      func() time.Time
 	Cipher        secretstore.Cipher
 	DB            storage.Database
 	Guard         adminauth.Guard
@@ -76,6 +82,12 @@ func writeError(w http.ResponseWriter, err error) {
 			status = 404
 		case domain.Unauthenticated:
 			status = 401
+		case "SETUP_UNAVAILABLE":
+			status = 503
+		case "SETUP_UNSUPPORTED":
+			status = 501
+		case "LOCAL_POLICY_DENIED":
+			status = 403
 		case domain.Forbidden:
 			status = 403
 		case domain.NotImplemented:
@@ -125,6 +137,9 @@ func (s *Service) Handler() http.Handler {
 			if write {
 				status = 202
 			}
+			if pattern == "POST /api/v1/nodes/{id}/setup-plan" {
+				status = 200
+			}
 			httpx.JSON(w, status, out)
 		})
 		var guarded http.Handler = s.Guard.Read(h)
@@ -171,6 +186,9 @@ func (s *Service) Handler() http.Handler {
 	add("POST /api/v1/subscriptions/{id}/reset-token", true, s.resetToken)
 	add("DELETE /api/v1/subscriptions/{id}", true, s.deleteSubscription)
 	add("POST /api/v1/subscriptions/{id}/rule-profile", true, s.updateSubscriptionProfile)
+	add("POST /api/v1/nodes/{id}/setup-plan", true, s.setupPlan)
+	add("GET /api/v1/nodes/{id}/setup", false, s.getSetup)
+	add("POST /api/v1/nodes/{id}/setup-apply", true, s.setupApply)
 	add("GET /api/v1/nodes/{id}/preparation", false, s.getPreparation)
 	add("PUT /api/v1/nodes/{id}/preparation", true, s.prepareNode)
 	add("POST /api/v1/nodes/{id}/observe", true, s.observeNode)

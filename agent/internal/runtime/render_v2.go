@@ -96,7 +96,7 @@ func (r *Runtime) renderV2(ctx context.Context, b control.BundleV2, listeners []
 	}
 	// Validate the original full graph before filtering. Filtering only removes
 	// authorization; it cannot alter a Pin or manufacture a new effective route.
-	if b.Validate() != nil {
+	if b.Validate() != nil || r.o.PolicyV2 != nil && r.o.PolicyV2(b) != nil {
 		return rendered{}, control.ErrBundle
 	}
 	inventory, err := r.loopInventory(ctx)

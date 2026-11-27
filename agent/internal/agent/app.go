@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -20,6 +21,7 @@ import (
 	"github.com/nicccce/meshstrata/agent/internal/enrollment"
 	"github.com/nicccce/meshstrata/internal/buildinfo"
 	"github.com/nicccce/meshstrata/internal/config"
+	"github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
 	"github.com/nicccce/meshstrata/internal/httpx"
 	"github.com/nicccce/meshstrata/internal/localstate"
@@ -51,7 +53,39 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 			}
 		}
 	}
+	var setup *setupOutbox
+	if cfg.Runtime != nil && cfg.Runtime.Setup != nil {
+		setup, err = openSetupOutbox(cfg)
+		if err != nil {
+			return errSetupLocal
+		}
+		defer setup.dir.Close()
+		cfg, err = setupConfig(local, cfg, setup.data.Plan, setup.data.Report.Reality, false)
+		if err == nil {
+			digest, _ := control.ComponentDigest(cfg.Runtime.Provisioning.Topology)
+			if digest != setup.data.Report.TopologyDigest {
+				err = errSetupLocal
+			}
+		}
+		if err != nil {
+			return err
+		}
+		d, e := setupDir(cfg)
+		if e != nil {
+			return e
+		}
+		if _, e := d.Read("material.json", 4096); e != nil {
+			d.Close()
+			return errSetupLocal
+		}
+		material, e := loadSetupMaterial(cfg, d)
+		d.Close()
+		if e != nil || !reflect.DeepEqual(material.Reality, setup.data.Report.Reality) {
+			return errSetupLocal
+		}
+	}
 	runtimeExit := make(chan error, 1)
+	controlExit := make(chan error, 1)
 	var client *channel.Client
 	var runtimeClient atomic.Pointer[channel.Client]
 	var jobs sync.WaitGroup
@@ -80,6 +114,9 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 			defer closeRuntime()
 			options.Runtime = engine
 			options.EnableV2 = cfg.Runtime.EnableV2
+			if setup != nil {
+				options.Setup = setup
+			}
 			options.ObserveV2 = engine.ObserveV2
 			go func() {
 				runtimeExit <- engine.Run(local)
@@ -106,7 +143,14 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 		runtimeClient.Store(client)
 		defer func() { runtimeClient.Store(nil); cancel(); client.Close(); jobs.Wait() }()
 		jobs.Add(2)
-		go func() { defer jobs.Done(); _ = client.Run(local) }()
+		go func() {
+			defer jobs.Done()
+			err := client.Run(local)
+			if errors.Is(err, channel.ErrSetupUnsupported) {
+				controlExit <- err
+				cancel()
+			}
+		}()
 		go func() {
 			defer jobs.Done()
 			_ = enrollmentClient.Maintain(local, time.Hour, 7*24*time.Hour, client.Reconnect, func(error) { logger.Warn("Management certificate renewal unavailable") })
@@ -150,7 +194,13 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 		return err
 	}
 	if cfg.Runtime != nil {
-		return <-runtimeExit
+		runtimeErr := <-runtimeExit
+		select {
+		case err := <-controlExit:
+			return err
+		default:
+			return runtimeErr
+		}
 	}
 	logger.Info("Agent stopped")
 	return nil

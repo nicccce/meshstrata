@@ -58,6 +58,9 @@ func safeDirectory(st unix.Stat_t, final bool) bool {
 
 func (d *PrivateDir) Close() error { return d.file.Close() }
 
+// Sync makes newly created private directory entries durable.
+func (d *PrivateDir) Sync() error { return d.file.Sync() }
+
 func simpleName(name string) bool {
 	return name != "" && name != "." && name != ".." && filepath.Base(name) == name
 }

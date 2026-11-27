@@ -154,3 +154,15 @@ No setup endpoint/CLI/control extension is implemented here. The next proposal i
 paths are marked implemented in OpenAPI. Existing provisioning allowlists and
 private-material boundaries remain. The frontend defaults to demo; future page
 ownership and actual import signatures are frozen in [stage4 handoff](../../documents/backend-delivery/阶段4交接.md).
+
+## I04-Q1-A core setup contract (2026-11-27)
+
+Secure V2 installs POST `/api/v1/nodes/{node_id}/setup-plan` (200), GET `.../setup` (200), POST `.../setup-apply` (202). These are real administrator/Origin/CSRF guarded endpoints; setup writes reject unknown, duplicated, missing, case-folded and null scalar fields. A 30-minute plan freezes explicit choices without advancing node revision; persisted operation/node/key + typed-body digest implements exact replay. Apply validates current node/plan/report Pins and active dependencies, then saves canonical preparation in the same SQLite transaction and stores its original result. Replayed apply remains the original observing response; use GET for current readiness. Enrollment material reissue may advance revision: stale requires explicitly approved new plan/mutation, never silent CAS replacement.
+
+Default capabilities frontend.v1 is unchanged. Explicit `?contract=meshstrata.frontend.v2` adds only `setup:{contract:'meshstrata.setup.v1',control_protocol:'meshstrata.control.v2.setup-v1',api_installed:true,installer:'unavailable'}`; all journey enums remain unavailable. Unknown/duplicate contracts fail400; non-V2 composition returns501 for explicit discovery. Core installed does not mean quick installation or global live enabled.
+
+`control-setup.schema.json` is the independent `meshstrata.control.v2.setup-v1` extension, including observation-status and typed setup_report/setup_receipt. Existing control schemas retain their bytes. Node mTLS, active authenticated session, current unexpired owned plan, complete plan/report Pins, current node revision, immutable public content and approved choices are fenced before receipt. Public report outbox survives disconnect/restart; a new session rewraps the same report, and only an exact receipt clears pending. Private management/REALITY keys, paths, PEM, tokens and arbitrary JSON/YAML are absent from reports and management DTOs.
+
+Ready requires current node revision, applied exact DNS/Socket preparation and unexpired matching authenticated observation. `hop.node_config` equals the chosen SocketSpec's full Pin and `hop.socket`, never node revision. A zero endpoint port is a pool allocation intent, not a listening assertion. DNS and REALITY destination/SNI are explicit fixtures/user input; A requires numeric IPv4 destination/canary and preserves protected topology. CLI/setup and trusted local policy details: `documents/backend-delivery/I04-Q1-spec.md`. Installer/distribution/systemd/OpenRC remain Q1-B.
+
+组件版本补充：计划、DNS和Socket使用独立资源ID；服务端根据当前期望DNS及已观察DNS历史分配新DNS修订，并通过完整plan Pin.revision绑定该版本。Agent使用返回计划构建DNS Pin；Socket Pin独立revision1及规范SocketSpec digest，不能由node revision代替。

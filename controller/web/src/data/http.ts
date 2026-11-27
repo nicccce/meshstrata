@@ -18,7 +18,7 @@ export interface HTTPOptions {
 }
 const resources = 'nodes|tasks|routes|rule-profiles|domain-sets|egress-targets|egress-policies|subscriptions'
 const identity = '[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}'
-const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities)|auth/(?:login|session|logout|password)|(?:${resources})(?:/${identity}(?:/(?:enrollment|remove|certificates/revoke|preparation|observe|drain-legacy|switch-v2|cancel|retry|rollback|history|validate|publish|references|copy|credentials|preview|renew|reset-token|rule-profile|download-link))?)?)$`)
+const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities)|auth/(?:login|session|logout|password)|(?:${resources})(?:/${identity}(?:/(?:setup-plan|setup-apply|setup|enrollment|remove|certificates/revoke|preparation|observe|drain-legacy|switch-v2|cancel|retry|rollback|history|validate|publish|references|copy|credentials|preview|renew|reset-token|rule-profile|download-link))?)?)$`)
 export function controlledPath(path: string, method: Method): string {
   if (typeof path !== 'string' || path.length > 2048 || /[\\#\x00-\x20]/.test(path)) return argument()
   const [base, query, extra] = path.split('?')
@@ -26,6 +26,10 @@ export function controlledPath(path: string, method: Method): string {
   if (query !== undefined) {
     if (method !== 'GET' || !query) return argument()
     const params = new URLSearchParams(query); const seen = new Set<string>()
+    if (base === '/api/v1/capabilities') {
+      if (query !== 'contract=meshstrata.frontend.v2') return argument()
+      return path
+    }
     for (const [key, value] of params) {
       if (seen.has(key)) return argument(); seen.add(key)
       if (key === 'limit' ? !/^(?:[1-9]\d?|1\d\d|200)$/.test(value) : key === 'cursor' ? !/^[A-Za-z0-9_=-]{1,512}$/.test(value) : key === 'node_id' ? !new RegExp(`^${identity}$`).test(value) : true) return argument()

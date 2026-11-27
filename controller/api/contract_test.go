@@ -48,7 +48,7 @@ func fields(t reflect.Type) map[string]bool {
 func TestContractReferencesAndGoFields(t *testing.T) {
 	open := parse(t, OpenAPI)
 	ws := parse(t, ControlSchema)
-	for _, root := range []map[string]any{open, ws, parse(t, ControlV2Schema), parse(t, BundleSchema), parse(t, OfflineBundleV2Schema)} {
+	for _, root := range []map[string]any{open, ws, parse(t, ControlV2Schema), parse(t, BundleSchema), parse(t, OfflineBundleV2Schema), parse(t, ControlSetupSchema)} {
 		var walk func(any)
 		walk = func(v any) {
 			switch n := v.(type) {
@@ -128,6 +128,7 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		"get /api/v1/routes/{id}/history", "post /api/v1/routes/{id}/validate", "post /api/v1/routes/{id}/publish",
 		"post /api/v1/rule-profiles/{id}/copy", "post /api/v1/domain-sets/{id}/copy",
 		"post /api/v1/egress-targets/{id}/credentials", "post /api/v1/egress-targets/{id}/validate",
+		"post /api/v1/nodes/{node_id}/setup-plan", "get /api/v1/nodes/{node_id}/setup", "post /api/v1/nodes/{node_id}/setup-apply",
 		"get /api/v1/nodes/{node_id}/preparation", "put /api/v1/nodes/{node_id}/preparation",
 		"post /api/v1/nodes/{node_id}/observe", "post /api/v1/nodes/{node_id}/drain-legacy", "post /api/v1/nodes/{node_id}/switch-v2",
 		"get /subscriptions/v1/config/{token}", "get /subscriptions/v1/provider/{token}",
@@ -352,6 +353,38 @@ func TestBusinessSafeDTOFields(t *testing.T) {
 		for _, forbidden := range []string{"credential_ref", "password", "uuid", "download_url", "token", "ciphertext", "tail", "bundle"} {
 			if props[forbidden] != nil {
 				t.Fatalf("unsafe management field %s.%s", name, forbidden)
+			}
+		}
+	}
+}
+
+func TestSetupContractFields(t *testing.T) {
+	open := parse(t, OpenAPI)
+	wire := parse(t, ControlSetupSchema)
+	if wire["title"] != control.SubprotocolV2Setup {
+		t.Fatal("setup protocol")
+	}
+	for name, model := range map[string]any{"SetupChoices": control.SetupChoices{}, "SetupPlan": control.SetupPlan{}, "SetupCandidate": business.SetupCandidate{}, "SetupStatus": business.SetupStatus{}, "PreparedRealityHop": business.PreparedRealityHop{}} {
+		props := schema(t, open, "components", "schemas", name, "properties")
+		want := fields(reflect.TypeOf(model))
+		if len(props) != len(want) {
+			t.Fatalf("%s fields", name)
+		}
+		for k := range want {
+			if props[k] == nil {
+				t.Fatal(name, k)
+			}
+		}
+	}
+	for name, model := range map[string]any{"SetupReport": control.SetupReport{}, "SetupReceipt": control.SetupReceipt{}, "SetupReality": control.SetupReality{}} {
+		props := schema(t, wire, "$defs", name, "properties")
+		want := fields(reflect.TypeOf(model))
+		if len(props) != len(want) {
+			t.Fatalf("%s fields", name)
+		}
+		for k := range want {
+			if props[k] == nil {
+				t.Fatal(name, k)
 			}
 		}
 	}

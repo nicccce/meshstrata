@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/nicccce/meshstrata/agent/internal/checkpoint"
 	protocol "github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
 	"github.com/nicccce/meshstrata/internal/privatefile"
@@ -20,8 +21,9 @@ type HelloSource interface {
 }
 
 type ControlOnly struct {
-	dir  string
-	node domain.ID
+	dir   string
+	node  domain.ID
+	setup bool
 }
 type pristineState struct {
 	Version         int       `json:"version"`
@@ -36,7 +38,21 @@ type pristineState struct {
 // OpenControlOnly requires the component lock. Unknown state is never erased or
 // interpreted as a new business runtime. The marker binds this fact to node ID.
 func OpenControlOnly(dir string, node domain.ID) (*ControlOnly, error) {
-	c := &ControlOnly{dir: dir, node: node}
+	return openControlOnly(dir, node, false)
+}
+
+// OpenSetupControlOnly admits only the private setup checkpoint directory. It
+// never admits runtime markers or runtime state to a control-only connection.
+func OpenSetupControlOnly(dir string, node domain.ID) (*ControlOnly, error) {
+	d, e := checkpoint.OpenPrivateDir(filepath.Join(dir, "setup"))
+	if e != nil {
+		return nil, ErrUnavailable
+	}
+	d.Close()
+	return openControlOnly(dir, node, true)
+}
+func openControlOnly(dir string, node domain.ID, setup bool) (*ControlOnly, error) {
+	c := &ControlOnly{dir: dir, node: node, setup: setup}
 	if !node.Valid() || c.checkFiles() != nil {
 		return nil, ErrUnavailable
 	}
@@ -77,6 +93,15 @@ func (c *ControlOnly) checkFiles() error {
 	}
 	for _, v := range entries {
 		switch v.Name() {
+		case "setup":
+			if !c.setup {
+				return ErrUnavailable
+			}
+			d, e := checkpoint.OpenPrivateDir(filepath.Join(c.dir, "setup"))
+			if e != nil {
+				return ErrUnavailable
+			}
+			d.Close()
 		case "process.lock", "health.sock", "identity", "stage1-control.json":
 		default:
 			return ErrUnavailable

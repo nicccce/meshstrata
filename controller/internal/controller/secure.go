@@ -140,7 +140,16 @@ func composeSecure(ctx context.Context, cfg config.ControllerSecure, store *stor
 	if e != nil {
 		return nil, e
 	}
+	var biz *business.Service
+	setupBridge := &business.Service{DB: store, SetupSession: func(node domain.ID) domain.ID {
+		if ch == nil {
+			return ""
+		}
+		session, _ := ch.RecoverySession(node)
+		return domain.ID(session)
+	}}
 	ch, e = channel.New(channel.Options{
+		Setup:    setupBridge,
 		EnableV2: cfg.EnableV2, Observations: publication,
 		Authenticator: nodes, Results: publication, Recovery: publication,
 		Artifacts: publication, ArtifactResolver: publication, RequireRuntime: true,
@@ -163,7 +172,6 @@ func composeSecure(ctx context.Context, cfg config.ControllerSecure, store *stor
 	mux.Handle("/api/v1/nodes/", nodes.ManagementHandler())
 	mux.Handle("/api/v1/tasks", publication.ManagementHandler())
 	mux.Handle("/api/v1/tasks/", publication.ManagementHandler())
-	var biz *business.Service
 	var admin http.Handler = mux
 	if cfg.EnableV2 {
 		runtime := stage3.Runtime{DB: store}
@@ -191,13 +199,13 @@ func composeSecure(ctx context.Context, cfg config.ControllerSecure, store *stor
 		if err != nil {
 			return nil, err
 		}
-		biz = &business.Service{Cipher: cipher, DB: store, Guard: guard, Routes: paths, Rules: catalog, Egress: targets, Subscriptions: subs, Client: builder, Releases: publication, Channel: ch}
+		biz = &business.Service{SetupSupport: ch.SetupSupport, SetupProbes: cfg.EgressProbes, Cipher: cipher, DB: store, Guard: guard, Routes: paths, Rules: catalog, Egress: targets, Subscriptions: subs, Client: builder, Releases: publication, Channel: ch}
 		businessHTTP := biz.Handler()
 		for _, prefix := range []string{"routes", "rule-profiles", "domain-sets", "egress-targets", "egress-policies", "subscriptions"} {
 			mux.Handle("/api/v1/"+prefix, businessHTTP)
 			mux.Handle("/api/v1/"+prefix+"/", businessHTTP)
 		}
-		for _, action := range []string{"preparation", "observe", "drain-legacy", "switch-v2"} {
+		for _, action := range []string{"preparation", "observe", "drain-legacy", "switch-v2", "setup-plan", "setup", "setup-apply"} {
 			mux.Handle("/api/v1/nodes/{id}/"+action, businessHTTP)
 		}
 		sensitive := subs.HTTPHandler()

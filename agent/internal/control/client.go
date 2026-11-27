@@ -24,6 +24,7 @@ import (
 const Subprotocol = "meshstrata.control.v1"
 
 var ErrUnavailable = errors.New("agent control dependency unavailable")
+var ErrSetupUnsupported = errors.New("SETUP_UNSUPPORTED")
 
 // Execute MUST persist checkpoint + result outbox before returning. Hello returns
 // at most 100 durable pending results. Acknowledge durably removes only the exact
@@ -33,7 +34,13 @@ type Runtime interface {
 	Execute(context.Context, protocol.Command) (protocol.Result, error)
 	Acknowledge(context.Context, protocol.Receipt) error
 }
+type SetupOutbox interface {
+	PendingSetup(context.Context) (*protocol.SetupReport, error)
+	AcknowledgeSetup(context.Context, protocol.SetupReceipt) error
+}
+
 type Options struct {
+	Setup     SetupOutbox
 	EnableV2  bool // explicit; Runtime must independently attest completed recovery
 	URL       string
 	NodeID    domain.ID
@@ -116,7 +123,10 @@ func (c *Client) Run(parent context.Context) error {
 			return ctx.Err()
 		}
 		established := false
-		_ = c.runOnce(ctx, func() { established = true })
+		err := c.runOnce(ctx, func() { established = true })
+		if c.o.Setup != nil && errors.Is(err, ErrSetupUnsupported) {
+			return err
+		}
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -186,6 +196,9 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 	subprotocols := []string{selected}
 	if c.o.EnableV2 {
 		subprotocols = []string{protocol.SubprotocolV2ObservationStatus, protocol.SubprotocolV2}
+		if c.o.Setup != nil {
+			subprotocols = []string{protocol.SubprotocolV2Setup}
+		}
 	}
 	dialer := websocket.Dialer{TLSClientConfig: config, Subprotocols: subprotocols, HandshakeTimeout: 10 * time.Second, ReadBufferSize: 4096, WriteBufferSize: 4096, EnableCompression: false}
 	conn, resp, e := dialer.DialContext(ctx, c.o.URL, http.Header{})
@@ -193,10 +206,17 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		resp.Body.Close()
 	}
 	if e != nil {
+		if c.o.Setup != nil && resp != nil && resp.StatusCode == 400 {
+			return ErrSetupUnsupported
+		}
 		return ErrUnavailable
 	}
 	defer conn.Close()
-	observationStatus := c.o.EnableV2 && conn.Subprotocol() == protocol.SubprotocolV2ObservationStatus
+	setup := c.o.EnableV2 && c.o.Setup != nil && conn.Subprotocol() == protocol.SubprotocolV2Setup
+	observationStatus := setup || c.o.EnableV2 && conn.Subprotocol() == protocol.SubprotocolV2ObservationStatus
+	if c.o.Setup != nil && !setup {
+		return ErrSetupUnsupported
+	}
 	if conn.Subprotocol() != selected && !observationStatus {
 		return ErrUnavailable
 	}
@@ -298,7 +318,8 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 	// closed if the peer floods commands or receipts.
 	type job struct {
 		protocol.Message
-		request *protocol.ObservationRequestV2
+		request      *protocol.ObservationRequestV2
+		setupReceipt *protocol.SetupReceipt
 	}
 	jobs := make(chan job, 128)
 	workerDone := make(chan struct{})
@@ -323,6 +344,30 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		if sendHello() != nil {
 			return
 		}
+		if setup {
+			report, err := c.o.Setup.PendingSetup(local)
+			if err != nil {
+				return
+			}
+			if report != nil {
+				id, err := domain.NewID("msg")
+				if err != nil {
+					return
+				}
+				v := protocol.SetupSession{SessionV2: protocol.SessionV2{Message: protocol.Message{Version: 2, Type: "setup_report", MessageID: id, NodeID: c.o.NodeID, SentAt: c.o.Now()}, SessionID: session}, SetupReport: report}
+				if v.Validate(c.o.NodeID) != nil {
+					return
+				}
+				b, err := json.Marshal(v)
+				if err != nil {
+					return
+				}
+				_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
+				if conn.WriteMessage(websocket.TextMessage, b) != nil {
+					return
+				}
+			}
+		}
 		// A Pong after the first Hello distinguishes an accepted short
 		// session from an upgraded connection whose Hello was rejected.
 		if conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(c.o.WriteTimeout)) != nil {
@@ -334,6 +379,10 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 				return
 			case m := <-jobs:
 				switch m.Type {
+				case "setup_receipt":
+					if !setup || m.setupReceipt == nil || c.o.Setup.AcknowledgeSetup(local, *m.setupReceipt) != nil {
+						return
+					}
 				case "observe":
 					if c.o.ObserveV2 == nil || m.request == nil || m.request.Deadline.After(c.o.Now().Add(30*time.Second)) {
 						return
@@ -433,9 +482,17 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		}
 		var m protocol.Message
 		var request *protocol.ObservationRequestV2
+		var setupReceipt *protocol.SetupReceipt
 		if c.o.EnableV2 {
-			v, err := protocol.DecodeSessionV2(data, c.o.NodeID)
-			e = err
+			var v protocol.SessionV2
+			if setup {
+				var sv protocol.SetupSession
+				sv, e = protocol.DecodeSetupSession(data, c.o.NodeID)
+				v = sv.SessionV2
+				setupReceipt = sv.SetupReceipt
+			} else {
+				v, e = protocol.DecodeSessionV2(data, c.o.NodeID)
+			}
 			if v.SessionID != session {
 				e = ErrUnavailable
 			}
@@ -448,12 +505,12 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		if e != nil {
 			return e
 		}
-		if m.Type != "command" && m.Type != "receipt" && (m.Type != "observe" || request == nil) {
+		if m.Type != "command" && m.Type != "receipt" && (m.Type != "observe" || request == nil) && (m.Type != "setup_receipt" || !setup || setupReceipt == nil) {
 			return ErrUnavailable
 		}
 		markEstablished()
 		select {
-		case jobs <- job{Message: m, request: request}:
+		case jobs <- job{Message: m, request: request, setupReceipt: setupReceipt}:
 		case <-local.Done():
 			return local.Err()
 		default:

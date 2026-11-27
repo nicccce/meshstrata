@@ -17,12 +17,12 @@
 | `internal/domain/*`、`internal/control/**`、`internal/platform/service.go`、`internal/{secretstore,adminauth}/*` | 每批独立集成会话 | 模块提出具体字段/接口变更及兼容性，集成审后统一落地；禁止并行改定义 |
 | `controller/api/*`、`controller/web/FRONTEND_CONTRACT.md`、`src/data/{contracts,live,demo}.ts`、旧`src/api.ts` | 集成 | 模块可新增其私有API DTO/adapter，不能自行切换全局模式/删除demo |
 | `controller/internal/controller/{app,http}.go`、`agent/internal/agent/app.go`、`internal/config/*`、各cmd入口 | 集成 | 各模块交付构造函数/Handler/接口及接线提案，由集成串行注册；先安装安全中间件再开放写路由 |
-| `controller/internal/storage/{storage,database}.go`、`queries.sql`、`migrations/*`、`dbgen/*`、`sqlc.yaml` | 集成 | 已应用迁移不可改写，当前001–011冻结；sqlc输出只生成，不手改 |
+| `controller/internal/storage/{storage,database}.go`、`queries.sql`、`migrations/*`、`dbgen/*`、`sqlc.yaml` | 集成 | 已应用迁移不可改写，当前001–012冻结；sqlc输出只生成，不手改 |
 | `Makefile`、`go.mod/go.sum`、前端package/lock、构建脚本、公共i18n/router/domain/components | 集成 | 依赖精确锁定；不削弱既有检查，新增门禁先实跑 |
 | README、产品/交互/开发日志、本任务书、会话登记 | 集成 | 业务会话仅写各自`backend-delivery/Bxx.md`和精确依赖提案`Bxx.deps`；测试写`Txx.md`，集成汇总实际状态 |
 | Git与发布产物 | 集成/准备（本轮I03-P独占） | 保护用户修改，检查通过后提交并推送当前分支；失败保留本地提交并报告真实原因 |
 
-后续迁移槽位固定为 **B01→003、B02→004、B03→005、B04→006、B05→007、B06→008、B07→009、B08→010、I03-C→011、B09→012、B10→013、B11→014、B12→015、B13→016、B14→017、B15→018、B16→019、B17→020、B18→021**。每项只写 `controller/internal/storage/proposals/Bxx.sql` 提案（不被embed/sqlc扫描），集成按槽位顺序审阅安装为 `NNN_bxx.sql`，无变更写带原因的 `SELECT 1;`。保证迁移连续，不能提前提交带缺口的高编号；跨模块约束先联合审阅，不把整个Workspace塞成JSON。002交付前可修，交付后不可重写。2026-11-19 I03-C 在尚未安装的下一连续槽 011 增加准备配置与归档账本；未开始 B09–B18 顺延，不提前安装占位迁移。后续额外迁移先更新本登记。
+后续迁移槽位固定为 **B01→003、B02→004、B03→005、B04→006、B05→007、B06→008、B07→009、B08→010、I03-C→011、I04-Q1-A→012、B09→013、B10→014、B11→015、B12→016、B13→017、B14→018、B15→019、B16→020、B17→021、B18→022**。每项只写 `controller/internal/storage/proposals/Bxx.sql` 提案（不被embed/sqlc扫描），集成按槽位顺序审阅安装为 `NNN_bxx.sql`，无真实持久变更不安装迁移，不写 `SELECT 1;` 占位。保证迁移连续，不能提前提交带缺口的高编号；跨模块约束先联合审阅，不把整个Workspace塞成JSON。002交付前可修，交付后不可重写。2026-11-19 I03-C 在尚未安装的下一连续槽 011 增加准备配置与归档账本；未开始 B09–B18 顺延，不提前安装占位迁移。后续额外迁移先更新本登记。
 
 查询分文件：B02 `queries/nodes.sql`、`nodes.go`；B04 `queries/{tasks,references}.sql`、`ledger.go`；B01 `queries/settings.sql`（设置存储，不接管CA实现）；其余项新建唯一的`queries/bxx_*.sql`。任何人不得直接编辑dbgen；集成在一批SQL齐备、全部迁移槽位连续后执行`make generate`，再执行`make check-generated`。生成文件没有并行所有者。B05主要维护节点本地检查点，不能操作Controller数据库连接或重用Controller密钥文件。
 
@@ -228,3 +228,9 @@ P1交付可编译HTTP/decoder/session/context、真实能力投影、只读facad
 正式下一接口/独占路径见[阶段4交接](backend-delivery/阶段4交接.md)，自动安装/REALITY本地生成与公开准备桥接按[I04-Q1](backend-delivery/I04-Q1-spec.md)冻结，尚未实现，nodeSetup/dualReality/cleanupStatus/boundedLogs=false。可Q1+B10+B11，B09的快速setup等必要接口落地；最多三个业务聊天，共享/生成/构建/Git单写者，不能自动派发。egress归B10，rules/DomainSet归B11。
 
 用户确认客户端平台不作为门槛：标准HTTPS完整订阅由记录实际版本/模式的Mihomo加载并转发，GUI品牌/OS或GUI原生URL导入不再阻塞；现有v1.19.33明确内核/显式代理模式证据不代表任意旧版与全部OS的TUN。默认生成TUN保留，平台TUN/DNS/IPv6旁路覆盖分列；连续双REALITY/真实国内网络仍后续专项。T03-R06 A正向完整通过及R05 B阳性可推进普通读取/认证；D Unix身份取证失败与完整共享末段、持续出口故障后原意向恢复仍限制相关发布/清理签收，旧fail不改pass。D07取证独立。001–011冻结，012–021不占位；本轮仅本地精确提交、不push。
+
+## 2026-11-27｜Q1-A/B拆分与连续迁移登记（覆盖旧预留）
+
+Q1-A实际setup核心见[交付](backend-delivery/I04-Q1-A.md)与[证据](backend-delivery/I04-Q1-A-evidence.json)；本轮不是快速安装完成。下一小阶段Q1-B仅可信产物/一条入口/正式Ubuntu/systemd+Alpine/OpenRC服务，详见[Q1-B](backend-delivery/I04-Q1-B-spec.md)；之后仍需B09/I04集成及专门双平台多机验收。node_setup/dual_reality及全局live保持关闭；现有其他协议/多跳不扩全矩阵，frp/Cloudflare/IPinfo/测速/配对/高级统计继续后移。
+
+**012→I04-Q1-A实际plans/reports/applied；B09→013、B10→014、B11→015、B12→016、B13→017、B14→018、B15→019、B16→020、B17→021、B18→022**。001–011冻结，新012真实安装；013–022只是未来预留，不安装占位，不再以SELECT1补空迁移；额外真实变更先更新登记。D07已按父审九公开hash原样归档，旧fail保留；原RELEASE_FAILED仅恢复出口、原peer追溯及双REALITY正式验收仍独立，不能据A重写旧结论。

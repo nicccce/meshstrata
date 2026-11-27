@@ -95,6 +95,10 @@ func (r *Runtime) Execute(ctx context.Context, c control.Command) (control.Resul
 		}
 		return r.executeV2(ctx, c, data)
 	}
+	// An explicitly approved V2 setup policy cannot be bypassed by a V1 artifact.
+	if r.o.PolicyV2 != nil {
+		return r.finishFailure(c, false, "none", domain.Forbidden)
+	}
 	if s.Format == 2 {
 		return r.finishFailure(c, false, "none", domain.RevisionConflict)
 	}

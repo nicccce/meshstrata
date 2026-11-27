@@ -63,8 +63,15 @@ func PrepareRuntime(ctx context.Context, cfg config.Agent, _ io.Reader) error {
 	if _, err := identity.Certificate(time.Now()); err != nil {
 		return err
 	}
+	if cfg.Runtime.Setup != nil {
+		return prepareSetupRuntimeLocked(ctx, cfg, node)
+	}
 	// Preserve a valid stage-one state until the irreversible mode transition.
-	if _, err := channel.OpenControlOnly(cfg.StateDir, node); err != nil {
+	openControl := channel.OpenControlOnly
+	if cfg.Runtime.Setup != nil {
+		openControl = channel.OpenSetupControlOnly
+	}
+	if _, err := openControl(cfg.StateDir, node); err != nil {
 		return err
 	}
 	dir := filepath.Join(cfg.StateDir, "runtime")
@@ -223,6 +230,22 @@ func composeRuntime(ctx context.Context, cfg config.Agent, client *atomic.Pointe
 				return nil, nil, authorization.ErrMaterial
 			}
 			entry.Value = strings.TrimSpace(string(raw))
+			if cfg.Runtime.Setup != nil && ref == cfg.Runtime.Setup.Material {
+				d, e := setupDir(cfg)
+				if e != nil {
+					clear(raw)
+					return nil, nil, errSetupLocal
+				}
+				encoded, e := d.Read("material.json", 4096)
+				d.Close()
+				var material setupMaterial
+				if e != nil || control.DecodeSetupJSON(encoded, &material) != nil || material.Private != entry.Value {
+					clear(raw)
+					clear(encoded)
+					return nil, nil, errSetupLocal
+				}
+				clear(encoded)
+			}
 			clear(raw)
 		default:
 			return nil, nil, authorization.ErrMaterial
@@ -273,7 +296,12 @@ func composeRuntime(ctx context.Context, cfg config.Agent, client *atomic.Pointe
 			return plan, nil
 		}}
 	}
+	var localPolicy func(control.BundleV2) error
+	if cfg.Runtime.Setup != nil {
+		localPolicy = func(b control.BundleV2) error { return validateSetupBundle(cfg, b) }
+	}
 	engine, err := execution.New(execution.Options{
+		PolicyV2: localPolicy,
 		EnableV2: cfg.Runtime.EnableV2, Inventory: inventory, Observations: observations, ProbeFactoryV2: probes.ForwardFactoryV2,
 		NodeID: node, State: store, Materials: resolver, Kernel: adapter, Process: process,
 		ProbeFactory: probes.ForwardFactory, RevocationProbeFactory: probes.RevocationFactory,
