@@ -61,6 +61,21 @@ plan needs an explicitly approved new plan from the current revision, never an
 automatic CAS change. Existing accepted identical setup replay does not restart
 an already running service and works after that plan's historical expiry.
 
+For a newly approved plan on an installed node, keep the same trusted package,
+node identity, local choices and complete protection policy. Rerun the same
+installer command with the new page-generated restricted input. The installer
+recognizes an exact accepted replay; otherwise it stops its owned Agent before
+calling setup and starts the service afterward. Finish with the normal explicit
+setup-apply and current-ready checks. Do not call Agent setup alongside a running
+Agent or delete identity/outbox files to make a new plan fit. A changed identity
+or local policy remains a conflict, not an automatic renewal.
+
+The focused [renewal diagnosis and repeatable checks](../documents/deployment/NODE-SETUP-RENEW.md)
+also documents a test-runner stdin loss with util-linux2.41.3 `nsenter
+--join-cgroup`. A saved valid input does not prove those bytes reached the CLI;
+the Agent correctly rejects empty input with `SETUP_LOCAL_MISMATCH`. This does
+not require an Agent/installer update or new release package.
+
 The installer owns only `meshstrata-node` user/group and service,
 `/opt/meshstrata-node`, `/etc/meshstrata-node`, and `/var/lib/meshstrata-node`.
 The package's Controller CLI is installed for inspection but no Controller

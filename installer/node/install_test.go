@@ -63,6 +63,38 @@ func TestPolicyPreservesPlanTrustAndProtections(t *testing.T) {
 		}
 	}
 }
+
+func TestNewPlanForSameNodeKeepsInstallPolicy(t *testing.T) {
+	ca, _, err := pki.GenerateCA(time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "ca.pem")
+	if err = os.WriteFile(path, ca.PEM, 0600); err != nil {
+		t.Fatal(err)
+	}
+	o := Options{Controller: "https://127.0.0.1:24001", CAFile: path,
+		CAFingerprint: pki.Fingerprint(ca.Certificate), APIEndpoint: "127.0.0.1:24002"}
+	old := testPlan(t)
+	first, _, err := protectedConfig(context.Background(), o, old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next := old
+	next.Plan.ID, _ = domain.NewID("setup")
+	next.Plan.Revision++
+	next.NodeRevision++
+	next.ExpiresAt = old.ExpiresAt.Add(time.Minute)
+	renewed, _, err := protectedConfig(context.Background(), o, next)
+	if err != nil || !bytes.Equal(encoded(first), encoded(renewed)) {
+		t.Fatal("new approval for same node/choices changed installed policy", err)
+	}
+	next.NodeID, _ = domain.NewID("node")
+	other, _, err := protectedConfig(context.Background(), o, next)
+	if err != nil || first.Runtime.Setup.Material == other.Runtime.Setup.Material {
+		t.Fatal("different node reused local material authority", err)
+	}
+}
 func TestSignatureBeforePayloadOrMetadata(t *testing.T) {
 	dir := t.TempDir()
 	pub, key, _ := ed25519.GenerateKey(rand.Reader)
