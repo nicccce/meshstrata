@@ -31,6 +31,15 @@ SIGKILL 后的正式 `resume --finish new`；没有把它写成 Ubuntu 也跑过
 
 ### 本机离线产物与核验
 
+要把带有持续出口恢复修复的固定组合交给另一台 Linux amd64 机器，请在维护机上用
+`scripts/release/prepare-offline-media.py` 将三份已审核归档准备到一个新目录。
+复制整个目录后，在目标机的介质目录执行以下命令。请从独立认可的仓库版本取得本候选的入口指纹。准备命令、原包信任指纹和空间要求见[离线介质指南](documents/deployment/OFFLINE-MEDIA.md)。
+
+```sh
+printf '%s  media.sh\n' baffa2123172e3804853721d5945e4e652dd2c9fd21cfb0a461efe954c684dc1 | sha256sum -c - &&
+  sh ./media.sh verify
+```
+
 以下 `.local/` 位置是本工作机的离线交付缓存，Git 忽略这些产物；不是公开下载链接。
 通过批准的离线介质取得相同归档，先从独立审核渠道认可摘要、公钥和入口，再在管理员
 独占的新版本目录解包。不要覆盖健康实例或替换原冻结目录中的文件。
