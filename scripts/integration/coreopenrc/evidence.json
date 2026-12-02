@@ -1,0 +1,148 @@
+{
+  "result": "pass_scoped_Alpine_managed_both_and_B18_restore_CLI",
+  "date_utc": "2026-12-02",
+  "candidate": {
+    "profile": "b16-egress-controller-v1",
+    "archive_sha256": "454f93338d81da904fde0ff345752c45873ab2723948348fdb7ec277f16fd9fb",
+    "entry_sha256": "9e507c13a1ac9f7dce3d76943611e0f1b65f2c71fe4ccbbf680b832d81efd543",
+    "tool_sha256": "83a82e2eff609dadb61858557081997512460145a6905fb85e0a813adbe6ac4b",
+    "controller_sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+    "agent_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+    "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+    "review_key_sha256": "f81c8216fc051173ff492e8c513dc7e8cfce883730e6332417f13c6cebdb4a14",
+    "delta_key_sha256": "d3c3ca788f1da85dfbf1c15eca6f136527c78a2ae948f076310464acfb1f0781",
+    "B16_key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678"
+  },
+  "official_verify": {
+    "addon_verified": true,
+    "controller_delta_verified": true,
+    "controller_sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+    "product_digest": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+    "product_verified": true,
+    "profile": "b16-egress-controller-v1",
+    "recovery_verified": true
+  },
+  "native_services": {
+    "controller": {
+      "uid": 100,
+      "gid": 101,
+      "executable_sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+      "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed"
+    },
+    "node": {
+      "uid": 101,
+      "gid": 102,
+      "executable_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+      "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111"
+    }
+  },
+  "install_manifest_sha256": "75becb7d46f9c4a0e7b09ab3baa67c5f40ebf75dc79dc7b1d4f8063f81cbda70",
+  "install_intent_sha256": "c2bf7781e5fa22d241991e1b10890214d7b7c15ec6fed39ed9a548bcf35ac276",
+  "lifetime_pair": {
+    "legacy": {
+      "samples": 27,
+      "status_counts": {
+        "0": 2,
+        "64": 25
+      },
+      "supervisor_signal": "SIGKILL",
+      "supervisor_same_operator_pgrp": true,
+      "controller_survived": true
+    },
+    "corrected": {
+      "samples": 21,
+      "status_counts": {
+        "0": 21
+      },
+      "supervisor_preserved": true,
+      "HTTPS_and_status_consistent": true,
+      "actual_normal_stop_start": true
+    }
+  },
+  "actual_formal_independent_stop_start": true,
+  "no_OpenSSL_in_Alpine": true,
+  "cold_backup_source_unchanged": true,
+  "wrong_role_and_wrong_version_rejected_before_write": true,
+  "empty_target_restore": true,
+  "restored_admin_login_valid_forwarding_revoked_link_404_and_identity_denied": true,
+  "restored_identity_material_checkpoint_equal_before_start": true,
+  "restored_processes": {
+    "meshstrata-controller": [
+      {
+        "pid": 1012438,
+        "uid": 100,
+        "start": "249212860",
+        "sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0"
+      }
+    ],
+    "meshstrata-agent": [
+      {
+        "pid": 1012447,
+        "uid": 101,
+        "start": "249213042",
+        "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87"
+      }
+    ],
+    "mihomo": [
+      {
+        "pid": 1012466,
+        "uid": 101,
+        "start": "249213289",
+        "sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+      }
+    ]
+  },
+  "view_program_submounts": {
+    "meshstrata-controller": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+      "bytes": 35355457
+    },
+    "meshstrata-agent": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+      "bytes": 13992206
+    },
+    "mihomo": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+      "bytes": 62079102
+    }
+  },
+  "space": {
+    "result": "pass",
+    "samples": 393,
+    "seconds": 8.229287488386035,
+    "initial_tmp_free_bytes": 281546752,
+    "minimum_tmp_free_bytes": 215502848,
+    "maximum_additional_shared_tmpfs_bytes": 66043904,
+    "reserve_bytes": 134217728,
+    "source_hashes_unchanged": true,
+    "source_role_program_copy_bytes": 0,
+    "archive_sha256": "91b1e5417cac6d385044dc83b198699118ecd2b12853058cf4541494c76bf8a2",
+    "target": "/srv/recovered-space-probe",
+    "scope": "actual same official B18 empty-target restore; shared tmpfs free-space sampling20ms, no exclusive attribution of concurrent host changes"
+  },
+  "cleanup": {
+    "result": "pass",
+    "all_own_cases_stopped": true,
+    "original_cold_alpine_byte_hashes_unchanged": true,
+    "source_and_restored_roles_stopped": true,
+    "own_cgroup_removed": true,
+    "retained_private_evidence": true,
+    "tmp_free_bytes": 279986176
+  },
+  "preserved_attempts": [
+    "expired original setup plan",
+    "renewal SETUP_LOCAL_MISMATCH retained for focused followup",
+    "Python client TLS RECORD_LAYER_FAILURE",
+    "nonrecursive directory bind omitted executable submounts; zero-byte placeholder executed exit0; corrected without product or restored-data edits"
+  ],
+  "limits": [
+    "Does not uniquely reconstruct first B17 install timeout",
+    "Setup renewal rejection remains unclassified; not a supported renewal success claim",
+    "Restored original-UID ordinary CLIs, not restored OpenRC service installation",
+    "One local VLESS/REALITY explicit-proxy TCP fixture; TUN off; client-only test.local loopback mapping",
+    "No Ubuntu rerun, T04, public/multihost, normal DNS or inplace upgrade claim"
+  ]
+}

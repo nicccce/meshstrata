@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Capture one normal retained-identity plan renewal; private inputs stay in RAM."""
+import pathlib,sys,json,shlex
+sys.dont_write_bytecode=True
+import complete as c
+run,ram=c.owned(pathlib.Path(sys.argv[1]));case=sys.argv[2];out=(ram/sys.argv[3]).resolve();assert out.parent==ram and not out.exists();out.mkdir(mode=0o700);inst=c.Instance(run,case,out);h=json.loads((run/'reviewed-handoff.json').read_text());c.bind(inst,h)
+v=inst.cli(*c.mapped(h,'start',{'--component':'controller'}),check=False,timeout=180);assert v.returncode==0
+s=json.loads((ram/'alpine-prefix1/private-session.json').read_text());http=c.lib.HTTP(s['origin'],inst.root/'secure/web-ca.pem');http.api('POST','/api/v1/auth/login',dict(username='admin',password=s['password']),status=(204,));http.csrf=http.api('GET','/api/v1/auth/session')['csrf_token'];cfg=json.loads((inst.root/'etc/meshstrata-node/agent.json').read_text());node=cfg['control']['node_id'];cur=http.api('GET','/api/v1/nodes/'+node);p=http.api('POST','/api/v1/nodes/'+node+'/setup-plan',dict(expected_revision=cur['revision'],idempotency_key=c.lib.ident('diagnostic'),contract='meshstrata.setup.v1',choices=cfg['runtime']['setup']['choices']));raw=json.dumps(dict(contract='meshstrata.setup.v1',plan=p,enrollment_token='')).encode();(out/'private-input.json').write_bytes(raw);print('plan_fields',list(p),'pin_revision',p['plan']['revision'],'JSON_bytes',len(raw),flush=True)
+v=inst.cli('/bin/su','-s','/bin/sh','-c',shlex.join(['/opt/meshstrata-node/meshstrata-agent','setup','-config','/etc/meshstrata-node/agent.json','-input-stdin']),'meshstrata-node',stdin=raw,check=False,timeout=90);(out/'setup.stdout').write_bytes(v.stdout);(out/'setup.stderr').write_bytes(v.stderr);print('setup_exit',v.returncode,'choices_roundtrip_equal',p['choices']==cfg['runtime']['setup']['choices'])
