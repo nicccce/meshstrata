@@ -1,0 +1,370 @@
+{
+  "result": "pass_fresh_Alpine_both_first_execution_and_documented_continuation",
+  "date_local": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "candidate": {
+    "profile": "b16-egress-controller-v1",
+    "archive_sha256": "454f93338d81da904fde0ff345752c45873ab2723948348fdb7ec277f16fd9fb",
+    "entry_sha256": "9e507c13a1ac9f7dce3d76943611e0f1b65f2c71fe4ccbbf680b832d81efd543",
+    "tool_sha256": "83a82e2eff609dadb61858557081997512460145a6905fb85e0a813adbe6ac4b",
+    "controller_sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+    "agent_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+    "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+    "review_key_sha256": "f81c8216fc051173ff492e8c513dc7e8cfce883730e6332417f13c6cebdb4a14",
+    "delta_key_sha256": "d3c3ca788f1da85dfbf1c15eca6f136527c78a2ae948f076310464acfb1f0781",
+    "B16_key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+    "installed_node_helper_Controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+  },
+  "platform": {
+    "distribution": "Alpine Linux",
+    "version": "3.22.2",
+    "manager": "OpenRC 0.62.6",
+    "native_init": true,
+    "shared_host_kernel_isolated_namespaces": true,
+    "OpenSSL_CLI": false,
+    "Python_CLI": false
+  },
+  "trust": {
+    "addon_verified": true,
+    "controller_delta_verified": true,
+    "controller_sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+    "product_digest": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+    "product_verified": true,
+    "profile": "b16-egress-controller-v1",
+    "recovery_verified": true
+  },
+  "clean_root": {
+    "product_paths_absent": [
+      "etc/meshstrata-controller",
+      "etc/meshstrata-node",
+      "var/lib/meshstrata-controller",
+      "var/lib/meshstrata-node",
+      "etc/init.d/meshstrata-controller",
+      "etc/init.d/meshstrata-node"
+    ],
+    "product_accounts_absent": true,
+    "preinstalled_role_bytes": 0,
+    "programs_readonly_premounted": false,
+    "new_Controller_database_and_admin": true,
+    "new_Node_ID_distinct_from_prior": true
+  },
+  "install_call_roles": [
+    "both",
+    "both"
+  ],
+  "stage_commands": [
+    {
+      "step": "verify",
+      "at": "2026-12-02T07:26:50.534312Z",
+      "exit": 0,
+      "duration": 3.407677,
+      "codes": []
+    },
+    {
+      "step": "check_openrc",
+      "at": "2026-12-02T07:26:53.872502Z",
+      "exit": 0,
+      "duration": 3.337131,
+      "codes": []
+    },
+    {
+      "step": "install_both_first",
+      "at": "2026-12-02T07:26:59.428501Z",
+      "exit": 3,
+      "duration": 5.410582,
+      "codes": []
+    },
+    {
+      "step": "install_both_continue",
+      "at": "2026-12-02T07:28:14.223524Z",
+      "exit": 0,
+      "duration": 65.728194,
+      "codes": []
+    },
+    {
+      "step": "health-controller",
+      "at": "2026-12-02T07:28:34.317034Z",
+      "exit": 0,
+      "duration": 7.084446,
+      "codes": []
+    },
+    {
+      "step": "health-node",
+      "at": "2026-12-02T07:28:43.491320Z",
+      "exit": 0,
+      "duration": 9.173772,
+      "codes": []
+    },
+    {
+      "step": "status",
+      "at": "2026-12-02T07:28:50.933693Z",
+      "exit": 0,
+      "duration": 7.439324,
+      "codes": []
+    }
+  ],
+  "first_state": "node_setup_required",
+  "continuation_state": "both_installed",
+  "timing": {
+    "first_to_both_services_HTTPS_seconds": 80.809033,
+    "first_to_final_healthy_seconds": 117.074687,
+    "runner_including_verify_checks_and_cleanup_seconds": 125.91523,
+    "automated_UI_seconds": 78.737070463,
+    "definition": "Monotonic automated elapsed time; first clock starts just before the first both command, includes real UI plan/input and documented continuation; no human-speed or production SLA claim"
+  },
+  "browser": {
+    "checks": [
+      "new_Controller_normal_HTTPS_UI_login",
+      "new_identity_plan_and_restricted_input_generated_by_actual_UI",
+      "formal_both_continuation_exit0",
+      "explicit_UI_report_apply_current_ready"
+    ],
+    "page_errors": [],
+    "served_index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+    "served_assets": [
+      {
+        "path": "/assets/index-B-UWzKCx.css",
+        "status": 200,
+        "sha256": "df9c5f78e678138634dd3590115a6460700ca2b601416cee3c26a4ea00f4d9b4"
+      },
+      {
+        "path": "/assets/create-injection-key-DT-Wbtqp.js",
+        "status": 200,
+        "sha256": "ff74a3668dafe63cfb547fbd2e701ba8e44a8e767d5c1ffb904e04a762700021"
+      },
+      {
+        "path": "/assets/runtime-dom.esm-bundler-BBzsQ0mb.js",
+        "status": 200,
+        "sha256": "bca4b09233976ac0e653019c83b1cfc904d437d636dfb9d311f0e50918717e58"
+      },
+      {
+        "path": "/assets/misc-v7XGxIq4.js",
+        "status": 200,
+        "sha256": "7055483514bce08236c08bcaebf93e25b17ae4202c8d4598628ca401d722fa17"
+      },
+      {
+        "path": "/assets/context-Dm3U7wKw.js",
+        "status": 200,
+        "sha256": "37699f86b16b42accac1b49ca67f7f3bd0000e3c5244760cbf27ac53d29c2e09"
+      },
+      {
+        "path": "/assets/Button-CH2AnJqK.js",
+        "status": 200,
+        "sha256": "0617ab557459fa195d3102cbd76cff2e3f620eaa35044152f2131384d1055f37"
+      },
+      {
+        "path": "/assets/index-BaBlOtDr.js",
+        "status": 200,
+        "sha256": "086d2fc7c56771e5e0cd8a849cdfb0ffcc6b46b14bc5fc99eb93d168dab20a64"
+      },
+      {
+        "path": "/assets/LoginPage-DoGfHlyd.js",
+        "status": 200,
+        "sha256": "9c0a31bada94bc9e0e4e3c5c2411841f5a04601ecde1900d9ac4457da393e095"
+      },
+      {
+        "path": "/assets/LiveLoginPage-BtYfrZRd.css",
+        "status": 200,
+        "sha256": "e971fd8391c976cd642a4aea2b50e49d41cff348706bbc77c327be35b47f865f"
+      },
+      {
+        "path": "/assets/LiveLoginPage-BlSvsDtZ.js",
+        "status": 200,
+        "sha256": "f3d279338a47f979788aa4540f2479f222dbd7f73b0f74a106d3f4ef22b4bd5d"
+      },
+      {
+        "path": "/assets/useRequestScope-DF6AqvaA.js",
+        "status": 200,
+        "sha256": "1bda92ea72e7f6b24dcf56de0847c25ba4b1d5138162a668baeeb6bc799b09d0"
+      },
+      {
+        "path": "/assets/OverviewPage-CJeB0mfZ.js",
+        "status": 200,
+        "sha256": "09257e55b394f3745f3d58b8a6655c6d1bf2276cc31df5ee5b81b28286666ec6"
+      },
+      {
+        "path": "/assets/LiveFrame-akXtOdOH.css",
+        "status": 200,
+        "sha256": "daa492972132a1f0edb3308bd8548fec61b766771e0faaa57d37e8962e38d600"
+      },
+      {
+        "path": "/assets/LiveOverviewPage-Dy3pq37D.js",
+        "status": 200,
+        "sha256": "c8877dea3136902ee3284a19955ca7ae73a6e1b9cbf00acc2a948c0b6293254e"
+      },
+      {
+        "path": "/assets/LiveFrame-CQSfRxdu.js",
+        "status": 200,
+        "sha256": "635f5a1fe20c4a031f0a91bfe6d1403bdde8af9080539e0ca8591af2ab53f2d3"
+      },
+      {
+        "path": "/assets/NodesPage-DSiFXLPW.js",
+        "status": 200,
+        "sha256": "1635096cff836034ec0bff29f9c986fe2863f05365df6206b061d62971b7b4ed"
+      },
+      {
+        "path": "/assets/LiveNodesPage-CIgvtzeu.css",
+        "status": 200,
+        "sha256": "4659e57e804455c944d1c4e3c9dd70c24b361cbfd34ae72c38c05060f656132c"
+      },
+      {
+        "path": "/assets/LiveFeedback-BX7M6-ab.css",
+        "status": 200,
+        "sha256": "c0822c08a1200f2c2a5e5f86d363f5514249a450712ad39eb9afd654e827592d"
+      },
+      {
+        "path": "/assets/PageHeader-CMaCQh78.js",
+        "status": 200,
+        "sha256": "9e4b9c43d186eb1eba87c22d3a5888cd22d83f9a496b665e0a3cfc69667887db"
+      },
+      {
+        "path": "/assets/LiveNodesPage-Be1qvVvW.js",
+        "status": 200,
+        "sha256": "050a5de339654cc3f409803ca6758c89af16cec566834378c30c910e1745b1ac"
+      },
+      {
+        "path": "/assets/LiveFeedback-C3rIeejV.js",
+        "status": 200,
+        "sha256": "7892e6811b6c7ff98bc04c795960387ceb2cdd3bdb9c9df9bdd11106ed16587b"
+      },
+      {
+        "path": "/assets/NodeEnrollmentPage-CNQJ1fUv.js",
+        "status": 200,
+        "sha256": "082c61db5138eb37a6678398ee405a884c8277d716f970a3f19ac838711a4fbe"
+      },
+      {
+        "path": "/assets/LiveNodeSetupPage-BO7Bzf8R.css",
+        "status": 200,
+        "sha256": "f3c01473939a8a729c111e4594ee746dfa3a7ce87a3077b0fa0b8a3a99a21e05"
+      },
+      {
+        "path": "/assets/LiveNodeSetupPage-Dzu9igjH.js",
+        "status": 200,
+        "sha256": "fed43545f876a1351f14e2692f8c124c3f9f412496a2389e431d4f20f31a10ac"
+      },
+      {
+        "path": "/assets/NodeDetailPage-Bmfeoe1S.js",
+        "status": 200,
+        "sha256": "4b4df9a98fc30b62cb8bec91626624f753ba8ae3ac9e4ce77f3b43222b61ad60"
+      }
+    ]
+  },
+  "native_services": {
+    "controller": {
+      "process": {
+        "pid": 1019530,
+        "uid": 100,
+        "gid": 101,
+        "sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+        "stdout_stderr_null": true
+      },
+      "account": "meshstrata-controller",
+      "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+      "native_status_exit": 0,
+      "native_status_stdout": " * status: started\n"
+    },
+    "node": {
+      "process": {
+        "pid": 1019852,
+        "uid": 101,
+        "gid": 102,
+        "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+        "stdout_stderr_null": true
+      },
+      "account": "meshstrata-node",
+      "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+      "native_status_exit": 0,
+      "native_status_stdout": " * status: started\n"
+    }
+  },
+  "versions": {
+    "controller": {
+      "component": "controller",
+      "version": "i04-egress-recovery-controller-egress-recovery-v1",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.13cb4a9be79e4b33",
+      "build_time": "2026-12-01T18:36:08Z"
+    },
+    "agent": {
+      "component": "agent",
+      "version": "i04-b16-local-rc1",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+      "build_time": "2026-11-30T14:32:27Z"
+    }
+  },
+  "final": {
+    "controller_health_exit": 0,
+    "node_health_exit": 0,
+    "formal_status_exit": 0,
+    "controller_active": true,
+    "node_active": true,
+    "HTTPS": 200,
+    "current_ready": true,
+    "manifest_sha256": "91151c58f52da5000b5820ccbef190fb17857e090e7863b03e145ba1c0276cf8",
+    "install_intent_sha256": "5f6507554fb8de65bec38e2b4553d44f1240fd921c0c9646be498edf02ef58d8"
+  },
+  "resource": {
+    "strategy": "Immutable distro/input trees only; actual first-install writes all role programs into own disk-backed /opt, writable configs/state/tmp/run into own RAM root",
+    "planned_and_installed_program_bytes": 146786598,
+    "root_reserve_bytes": 67108864,
+    "tmp_reserve_bytes": 134217728,
+    "samples": 222,
+    "minimum_root_free_bytes": 857481216,
+    "minimum_tmp_free_bytes": 211349504
+  },
+  "retained_first_anomaly": {
+    "case": "alpine-openrc-first2",
+    "expected_exit": 3,
+    "actual_exit": 1,
+    "seconds": 4.940744,
+    "code": "B17_EXISTING_RESOURCE_CONFLICT",
+    "phase": "before administrator initialized",
+    "Controller_HTTPS": 200,
+    "classification": "fixture stdin replaced by target cgroup proc file through nsenter --join-cgroup",
+    "host_nsenter": "util-linux 2.41.3",
+    "public_probe_expected_sha256": "c80fe70a50b0038e075b84e70dc6125f00538afbef8c14c0487c32cceaf4f7a9",
+    "join_option_received_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "corrected_received_sha256": "c80fe70a50b0038e075b84e70dc6125f00538afbef8c14c0487c32cceaf4f7a9",
+    "corrected_method": "preexec join own cgroup; nsenter without --join-cgroup; independent session; protected stdin pipe preserved",
+    "failed_product_state_not_reused_for_passing_case": true
+  },
+  "pre_product_fixture_probes": [
+    "Mount-independent os-release source lookup fixed before any install",
+    "Empty default runlevel can lack /run/openrc/starting; read-only gate fixed before any install"
+  ],
+  "cleanup": {
+    "result": "pass",
+    "own_instances_stopped": true,
+    "own_cgroups_removed": true,
+    "state_configs_templates_and_private_failed_passed_evidence_retained": true,
+    "only_this_round_reconstructible_programs_reclaimed_bytes": 182146431,
+    "root_free_after": 1039396864,
+    "tmp_free_after": 275460096
+  },
+  "limits": [
+    "One actual clean Alpine first-install flow; repeated-install reliability not a measured population",
+    "No B18, route/subscription forwarding matrix, Ubuntu or remote T04 rerun",
+    "No historical timeout replay or historical setup renewal success claim",
+    "Native service manager in isolated Linux namespaces, not an independent VM/kernel"
+  ],
+  "public_source_sha256": {
+    "first.py": "257a1f3c7c9c6f4874ee0f80f66e3d27814de342bcd03192e9f50bed9cd5dc9d",
+    "first_boot.sh": "45e621b719f6b04833b99f0fbfc1204fd00fdb85735ededf7e44bc6ee97649ff",
+    "first_browser.mjs": "9c7d56d941073972f0b5230b1ffebccc3c28dc2d485351765573049de2800486",
+    "first_init.sh": "ac2ff24c2487aa53be6014502dcc69eb05868c629af55fb23e0290021cfac548",
+    "first_opt.py": "d677d2f7ff3a7c61fd95e3d4f95ac0060ba430d6326a1709cf368e0fd05215e9",
+    "first_prepare.py": "7939a56eead81b115203d37c90510457faa228246c57efe7c1641efb42681394",
+    "first_start.py": "5990a85f9b49593c4822a650fb7ec9f6da18849bc75c42f0c1f398a30fb97fea",
+    "first_support.py": "05455ea84b5c673f84ccb757fff7090948399957fe215c0f7ca11fcb1d4356be",
+    "FIRST-INSTALL-RESULT.md": "70872be2ffee2dac783b9aa9f9eaefddde2df9a5081748498394d14d3ca4e86d",
+    "FIRST-INSTALL-README.md": "c572c28703df7b82beefe7a43abc3fb442843bda700c5575e97eb597bfc24fc0"
+  },
+  "private_receipt_sha256": {
+    "result.json": "30ac43e5909dea5bb87747f140e7320c84b190c7b1291fb7d26c6f61763d9543",
+    "events.json": "78503f454e2a4375c32864e7014df7496fd6816f93aaca72f1ef1df90913464a",
+    "timeline.jsonl": "995daad96a383983e13bc22124c442a52a9f821968a68b9388a62661941a731b",
+    "install_both_first-argv.json": "b2553064ef0664ea54f3974a0c6f87263bea25efe88e770b9bf5a6e49f453695",
+    "install_both_continue-argv.json": "60dc1c13887468cf7256c97500b4c4863fe7ff770bfb75be57f4676835e8a354",
+    "browser/result.json": "764b1ea29135bd621b040569366662ddf10b44891fee8bbd045cfce49f5b80a7",
+    "cleanup": "b3024a08b2fefb67b695bbfcf4fd0a5b98d525b4b5ec980c06879885f76d4817"
+  }
+}
