@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "result": "passed",
+  "scope": "B09 independent installer hash + frozen bootstrap parameter alignment, compiled candidate frontend regression only; no independent two-node chain rerun",
+  "candidate": {
+    "controller_binary": "/root/meshstrata/.local/i04b09/hash-fix/artifacts-v2/meshstrata-controller",
+    "controller_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016",
+    "frontend_dist": "/root/meshstrata/.local/i04b09/hash-fix/artifacts-v2/frontend",
+    "index_html_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+    "frontend_manifest": "/root/meshstrata/.local/i04b09/hash-fix/artifacts-v2/frontend-manifest.json",
+    "frontend_manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8",
+    "frontend_archive": "/root/meshstrata/.local/i04b09/hash-fix/artifacts-v2/frontend.tar.gz",
+    "frontend_archive_sha256": "014cb70949a71436155adcb827939c6d35fb024c6eb88af56caa749dfe6a0ebe",
+    "backend_source_sha256": "8f914b79d4c22747d8758915229aaba7b619e9662569642fe7fecfabc97c11b3",
+    "build_fingerprint_sha256": "d3b9a0d38a1dd10860492dd3233b4e5c16c12f14a59fd634708b6867cb6afbf7"
+  },
+  "superseded_candidate": {
+    "controller_sha256": "32ebcf93b89f61c06c341492480fdeb81086d2e522469b25a1ed8329f28274a0",
+    "index_html_sha256": "6ccc0e0b659a55ae837a9b36b6593f4a4bdbc36408ab9c5626fa9b87752157b4",
+    "browser_result": "failed",
+    "failure": "APIError escaped reactive refresh for temporarily invalid port-pool choices, removing node page content",
+    "evidence": "/root/meshstrata/.local/i04b09/hash-fix/browser-initial-candidate/result.json",
+    "bootstrap_result_preserved": "/root/meshstrata/.local/i04b09/hash-fix/bootstrap-initial-candidate/result.json"
+  },
+  "difference_from_previous_candidate": "Frontend-only correction: temporarily invalid setup choices now yield undefined inside the computed getter, avoiding a reactive rendering exception while editing port pools. Installer hash field, command flags and platform gates are unchanged. Previous failed browser and successful bootstrap evidence preserved under hash-fix/*-initial-candidate. Backend/installer sources unchanged.",
+  "combined_frontend_checks_and_frozen_embed_build": {
+    "passed": true,
+    "log": "/root/meshstrata/.local/i04b09/hash-fix/combined-build-v2.log",
+    "backend_source_unchanged": true
+  },
+  "compiled_candidate_browser": {
+    "passed": true,
+    "result_path": "/root/meshstrata/.local/i04b09/hash-fix/browser/result.json",
+    "result_sha256": "4e1af74c3bd97494b27413023364ef1479d142a940019d82b73d371e8217d03c",
+    "checks": [
+      "normal_login_sidebar_create_sensitive_response_exact_replay",
+      "explicit_choices_plan_exact_body_key_replay",
+      "independent_installer_hash_required_invalid_rejected_openrc_pool_gate_ubuntu_low_ports_preserved",
+      "installer_public_command_clipboard_explicit_private_input_download_and_token_reveal",
+      "reissue_stales_plan_same_choices_reapprove_new_revision_without_automatic_cas",
+      "real_policy_error_preserves_choices_and_revision",
+      "refresh_restores_server_report_without_secret_or_approval",
+      "exact_full_plan_report_apply_replay_then_observe_current_ready",
+      "current_ready_normal_link_to_existing_route_editor",
+      "bilingual_390px_node_flow_no_overflow",
+      "signout_relogin_server_current_ready_restoration_without_secret",
+      "unsupported_setup_discovery_real_error_and_step_gate",
+      "preserved_offline_demo_wizard_inert_command_no_business_api"
+    ],
+    "page_errors": [],
+    "unexpected_console": [],
+    "loaded_asset_responses": 86,
+    "all_served_asset_hashes_match_candidate": true,
+    "clipboard_openrc_command_sha256": "c31db2428b1a068faf0d1bbff82a5ab88c2c231374f766d13bbce9be81d6e0dc",
+    "same_clipboard_command_as_before_render_fix": true
+  },
+  "frozen_bootstrap_without_openssl": {
+    "passed": true,
+    "environment": {
+      "alpine_release": "3.22.2",
+      "openssl_present": false,
+      "busybox_sha256": "f8da75b34117606e12778a8573b13a146735c4cfdfb4efe7203a524c3ec461f0",
+      "musl_sha256": "7d221f4e17e8f7ebfc208d6e621bb7fc71bc99081bed47409d77048d9a69dbd5"
+    },
+    "frozen_bootstrap_sha256": "9837e9f8b9ff772f808c8a00a3fd51f296ae58d8282c17957b3bb3bbb9514bb7",
+    "frozen_installer_sha256": "303ebb4fe1fb38d236d0540c9f9da8bf2bf0a9515cbb6cc7e109beb741be3a3d",
+    "clipboard_command_sha256": "c31db2428b1a068faf0d1bbff82a5ab88c2c231374f766d13bbce9be81d6e0dc",
+    "checks": [
+      {
+        "name": "old_page_command_without_independent_installer_hash_refused",
+        "accepted": false,
+        "exit_code": 1
+      },
+      {
+        "name": "wrong_independent_installer_hash_refused",
+        "accepted": false,
+        "exit_code": 1
+      },
+      {
+        "name": "malformed_independent_installer_hash_refused",
+        "accepted": false,
+        "exit_code": 1
+      },
+      {
+        "name": "signer_hash_remains_independent_and_wrong_signer_refused",
+        "accepted": false,
+        "exit_code": 1
+      },
+      {
+        "name": "actual_page_copied_command_with_correct_independent_hash_accepted_no_openssl",
+        "accepted": true,
+        "exit_code": 0
+      }
+    ],
+    "frozen_package_unchanged": true,
+    "scope": "Actual frozen bootstrap and Go verifier; fresh minimal Alpine userspace, verify-only, no service installation or platform lifecycle acceptance"
+  },
+  "protection_parameter_alignment": [
+    "installer SHA256 required as 64 lowercase hex, separate from signer-key SHA256 and CA DER SHA256",
+    "OpenRC pool_first=1023 blocked; 1024 enabled; Ubuntu first port 1 remains enabled",
+    "invalid intermediate port-pool range keeps the page mounted and submit disabled",
+    "protected interface names at most 15 characters",
+    "IPv4 CIDR requires no host bits",
+    "multicast API/protected endpoints rejected"
+  ],
+  "product_files_sha256": {
+    "controller/web/src/data/installer.ts": "43588e0764ea4bc667bf44ebb33e188fff8f97d0d25670dceee1ac9a35df2d58",
+    "controller/web/src/features/nodes/LiveNodeSetupPage.vue": "ff6e6fb5eab6488fac56504ec7b3d4f34bdabfb098a61870afad185c0c4ff4ac",
+    "controller/web/src/features/nodes/locales/en.ts": "4c8adc9d2c7252fd13efe8eb7c07417b3bb7b555e302990a86ac748e9cf7d4ad",
+    "controller/web/src/features/nodes/locales/zh-CN.ts": "944e859ff7301130095b118e8a0529df3d1d142cf48c6cf6c2b24505be36432e"
+  },
+  "preservation": {
+    "frozen_package_and_archive_unchanged": true,
+    "prior_B09_Q1B_first_batch_evidence_unchanged": true,
+    "initial_candidate_artifacts_and_failed_result_retained": true,
+    "product_contains_no_local_review_fingerprints": true,
+    "push": false
+  },
+  "boundaries": [
+    "Actual frozen bootstrap and Go signature verifier executed in minimal Alpine 3.22.2 BusyBox/musl chroot without OpenSSL, verify-only; no host service installation",
+    "Browser APIs are controlled fixtures; report/ready are not real platform acceptance",
+    "HTTPS/two-node installation/report/apply/forwarding chain remains with the independent acceptance runner"
+  ]
+}

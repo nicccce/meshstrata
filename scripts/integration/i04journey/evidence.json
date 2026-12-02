@@ -1,0 +1,142 @@
+{
+  "result": "blocked_at_production_ui_navigation",
+  "date": "2026-11-28 Asia/Shanghai",
+  "artifact": {
+    "index_sha256": "a283e84fd796f4d5d4e85b9d333462a0c3d2e57f2541e3ed6dacfa14f7bacee3",
+    "dist": "/root/meshstrata/controller/internal/webui/dist",
+    "controller": "/root/meshstrata/.local/i04journey/run1/meshstrata-controller",
+    "controller_sha256": "40806b1802488a1c566a0011399321c879de132b54114431068d17505b72efb1",
+    "build": "reuse previously built Controller with identical announced index and verified binary digest; served bytes checked again"
+  },
+  "cli_versions": {
+    "controller": {
+      "component": "controller",
+      "version": "dev",
+      "commit": "unknown",
+      "build_time": "unknown"
+    },
+    "agent": {
+      "component": "agent",
+      "version": "i04q1a-5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "build_time": "2026-11-27T06:34:49Z"
+    }
+  },
+  "binary_sha256": {
+    "controller": "40806b1802488a1c566a0011399321c879de132b54114431068d17505b72efb1",
+    "agent": "6509cc5618e42994fc8c2c3ba7fba0da307be9bcfcf5b1fbc2454d9c0a0af401"
+  },
+  "mihomo": {
+    "version": "Mihomo Meta v1.19.33 linux amd64 with go1.26.10 Wed Oct 21 16:39:55 UTC 2026",
+    "sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+    "client_executed": false,
+    "planned_mode": "downloaded default TUN syntax check; actual client explicit HTTP proxy, TUN off; isolated hosts test.local=127.0.0.1"
+  },
+  "checks": [
+    "ordinary_controller_https_login_csrf",
+    "explicit_trusted_ecdsa_https_fixture_for_installed_chromium",
+    "fixture_node0_normal_cli_current_ready",
+    "fixture_node1_normal_cli_current_ready",
+    "combined_served_index_sha256_verified",
+    "ui_normal_live_login_session_capabilities",
+    "ui_two_current_ready_nodes_selected_ingress_then_exit_public_pins",
+    "ui_explicit_controlled_test_local_destination_confirmation",
+    "ui_node_default_target_and_exact_dns_match_policy",
+    "ui_route_draft_validation_publication_two_nodes_applied_verified"
+  ],
+  "first_failure": {
+    "step": "after successful route publication and published Pin readback, click production sidebar Subscriptions",
+    "expected": "subscription page heading and real GET /api/v1/subscriptions within 20 seconds",
+    "actual": "route editor remains visible; no subscription list request after click; no visible Discard and leave button; no native dialogs or pageerror",
+    "classification": "observable production navigation blocker; implementation root cause not established",
+    "not_executed": [
+      "subscription creation",
+      "Copy URL",
+      "full subscription download",
+      "native client forwarding",
+      "two-node causal interruption proof"
+    ]
+  },
+  "reproduction": "python3 scripts/integration/i04journey/local.py --private-root .local/i04journey/repro-next --wait-seconds 60",
+  "private_evidence": ".local/i04journey/run5",
+  "attempts": [
+    {
+      "run": "preflight2",
+      "result": "fixture_pass_ui_not_run",
+      "browser_first_step": null,
+      "cleanup": true,
+      "log_scan": {
+        "files": 5,
+        "patterns": 39,
+        "findings": []
+      }
+    },
+    {
+      "run": "run1",
+      "result": "fail",
+      "browser_first_step": "ui_login",
+      "cleanup": true,
+      "log_scan": {
+        "files": 8,
+        "patterns": 45,
+        "findings": []
+      }
+    },
+    {
+      "run": "run2",
+      "result": "fail",
+      "browser_first_step": "ui_select_ready_node0",
+      "cleanup": true,
+      "log_scan": {
+        "files": 8,
+        "patterns": 51,
+        "findings": []
+      }
+    },
+    {
+      "run": "run3",
+      "result": "fail",
+      "browser_first_step": "ui_subscription_entry",
+      "cleanup": true,
+      "log_scan": {
+        "files": 8,
+        "patterns": 51,
+        "findings": []
+      }
+    },
+    {
+      "run": "run4",
+      "result": "fail",
+      "browser_first_step": "ui_save_validate_publish",
+      "cleanup": true,
+      "log_scan": {
+        "files": 8,
+        "patterns": 51,
+        "findings": []
+      }
+    },
+    {
+      "run": "run5",
+      "result": "fail",
+      "browser_first_step": "ui_subscription_entry",
+      "cleanup": true,
+      "log_scan": {
+        "files": 8,
+        "patterns": 51,
+        "findings": []
+      }
+    }
+  ],
+  "no_product_files_modified": true,
+  "no_staging_or_push": true,
+  "source_sha256": {
+    "scripts/integration/i04journey/artifact.py": "4e6e0dca51f209ea84d5cf2d9357ac5049f130e0d20310fca85214dcedf3965d",
+    "scripts/integration/i04journey/browser.mjs": "f16571e01e8787c8a51aef15a79eb537810aa28b99ee3e761ce0f43389df4f87",
+    "scripts/integration/i04journey/diagnose.py": "6f636237f6daf690c945955fbb4517ba89dd061c6c6ad62986cf440ce8f90b7a",
+    "scripts/integration/i04journey/local.py": "c3f7a67496a513dadfb125a991ce83678e4c1158dc85c61a185b6a95df408910"
+  },
+  "private_manifest_sha256": {
+    "announced-frontend.json": "1db0a4d0bbae9f3604feb9748798e709e6dfaab89e5519c071a011eeb3df7ca4",
+    "embed-input-hashes.json": "0c9c07b78d2f643f67567c4fc36649973eadab8db589b91e3232e596de98dec2"
+  }
+}

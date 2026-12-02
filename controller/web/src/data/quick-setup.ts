@@ -27,8 +27,8 @@ export interface DualRealityChoices { ingress: PreparedRealityHop; exit: Prepare
 export const quickSetupAvailable = false as const
 export function requireQuickSetup(): never { throw new APIError({ code: 'NODE_SETUP_NOT_IMPLEMENTED' },501) }
 
-// Q1-A core APIs are installed under explicit v2 discovery. The complete installer
-// journey stays unavailable; this factory is not mounted by the shipped router.
+// The installed core setup API is discovered explicitly by the B09 node page.
+// Global installer/dual-reality journey flags remain unavailable pending acceptance.
 import type { LiveServices } from './context'
 import type { Mutation } from './contracts'
 import * as d from './decoder'

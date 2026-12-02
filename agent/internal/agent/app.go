@@ -25,14 +25,16 @@ import (
 	"github.com/nicccce/meshstrata/internal/domain"
 	"github.com/nicccce/meshstrata/internal/httpx"
 	"github.com/nicccce/meshstrata/internal/localstate"
+	"github.com/nicccce/meshstrata/internal/logging"
 	"github.com/nicccce/meshstrata/internal/privatefile"
 )
 
 type Health struct {
 	Status string `json:"status"`
 	buildinfo.Info
-	ControlMode       string `json:"control_mode,omitempty"`
-	BusinessExecution string `json:"business_execution"`
+	ControlMode       string          `json:"control_mode,omitempty"`
+	BusinessExecution string          `json:"business_execution"`
+	Logging           *logging.Status `json:"logging,omitempty"`
 }
 
 func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
@@ -184,7 +186,7 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", httpx.Endpoint(func(w http.ResponseWriter, r *http.Request) {
-		httpx.JSON(w, http.StatusOK, Health{Status: "ok", Info: buildinfo.Current("agent"), ControlMode: controlMode(cfg), BusinessExecution: execution})
+		httpx.JSON(w, http.StatusOK, Health{Status: "ok", Info: buildinfo.Current("agent"), ControlMode: controlMode(cfg), BusinessExecution: execution, Logging: logging.StatusOf(logger)})
 	}))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "NOT_FOUND")

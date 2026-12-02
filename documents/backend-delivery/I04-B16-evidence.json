@@ -1,0 +1,307 @@
+{
+  "date": "2026-11-30 Asia/Shanghai",
+  "status": "implemented_and_isolated_checks_passed_with_explicit_extra_review_failure",
+  "base_head": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+  "scope_files_sha256": {
+    "agent/internal/agent/app.go": "7137b5c45625dc5dfe355031afb07b193c0fc01e668feacb4e20235e5744256d",
+    "agent/internal/runtime/log_sink_linux_test.go": "eb378fb617251b544f627633c92bf615ca819ab111462b24597d91aae3c30bad",
+    "controller/internal/controller/http.go": "04298a9f19d045bc035ae0d31cae09326b4fa2824920b0b4d6e5a61b911be912",
+    "internal/command/command.go": "2070c69581b1b40e9d0f92688d5dab640ae1c6c145bc2cb8d6b3c1bcf05e41af",
+    "internal/command/command_test.go": "2b8dd5c765e66a4b2cbacbaa3c9328af81b7abbdb6d64cb0500e589b4816822b",
+    "internal/config/config.go": "6fc79d5f7a04904e2378bc348ea17def110863af6e40bf019244d13ff065b5ea",
+    "internal/config/config_test.go": "98cab12a05d4389ebad52d3d0edede546b061af7288f6a23a16ee7a8ac40c9cd",
+    "internal/logging/logging.go": "086615ce7f4b921851bec09517a88f5fc0a087b24353199e05809bf99e64f875",
+    "internal/logging/logging_test.go": "c79bd70edeeef67cedc115f402caae0b86e9ab329e3e573f5118609dcd9b6ef7",
+    "internal/logging/rotate.go": "008024e05b97ee4f9c01e6412bc00ffc1c0bdcb3e337879db6a0ccc3623d72c0",
+    "internal/logging/rotate_test.go": "f65ee026fbeae5cd2290c1f2b6e9ef759b71fa4a26edf8c885681ace893637d3",
+    "installer/templates/meshstrata-node.service": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+    "installer/templates/meshstrata-node.openrc": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+    "scripts/integration/b16/local.py": "0db387886882a5a970962b29c2db9a5793095f6906e19917d85a22210631b6d9",
+    "scripts/integration/b16/replay.go": "a5f44c475e5f835fd42dd56f25845f66e8d8033f360e1823773daa7f99948ab5",
+    "documents/deployment/B16-logging.md": "4fdd87b9cb4660f9cb199e36d83dd2a0c54cdb8b335e1410e101d22685a3cd49",
+    "documents/backend-delivery/I04-B16.md": "ac522774f9bf9cab43fa91dd7f9ed4378664ce03b7a2d198ddfcdac5cc9520b4"
+  },
+  "commands": [
+    {
+      "scope": "final no-socket regression",
+      "command": "flock .local/cache/backend-check.lock env CGO_ENABLED=0 GOMAXPROCS=1 GOPROXY=off GOSUMDB=off GOCACHE=/root/meshstrata/.local/cache/go GOTMPDIR=/root/meshstrata/.local/cache/go-tmp go test -p 1 -v ./internal/logging ./internal/config ./internal/command",
+      "exit_code": 0,
+      "log": ".local/b16/final-local-check.log"
+    },
+    {
+      "scope": "affected package run before fixture-name correction",
+      "command": "go test -p 1 ./internal/logging ./internal/config ./internal/command ./internal/httpx ./internal/mihomo ./controller/internal/controller ./controller/internal/auth ./agent/internal/agent ./agent/internal/runtime ./agent/internal/mihomo ./installer/node",
+      "exit_code": 1,
+      "explanation": "CLI test temporary path exceeded the existing Unix socket limit. All other packages passed; the CLI test name was shortened and the final core run passed.",
+      "log": ".local/b16/affected-check.log"
+    },
+    {
+      "scope": "managed pinned kernel sink only",
+      "command": "B16_MIHOMO_BINARY=/root/meshstrata/.local/stage1-artifacts/mihomo go test -p 1 -v ./agent/internal/runtime -run ^TestManagedKernelLogSink$ -count=1",
+      "exit_code": 0,
+      "log": ".local/b16/kernel-sink.log"
+    },
+    {
+      "scope": "actual independent processes and JSON replay",
+      "command": "python3 scripts/integration/b16/local.py .local/b16/live3",
+      "exit_code": 0,
+      "log": ".local/b16/live3.log",
+      "result": ".local/b16/live3/result.json"
+    },
+    {
+      "scope": "systemd static validation of own path-substituted copy, no service starts",
+      "command": "systemd-analyze verify .local/b16/verify/meshstrata-node.service",
+      "exit_code": 0,
+      "log": ".local/b16/systemd-verify-final.log",
+      "notes": "Existing host xfs units emit CPUAccounting compatibility notices; raw log retained."
+    },
+    {
+      "scope": "additional six-package repeat",
+      "command": "go test -p 1 -v ./internal/logging ./internal/config ./internal/command ./controller/internal/controller ./agent/internal/agent ./installer/node",
+      "executed": false,
+      "reason": "Automatic approval review failed because workspace credits were exhausted; not a safety rejection. No approval bypass."
+    }
+  ],
+  "openrc_static_checks": [
+    {
+      "argv": [
+        "sh",
+        "-n",
+        "installer/templates/meshstrata-node.openrc"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        ". \"$1\"; test \"$output_log\" = /dev/null && test \"$error_log\" = /dev/null && test \"$supervisor\" = supervise-daemon",
+        "_",
+        "installer/templates/meshstrata-node.openrc"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "private_binaries": {
+    "controller": {
+      "path": "/root/meshstrata/.local/b16/controller",
+      "sha256": "420ee07084a4472bb07cc3e558c2a8e295b17eb437a8680629a7b0d0c4f3ce3d",
+      "version": {
+        "component": "controller",
+        "version": "dev",
+        "commit": "unknown",
+        "build_time": "unknown"
+      }
+    },
+    "agent": {
+      "path": "/root/meshstrata/.local/b16/agent",
+      "sha256": "d4e0ae2c5d7a029a09e96f88eac9d1e6282b37dc7ff24a67e1781ffe1d6ecf9b",
+      "version": {
+        "component": "agent",
+        "version": "dev",
+        "commit": "unknown",
+        "build_time": "unknown"
+      }
+    },
+    "replay": {
+      "path": "/root/meshstrata/.local/b16/replay",
+      "sha256": "c0a9001db6c8c624322fb2dd5b85dde14bae5027ecd1a3fac98e85260a096334",
+      "version": {
+        "component": "agent",
+        "version": "dev",
+        "commit": "unknown",
+        "build_time": "unknown"
+      }
+    }
+  },
+  "checks_log_sha256": {
+    ".local/b16/final-local-check.log": "dbe96c4bd74fe12d6a9f0522aefdee2097c744ddc6052419f648c04c581c3616",
+    ".local/b16/final-check2.log": "b5ae6cf793584ce526b71e0a93981790c447ce8bc9e2201c2f8c80cf8b188e8e",
+    ".local/b16/affected-check.log": "d93ff310bc55b9fa627aa41032dd39a0cddd0025045b33feb89b0bbf44d1f0e8",
+    ".local/b16/kernel-sink.log": "b7d237363bcb95736d9132ef5fb1f65cb4573cdae1ca984f923a3bde2e7b21a4",
+    ".local/b16/live3.log": "7d3e193dcdc3cafcc6f1cc86f6bf9e99d07d97faba560b4897a9d50f0e3b9944",
+    ".local/b16/systemd-verify-final.log": "ebc3b5f2e067bbda6ede8ac1e43abd1ee7a37440658538e15b9a7bfef55b3c25"
+  },
+  "actual_replay": {
+    "actual_file_limit": {
+      "degraded": {
+        "state": "degraded",
+        "code": "LOG_FILE_LIMIT",
+        "dropped": 2589
+      },
+      "recovered": {
+        "state": "ready",
+        "dropped": 2589
+      },
+      "files": {
+        "names": [
+          "agent.1796042125078554659.log"
+        ],
+        "sizes": [
+          1091985
+        ],
+        "total": 1091985
+      }
+    },
+    "default_before": {
+      "names": [
+        "agent.1796042119946727322.log",
+        "agent.1796042121230960538.log",
+        "agent.1796042122488270566.log",
+        "agent.1796042123753085297.log"
+      ],
+      "sizes": [
+        5242622,
+        5242563,
+        5242543,
+        1548193
+      ],
+      "total": 17275921
+    },
+    "default_after": {
+      "names": [
+        "agent.1796042119946727322.log",
+        "agent.1796042121230960538.log",
+        "agent.1796042122488270566.log",
+        "agent.1796042123753085297.log"
+      ],
+      "sizes": [
+        5242622,
+        5242563,
+        5242543,
+        1548627
+      ],
+      "total": 17276355
+    },
+    "checks": [
+      "100000_production_json_records_actual_sizes_within_default_budget",
+      "sigkill_and_normal_restart_keep_existing_rotation_age_and_append_stream",
+      "actual_rlimit_file_full_http_health_available_and_recovery",
+      "real_clock_idle_expiry_removed_without_requests_or_host_clock_change",
+      "actual_agent_normal_cli_health_and_restart_with_supported_info_level",
+      "actual_controller_normal_cli_readiness_and_restart"
+    ],
+    "real_clock": "1 second policy using real wall time; full 7 day boundary uses injected writer clock in Go tests",
+    "os": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"",
+    "agents_with_control_or_business": false,
+    "duplicate_stdout_stderr_bytes": {
+      "agent.stdout": 0,
+      "controller.stdout": 0,
+      "replay.stderr": 0,
+      "agent.stderr": 0,
+      "replay.stdout": 0,
+      "controller.stderr": 0
+    }
+  },
+  "writer_exact_default_boundary": {
+    "replayed_bytes": 41943040,
+    "retained_files": 4,
+    "each_bytes": 5242880,
+    "total_bytes": 20971520
+  },
+  "secrets_check": {
+    "scope": "successful own live3 JSON log files only; in-memory secret/error filters separately covered by Go tests",
+    "files": [
+      {
+        "path": ".local/b16/live3/agent-state/logs/agent.1796042126674668151.log",
+        "bytes": 412,
+        "sha256": "8c2a5f1cbdf08fda07b8c1467d86be79646809212bf62f63f61c0c5c4dcaec26"
+      },
+      {
+        "path": ".local/b16/live3/controller-state/logs/controller.1796042127036437069.log",
+        "bytes": 426,
+        "sha256": "c7fdddfeb7cd7c9e20b752f2e959b4412b4aa446cab215fa6c95be0cb8268065"
+      },
+      {
+        "path": ".local/b16/live3/limited-state/logs/agent.1796042125078554659.log",
+        "bytes": 1091985,
+        "sha256": "462c950acaad8499449f85f3b8ff303a773d4ae70e848133ba8211e510953b22"
+      },
+      {
+        "path": ".local/b16/live3/replay-state/logs/agent.1796042119946727322.log",
+        "bytes": 5242622,
+        "sha256": "e1b4c4ebcf0f3fd4ea77134e2f6b703bd5c35cefe7b58692ac2cc51e7b7a7675"
+      },
+      {
+        "path": ".local/b16/live3/replay-state/logs/agent.1796042121230960538.log",
+        "bytes": 5242563,
+        "sha256": "846956419e3e2d58cf73c9aa1580543b8722e7f1cc36b4ac5776829068a07942"
+      },
+      {
+        "path": ".local/b16/live3/replay-state/logs/agent.1796042122488270566.log",
+        "bytes": 5242543,
+        "sha256": "abe657773c05689e774c82e08a67e6b40b081740104e8b63e59f8076b33daf4f"
+      },
+      {
+        "path": ".local/b16/live3/replay-state/logs/agent.1796042123753085297.log",
+        "bytes": 1548627,
+        "sha256": "64073ae0dfbd983798fadd4ea4713088db84b75a9ebdd587fd0c86edfc0faa64"
+      }
+    ],
+    "patterns": [
+      "-----BEGIN ",
+      "PRIVATE KEY",
+      "/subscriptions/v1/config/",
+      "\"password\":",
+      "\"token\":",
+      "\"secret\":",
+      "\"download_url\":",
+      "https://",
+      "http://"
+    ],
+    "findings": []
+  },
+  "os": {
+    "system": "Linux",
+    "release": "7.0.0-38-generic",
+    "machine": "x86_64",
+    "distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\""
+  },
+  "go_version": "go version go1.27.3 linux/amd64",
+  "limits": {
+    "component_stream": true,
+    "file_bytes": 5242880,
+    "files_including_current": 4,
+    "total_bytes": 20971520,
+    "retention_seconds": 604800
+  },
+  "clock_coverage": {
+    "real_clock": "one-second expiry, including first file arriving after quiet startup",
+    "injected_clock": [
+      "full seven-day boundary",
+      "restart and recent append mtime do not extend oldest content",
+      "backward wall-clock movement"
+    ],
+    "host_clock_changed": false
+  },
+  "disk_failure_coverage": {
+    "actual": "own child RLIMIT_FSIZE gives EFBIG with health availability and recovery",
+    "injected": "instance-local partial write followed by ENOSPC, actual file length rolled back",
+    "host_volume_filled": false
+  },
+  "platform_coverage": {
+    "actual_controller_agent": "ordinary CLI processes on Ubuntu; no control/business setup in live3",
+    "actual_managed_mihomo": "pinned silent kernel startup and adoption, fd1/fd2=/dev/null, no file logs",
+    "systemd": "static unit verification only",
+    "openrc": "shell/variable static checks and official source inspection; no Alpine/OpenRC runtime claim"
+  },
+  "next_candidate_rebuild": [
+    "Controller",
+    "Agent",
+    "Installer/config consumer and node package templates/manifests/signatures",
+    "Recovery if handling newly configured log-limit fields"
+  ],
+  "pinned_mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+  "frozen_deliveries_modified": false,
+  "host_journald_changed": false,
+  "other_application_logs_accessed": false,
+  "new_dependencies": false,
+  "pushed": false,
+  "own_process_cleanup": "live3 launcher finally stops/waits all own process handles; managed kernel test stops its authenticated launch",
+  "preserved_failures": [
+    "initial budget test arithmetic",
+    "CLI test temporary Unix socket path too long",
+    "live1 single-call replay hit existing HTTP write timeout",
+    "live2 quiet-start expiry scheduler bug, fixed with wake notification and regressions"
+  ]
+}

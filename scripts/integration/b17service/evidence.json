@@ -1,0 +1,1628 @@
+{
+  "result": "pass_B17_local_platform_roles",
+  "date": "2026-12-01 Asia/Shanghai",
+  "first_product_breakpoint": null,
+  "candidate": {
+    "addon_archive_sha256": "4f9179499b4180b58c2e01a6619efaeb212488da7af546ce4a6c7bb35264afe1",
+    "addon_manifest_sha256": "d69578f72f61250f707a85df8d5a8f0a21d667c5932c44553343bda08a89fd51",
+    "addon_sha256sums_sha256": "d4cc74475560582a3a65183096f1216593bb4c16f106d1b03b2492093f6caa3d",
+    "addon_public_key_sha256": "2e496228d5a143837372f4685004062601a0a9e82d75f7f582f4b80f14f5c1e8",
+    "service_tool_sha256": "34fcbcb44a0f845686b847df928df46959cfe2b3f55f7cacf5a47cf39df8e7a0",
+    "bootstrap_sha256": "9e507c13a1ac9f7dce3d76943611e0f1b65f2c71fe4ccbbf680b832d81efd543",
+    "source_digest": "09ad559d6bfd7e1e326dfa4d25153968c74491f6d4568087697ffcc4f45d2b4c",
+    "fixed_product": {
+      "archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+      "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+      "directory": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1",
+      "key_file_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+      "node_sha256sums_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29"
+    },
+    "verification_receipt": {
+      "addon_verified": true,
+      "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+      "product_digest": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+      "product_verified": true
+    },
+    "controller_templates": {
+      "meshstrata-controller.openrc": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+      "meshstrata-controller.service": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029"
+    },
+    "production_trust": false
+  },
+  "applicability": "B17 Controller-service-v1 signed addon + the exact B16 local RC1 pair; local controller-only and BOTH role behavior accepted. B16 archive/RC4/node-only evidence unchanged. No automatic upgrade, restored-directory adoption, remote/T04, backup matrix or forwarding signoff from this test.",
+  "matrix": {
+    "ubuntu": {
+      "controller_only": {
+        "result": "pass_controller_prefix_node_continuation_pending",
+        "failure": null,
+        "resume_source": "/root/meshstrata/.local/b17service/run1/ubuntu-probe1",
+        "events": [
+          {
+            "step": "same_signed_addon_and_frozen_B16_verified_inside_real_platform",
+            "at": "2026-12-01T05:17:40.292612Z"
+          },
+          {
+            "step": "same_original_install_intent_policy_CA_and_admin_input_resumed_after_fixture_fix",
+            "at": "2026-12-01T05:17:40.293295Z"
+          },
+          {
+            "step": "controller_only_real_dedicated_service_https_CA_validated_login_health_exact_process_template_manifest",
+            "at": "2026-12-01T05:17:45.923541Z",
+            "proof": {
+              "role": "controller",
+              "process": {
+                "pid": 926557,
+                "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-controller/meshstrata-controller",
+                "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                "uid": 997,
+                "gid": 997,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-controller",
+              "service": {
+                "MainPID": "168",
+                "StandardOutput": "null",
+                "StandardError": "null",
+                "User": "meshstrata-controller",
+                "Group": "meshstrata-controller",
+                "ActiveState": "active",
+                "SubState": "running",
+                "FragmentPath": "/etc/systemd/system/meshstrata-controller.service",
+                "DropInPaths": "",
+                "StartLimitIntervalUSec": "1min",
+                "StartLimitBurst": "5"
+              },
+              "template_sha256": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+              "template": "etc/systemd/system/meshstrata-controller.service"
+            },
+            "manifest_sha256": "1de00d04e963230178e501763e95dc15f09ffcacd8da8702dfda76d41b2cca81",
+            "intent_sha256": "eebbe5bafd72cda2c5d5f3607024e93196250c486e2edae6a9b47b4d82e6cf6e"
+          },
+          {
+            "step": "controller_normal_restart_preserves_admin_record_CA_keys_configuration",
+            "at": "2026-12-01T05:18:05.111266Z"
+          },
+          {
+            "step": "controller_identical_repeat_no_password_reset_or_key_rotation",
+            "at": "2026-12-01T05:18:08.611849Z"
+          },
+          {
+            "step": "both_official_first_stage_exit3_initialized_Controller_node_setup_required",
+            "at": "2026-12-01T05:18:12.071743Z"
+          }
+        ],
+        "seconds": 34.407,
+        "addon_sha256": "4f9179499b4180b58c2e01a6619efaeb212488da7af546ce4a6c7bb35264afe1",
+        "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+        "log_scan": {
+          "files": 5,
+          "patterns": 24,
+          "findings": []
+        }
+      },
+      "both": {
+        "result": "pass",
+        "failure": null,
+        "events": [
+          {
+            "step": "same_Controller_identity_CA_admin_and_both_exit3_prefix_resumed",
+            "at": "2026-12-01T05:23:32.345212Z",
+            "source": "/root/meshstrata/.local/b17service/run1/ubuntu-probe2"
+          },
+          {
+            "step": "installed_Controller_actual_UI_plan_and_restricted_input_unmodified_transfer",
+            "at": "2026-12-01T05:23:38.088515Z",
+            "browser": {
+              "result": "pass",
+              "checks": [
+                "installed_Controller_service_normal_real_UI_https_login",
+                "real_UI_created_node_explicit_plan_trust_approval_downloaded_unchanged_private_input",
+                "actual_served_node_UI_assets_match_fixed_B16_candidate_no_pageerror"
+              ],
+              "assets": [
+                {
+                  "path": "/assets/index-B-UWzKCx.css",
+                  "status": 200,
+                  "sha256": "df9c5f78e678138634dd3590115a6460700ca2b601416cee3c26a4ea00f4d9b4",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/create-injection-key-DT-Wbtqp.js",
+                  "status": 200,
+                  "sha256": "ff74a3668dafe63cfb547fbd2e701ba8e44a8e767d5c1ffb904e04a762700021",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/runtime-dom.esm-bundler-BBzsQ0mb.js",
+                  "status": 200,
+                  "sha256": "bca4b09233976ac0e653019c83b1cfc904d437d636dfb9d311f0e50918717e58",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/Button-CH2AnJqK.js",
+                  "status": 200,
+                  "sha256": "0617ab557459fa195d3102cbd76cff2e3f620eaa35044152f2131384d1055f37",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/context-Dm3U7wKw.js",
+                  "status": 200,
+                  "sha256": "37699f86b16b42accac1b49ca67f7f3bd0000e3c5244760cbf27ac53d29c2e09",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/misc-v7XGxIq4.js",
+                  "status": 200,
+                  "sha256": "7055483514bce08236c08bcaebf93e25b17ae4202c8d4598628ca401d722fa17",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/index-BaBlOtDr.js",
+                  "status": 200,
+                  "sha256": "086d2fc7c56771e5e0cd8a849cdfb0ffcc6b46b14bc5fc99eb93d168dab20a64",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LoginPage-DoGfHlyd.js",
+                  "status": 200,
+                  "sha256": "9c0a31bada94bc9e0e4e3c5c2411841f5a04601ecde1900d9ac4457da393e095",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveLoginPage-BtYfrZRd.css",
+                  "status": 200,
+                  "sha256": "e971fd8391c976cd642a4aea2b50e49d41cff348706bbc77c327be35b47f865f",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveLoginPage-BlSvsDtZ.js",
+                  "status": 200,
+                  "sha256": "f3d279338a47f979788aa4540f2479f222dbd7f73b0f74a106d3f4ef22b4bd5d",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/useRequestScope-DF6AqvaA.js",
+                  "status": 200,
+                  "sha256": "1bda92ea72e7f6b24dcf56de0847c25ba4b1d5138162a668baeeb6bc799b09d0",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/OverviewPage-CJeB0mfZ.js",
+                  "status": 200,
+                  "sha256": "09257e55b394f3745f3d58b8a6655c6d1bf2276cc31df5ee5b81b28286666ec6",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFrame-akXtOdOH.css",
+                  "status": 200,
+                  "sha256": "daa492972132a1f0edb3308bd8548fec61b766771e0faaa57d37e8962e38d600",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveOverviewPage-Dy3pq37D.js",
+                  "status": 200,
+                  "sha256": "c8877dea3136902ee3284a19955ca7ae73a6e1b9cbf00acc2a948c0b6293254e",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFrame-CQSfRxdu.js",
+                  "status": 200,
+                  "sha256": "635f5a1fe20c4a031f0a91bfe6d1403bdde8af9080539e0ca8591af2ab53f2d3",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/NodesPage-DSiFXLPW.js",
+                  "status": 200,
+                  "sha256": "1635096cff836034ec0bff29f9c986fe2863f05365df6206b061d62971b7b4ed",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFeedback-BX7M6-ab.css",
+                  "status": 200,
+                  "sha256": "c0822c08a1200f2c2a5e5f86d363f5514249a450712ad39eb9afd654e827592d",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodesPage-CIgvtzeu.css",
+                  "status": 200,
+                  "sha256": "4659e57e804455c944d1c4e3c9dd70c24b361cbfd34ae72c38c05060f656132c",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodesPage-Be1qvVvW.js",
+                  "status": 200,
+                  "sha256": "050a5de339654cc3f409803ca6758c89af16cec566834378c30c910e1745b1ac",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/PageHeader-CMaCQh78.js",
+                  "status": 200,
+                  "sha256": "9e4b9c43d186eb1eba87c22d3a5888cd22d83f9a496b665e0a3cfc69667887db",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFeedback-C3rIeejV.js",
+                  "status": 200,
+                  "sha256": "7892e6811b6c7ff98bc04c795960387ceb2cdd3bdb9c9df9bdd11106ed16587b",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/NodeEnrollmentPage-CNQJ1fUv.js",
+                  "status": 200,
+                  "sha256": "082c61db5138eb37a6678398ee405a884c8277d716f970a3f19ac838711a4fbe",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodeSetupPage-BO7Bzf8R.css",
+                  "status": 200,
+                  "sha256": "f3c01473939a8a729c111e4594ee746dfa3a7ce87a3077b0fa0b8a3a99a21e05",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodeSetupPage-Dzu9igjH.js",
+                  "status": 200,
+                  "sha256": "fed43545f876a1351f14e2692f8c124c3f9f412496a2389e431d4f20f31a10ac",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/NodeDetailPage-Bmfeoe1S.js",
+                  "status": 200,
+                  "sha256": "4b4df9a98fc30b62cb8bec91626624f753ba8ae3ac9e4ce77f3b43222b61ad60",
+                  "matches_candidate": true
+                }
+              ],
+              "pageErrors": []
+            },
+            "input_sha256": "7ad21d07ea8240d08d3935181c6837fe859c1fd10f671d3818b14f70a178fe5e"
+          },
+          {
+            "step": "both_formal_services_distinct_UID_exact_roles_real_report_apply_current_ready",
+            "at": "2026-12-01T05:23:50.715529Z",
+            "proof": {
+              "controller": {
+                "role": "controller",
+                "process": {
+                  "pid": 927746,
+                  "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-controller/meshstrata-controller",
+                  "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                  "uid": 997,
+                  "gid": 997,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-controller",
+                "service": {
+                  "MainPID": "119",
+                  "StandardOutput": "null",
+                  "StandardError": "null",
+                  "User": "meshstrata-controller",
+                  "Group": "meshstrata-controller",
+                  "ActiveState": "active",
+                  "SubState": "running",
+                  "FragmentPath": "/etc/systemd/system/meshstrata-controller.service",
+                  "DropInPaths": "",
+                  "StartLimitIntervalUSec": "1min",
+                  "StartLimitBurst": "5"
+                },
+                "template_sha256": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+                "template": "etc/systemd/system/meshstrata-controller.service"
+              },
+              "node": {
+                "role": "agent",
+                "process": {
+                  "pid": 927954,
+                  "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+                  "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                  "uid": 996,
+                  "gid": 996,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-node",
+                "service": {
+                  "MainPID": "250",
+                  "StandardOutput": "null",
+                  "StandardError": "null",
+                  "User": "meshstrata-node",
+                  "Group": "meshstrata-node",
+                  "ActiveState": "active",
+                  "SubState": "running",
+                  "FragmentPath": "/etc/systemd/system/meshstrata-node.service",
+                  "DropInPaths": "",
+                  "StartLimitIntervalUSec": "1min",
+                  "StartLimitBurst": "5"
+                },
+                "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+                "template": "etc/systemd/system/meshstrata-node.service"
+              }
+            },
+            "space": {
+              "free": 371019776,
+              "reserve": 134217728,
+              "anticipated": 111426765
+            }
+          },
+          {
+            "step": "both_identical_repeat_without_password_or_node_input_preserves_running_node_identity",
+            "at": "2026-12-01T05:23:58.757273Z"
+          },
+          {
+            "step": "stop_Controller_keeps_same_Agent_service_PID_and_local_health_not_forwarding_claim",
+            "at": "2026-12-01T05:24:10.811662Z"
+          },
+          {
+            "step": "normal_Controller_restore_same_running_node_authenticated_reconnect_same_identity",
+            "at": "2026-12-01T05:24:27.105647Z"
+          },
+          {
+            "step": "stop_Agent_keeps_same_Controller_PID_normal_HTTPS_admin_and_health",
+            "at": "2026-12-01T05:24:39.153915Z"
+          },
+          {
+            "step": "both_normal_restore_same_identity_current_ready_and_official_status",
+            "at": "2026-12-01T05:24:51.360130Z",
+            "proof": {
+              "controller": {
+                "role": "controller",
+                "process": {
+                  "pid": 928204,
+                  "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-controller/meshstrata-controller",
+                  "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                  "uid": 997,
+                  "gid": 997,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-controller",
+                "service": {
+                  "MainPID": "466",
+                  "StandardOutput": "null",
+                  "StandardError": "null",
+                  "User": "meshstrata-controller",
+                  "Group": "meshstrata-controller",
+                  "ActiveState": "active",
+                  "SubState": "running",
+                  "FragmentPath": "/etc/systemd/system/meshstrata-controller.service",
+                  "DropInPaths": "",
+                  "StartLimitIntervalUSec": "1min",
+                  "StartLimitBurst": "5"
+                },
+                "template_sha256": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+                "template": "etc/systemd/system/meshstrata-controller.service"
+              },
+              "node": {
+                "role": "agent",
+                "process": {
+                  "pid": 928315,
+                  "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+                  "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                  "uid": 996,
+                  "gid": 996,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-node",
+                "service": {
+                  "MainPID": "569",
+                  "StandardOutput": "null",
+                  "StandardError": "null",
+                  "User": "meshstrata-node",
+                  "Group": "meshstrata-node",
+                  "ActiveState": "active",
+                  "SubState": "running",
+                  "FragmentPath": "/etc/systemd/system/meshstrata-node.service",
+                  "DropInPaths": "",
+                  "StartLimitIntervalUSec": "1min",
+                  "StartLimitBurst": "5"
+                },
+                "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+                "template": "etc/systemd/system/meshstrata-node.service"
+              }
+            },
+            "manifest_sha256": "6c11f210b646e5d02c33349a8515cc57343bd89be24ae3424c751946446302ca"
+          }
+        ],
+        "proofs": {
+          "initial": {
+            "controller": {
+              "role": "controller",
+              "process": {
+                "pid": 927746,
+                "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-controller/meshstrata-controller",
+                "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                "uid": 997,
+                "gid": 997,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-controller",
+              "service": {
+                "MainPID": "119",
+                "StandardOutput": "null",
+                "StandardError": "null",
+                "User": "meshstrata-controller",
+                "Group": "meshstrata-controller",
+                "ActiveState": "active",
+                "SubState": "running",
+                "FragmentPath": "/etc/systemd/system/meshstrata-controller.service",
+                "DropInPaths": "",
+                "StartLimitIntervalUSec": "1min",
+                "StartLimitBurst": "5"
+              },
+              "template_sha256": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+              "template": "etc/systemd/system/meshstrata-controller.service"
+            },
+            "node": {
+              "role": "agent",
+              "process": {
+                "pid": 927954,
+                "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+                "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                "uid": 996,
+                "gid": 996,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-node",
+              "service": {
+                "MainPID": "250",
+                "StandardOutput": "null",
+                "StandardError": "null",
+                "User": "meshstrata-node",
+                "Group": "meshstrata-node",
+                "ActiveState": "active",
+                "SubState": "running",
+                "FragmentPath": "/etc/systemd/system/meshstrata-node.service",
+                "DropInPaths": "",
+                "StartLimitIntervalUSec": "1min",
+                "StartLimitBurst": "5"
+              },
+              "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+              "template": "etc/systemd/system/meshstrata-node.service"
+            }
+          },
+          "restored": {
+            "controller": {
+              "role": "controller",
+              "process": {
+                "pid": 928204,
+                "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-controller/meshstrata-controller",
+                "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                "uid": 997,
+                "gid": 997,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-controller",
+              "service": {
+                "MainPID": "466",
+                "StandardOutput": "null",
+                "StandardError": "null",
+                "User": "meshstrata-controller",
+                "Group": "meshstrata-controller",
+                "ActiveState": "active",
+                "SubState": "running",
+                "FragmentPath": "/etc/systemd/system/meshstrata-controller.service",
+                "DropInPaths": "",
+                "StartLimitIntervalUSec": "1min",
+                "StartLimitBurst": "5"
+              },
+              "template_sha256": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+              "template": "etc/systemd/system/meshstrata-controller.service"
+            },
+            "node": {
+              "role": "agent",
+              "process": {
+                "pid": 928315,
+                "exe": "/root/meshstrata/.local/b17service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+                "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                "uid": 996,
+                "gid": 996,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/ubuntu-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-node",
+              "service": {
+                "MainPID": "569",
+                "StandardOutput": "null",
+                "StandardError": "null",
+                "User": "meshstrata-node",
+                "Group": "meshstrata-node",
+                "ActiveState": "active",
+                "SubState": "running",
+                "FragmentPath": "/etc/systemd/system/meshstrata-node.service",
+                "DropInPaths": "",
+                "StartLimitIntervalUSec": "1min",
+                "StartLimitBurst": "5"
+              },
+              "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+              "template": "etc/systemd/system/meshstrata-node.service"
+            }
+          }
+        },
+        "controller_prefix": "/root/meshstrata/.local/b17service/run1/ubuntu-probe2",
+        "addon_sha256": "4f9179499b4180b58c2e01a6619efaeb212488da7af546ce4a6c7bb35264afe1",
+        "seconds": 86.392,
+        "space_after": {
+          "free": 259248128,
+          "reserve": 0,
+          "anticipated": 0
+        },
+        "log_scan": {
+          "files": 11,
+          "patterns": 39,
+          "findings": []
+        },
+        "boundary": "real init services and authenticated node control/current observation; no forwarding or backup matrix repeated"
+      },
+      "browser": {
+        "result": "pass",
+        "checks": [
+          "installed_Controller_service_normal_real_UI_https_login",
+          "real_UI_created_node_explicit_plan_trust_approval_downloaded_unchanged_private_input",
+          "actual_served_node_UI_assets_match_fixed_B16_candidate_no_pageerror"
+        ],
+        "assets": [
+          {
+            "path": "/assets/index-B-UWzKCx.css",
+            "status": 200,
+            "sha256": "df9c5f78e678138634dd3590115a6460700ca2b601416cee3c26a4ea00f4d9b4",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/create-injection-key-DT-Wbtqp.js",
+            "status": 200,
+            "sha256": "ff74a3668dafe63cfb547fbd2e701ba8e44a8e767d5c1ffb904e04a762700021",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/runtime-dom.esm-bundler-BBzsQ0mb.js",
+            "status": 200,
+            "sha256": "bca4b09233976ac0e653019c83b1cfc904d437d636dfb9d311f0e50918717e58",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/Button-CH2AnJqK.js",
+            "status": 200,
+            "sha256": "0617ab557459fa195d3102cbd76cff2e3f620eaa35044152f2131384d1055f37",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/context-Dm3U7wKw.js",
+            "status": 200,
+            "sha256": "37699f86b16b42accac1b49ca67f7f3bd0000e3c5244760cbf27ac53d29c2e09",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/misc-v7XGxIq4.js",
+            "status": 200,
+            "sha256": "7055483514bce08236c08bcaebf93e25b17ae4202c8d4598628ca401d722fa17",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/index-BaBlOtDr.js",
+            "status": 200,
+            "sha256": "086d2fc7c56771e5e0cd8a849cdfb0ffcc6b46b14bc5fc99eb93d168dab20a64",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LoginPage-DoGfHlyd.js",
+            "status": 200,
+            "sha256": "9c0a31bada94bc9e0e4e3c5c2411841f5a04601ecde1900d9ac4457da393e095",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveLoginPage-BtYfrZRd.css",
+            "status": 200,
+            "sha256": "e971fd8391c976cd642a4aea2b50e49d41cff348706bbc77c327be35b47f865f",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveLoginPage-BlSvsDtZ.js",
+            "status": 200,
+            "sha256": "f3d279338a47f979788aa4540f2479f222dbd7f73b0f74a106d3f4ef22b4bd5d",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/useRequestScope-DF6AqvaA.js",
+            "status": 200,
+            "sha256": "1bda92ea72e7f6b24dcf56de0847c25ba4b1d5138162a668baeeb6bc799b09d0",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/OverviewPage-CJeB0mfZ.js",
+            "status": 200,
+            "sha256": "09257e55b394f3745f3d58b8a6655c6d1bf2276cc31df5ee5b81b28286666ec6",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFrame-akXtOdOH.css",
+            "status": 200,
+            "sha256": "daa492972132a1f0edb3308bd8548fec61b766771e0faaa57d37e8962e38d600",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveOverviewPage-Dy3pq37D.js",
+            "status": 200,
+            "sha256": "c8877dea3136902ee3284a19955ca7ae73a6e1b9cbf00acc2a948c0b6293254e",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFrame-CQSfRxdu.js",
+            "status": 200,
+            "sha256": "635f5a1fe20c4a031f0a91bfe6d1403bdde8af9080539e0ca8591af2ab53f2d3",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/NodesPage-DSiFXLPW.js",
+            "status": 200,
+            "sha256": "1635096cff836034ec0bff29f9c986fe2863f05365df6206b061d62971b7b4ed",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFeedback-BX7M6-ab.css",
+            "status": 200,
+            "sha256": "c0822c08a1200f2c2a5e5f86d363f5514249a450712ad39eb9afd654e827592d",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodesPage-CIgvtzeu.css",
+            "status": 200,
+            "sha256": "4659e57e804455c944d1c4e3c9dd70c24b361cbfd34ae72c38c05060f656132c",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodesPage-Be1qvVvW.js",
+            "status": 200,
+            "sha256": "050a5de339654cc3f409803ca6758c89af16cec566834378c30c910e1745b1ac",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/PageHeader-CMaCQh78.js",
+            "status": 200,
+            "sha256": "9e4b9c43d186eb1eba87c22d3a5888cd22d83f9a496b665e0a3cfc69667887db",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFeedback-C3rIeejV.js",
+            "status": 200,
+            "sha256": "7892e6811b6c7ff98bc04c795960387ceb2cdd3bdb9c9df9bdd11106ed16587b",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/NodeEnrollmentPage-CNQJ1fUv.js",
+            "status": 200,
+            "sha256": "082c61db5138eb37a6678398ee405a884c8277d716f970a3f19ac838711a4fbe",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodeSetupPage-BO7Bzf8R.css",
+            "status": 200,
+            "sha256": "f3c01473939a8a729c111e4594ee746dfa3a7ce87a3077b0fa0b8a3a99a21e05",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodeSetupPage-Dzu9igjH.js",
+            "status": 200,
+            "sha256": "fed43545f876a1351f14e2692f8c124c3f9f412496a2389e431d4f20f31a10ac",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/NodeDetailPage-Bmfeoe1S.js",
+            "status": 200,
+            "sha256": "4b4df9a98fc30b62cb8bec91626624f753ba8ae3ac9e4ce77f3b43222b61ad60",
+            "matches_candidate": true
+          }
+        ],
+        "pageErrors": []
+      }
+    },
+    "alpine": {
+      "controller_only": {
+        "result": "pass_controller_prefix_node_continuation_pending",
+        "failure": null,
+        "resume_source": null,
+        "events": [
+          {
+            "step": "same_signed_addon_and_frozen_B16_verified_inside_real_platform",
+            "at": "2026-12-01T05:19:13.167029Z"
+          },
+          {
+            "step": "controller_only_real_dedicated_service_https_CA_validated_login_health_exact_process_template_manifest",
+            "at": "2026-12-01T05:19:19.262472Z",
+            "proof": {
+              "role": "controller",
+              "process": {
+                "pid": 927094,
+                "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-controller/meshstrata-controller",
+                "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                "uid": 100,
+                "gid": 101,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-controller",
+              "service": {
+                "status": " * status: started\n"
+              },
+              "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+              "template": "etc/init.d/meshstrata-controller"
+            },
+            "manifest_sha256": "11b749801518d542a29df773ae738c210c55365e8a85d1243e63734b06ddd666",
+            "intent_sha256": "be3ea537bda094f7e39f3df552313dfe084c1deaa60c9cd637b3d4e38b2b6a0d"
+          },
+          {
+            "step": "controller_normal_restart_preserves_admin_record_CA_keys_configuration",
+            "at": "2026-12-01T05:19:38.504879Z"
+          },
+          {
+            "step": "controller_identical_repeat_no_password_reset_or_key_rotation",
+            "at": "2026-12-01T05:19:41.685922Z"
+          },
+          {
+            "step": "both_official_first_stage_exit3_initialized_Controller_node_setup_required",
+            "at": "2026-12-01T05:19:44.833687Z"
+          }
+        ],
+        "seconds": 34.881,
+        "addon_sha256": "4f9179499b4180b58c2e01a6619efaeb212488da7af546ce4a6c7bb35264afe1",
+        "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+        "log_scan": {
+          "files": 5,
+          "patterns": 24,
+          "findings": []
+        }
+      },
+      "both": {
+        "result": "pass",
+        "failure": null,
+        "events": [
+          {
+            "step": "same_Controller_identity_CA_admin_and_both_exit3_prefix_resumed",
+            "at": "2026-12-01T05:25:54.636939Z",
+            "source": "/root/meshstrata/.local/b17service/run1/alpine-probe1"
+          },
+          {
+            "step": "installed_Controller_actual_UI_plan_and_restricted_input_unmodified_transfer",
+            "at": "2026-12-01T05:26:06.508784Z",
+            "browser": {
+              "result": "pass",
+              "checks": [
+                "installed_Controller_service_normal_real_UI_https_login",
+                "real_UI_created_node_explicit_plan_trust_approval_downloaded_unchanged_private_input",
+                "actual_served_node_UI_assets_match_fixed_B16_candidate_no_pageerror"
+              ],
+              "assets": [
+                {
+                  "path": "/assets/index-B-UWzKCx.css",
+                  "status": 200,
+                  "sha256": "df9c5f78e678138634dd3590115a6460700ca2b601416cee3c26a4ea00f4d9b4",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/runtime-dom.esm-bundler-BBzsQ0mb.js",
+                  "status": 200,
+                  "sha256": "bca4b09233976ac0e653019c83b1cfc904d437d636dfb9d311f0e50918717e58",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/Button-CH2AnJqK.js",
+                  "status": 200,
+                  "sha256": "0617ab557459fa195d3102cbd76cff2e3f620eaa35044152f2131384d1055f37",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/context-Dm3U7wKw.js",
+                  "status": 200,
+                  "sha256": "37699f86b16b42accac1b49ca67f7f3bd0000e3c5244760cbf27ac53d29c2e09",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/misc-v7XGxIq4.js",
+                  "status": 200,
+                  "sha256": "7055483514bce08236c08bcaebf93e25b17ae4202c8d4598628ca401d722fa17",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/index-BaBlOtDr.js",
+                  "status": 200,
+                  "sha256": "086d2fc7c56771e5e0cd8a849cdfb0ffcc6b46b14bc5fc99eb93d168dab20a64",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/create-injection-key-DT-Wbtqp.js",
+                  "status": 200,
+                  "sha256": "ff74a3668dafe63cfb547fbd2e701ba8e44a8e767d5c1ffb904e04a762700021",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LoginPage-DoGfHlyd.js",
+                  "status": 200,
+                  "sha256": "9c0a31bada94bc9e0e4e3c5c2411841f5a04601ecde1900d9ac4457da393e095",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveLoginPage-BtYfrZRd.css",
+                  "status": 200,
+                  "sha256": "e971fd8391c976cd642a4aea2b50e49d41cff348706bbc77c327be35b47f865f",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveLoginPage-BlSvsDtZ.js",
+                  "status": 200,
+                  "sha256": "f3d279338a47f979788aa4540f2479f222dbd7f73b0f74a106d3f4ef22b4bd5d",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/useRequestScope-DF6AqvaA.js",
+                  "status": 200,
+                  "sha256": "1bda92ea72e7f6b24dcf56de0847c25ba4b1d5138162a668baeeb6bc799b09d0",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/OverviewPage-CJeB0mfZ.js",
+                  "status": 200,
+                  "sha256": "09257e55b394f3745f3d58b8a6655c6d1bf2276cc31df5ee5b81b28286666ec6",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFrame-akXtOdOH.css",
+                  "status": 200,
+                  "sha256": "daa492972132a1f0edb3308bd8548fec61b766771e0faaa57d37e8962e38d600",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveOverviewPage-Dy3pq37D.js",
+                  "status": 200,
+                  "sha256": "c8877dea3136902ee3284a19955ca7ae73a6e1b9cbf00acc2a948c0b6293254e",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFrame-CQSfRxdu.js",
+                  "status": 200,
+                  "sha256": "635f5a1fe20c4a031f0a91bfe6d1403bdde8af9080539e0ca8591af2ab53f2d3",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/NodesPage-DSiFXLPW.js",
+                  "status": 200,
+                  "sha256": "1635096cff836034ec0bff29f9c986fe2863f05365df6206b061d62971b7b4ed",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodesPage-Be1qvVvW.js",
+                  "status": 200,
+                  "sha256": "050a5de339654cc3f409803ca6758c89af16cec566834378c30c910e1745b1ac",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFeedback-BX7M6-ab.css",
+                  "status": 200,
+                  "sha256": "c0822c08a1200f2c2a5e5f86d363f5514249a450712ad39eb9afd654e827592d",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodesPage-CIgvtzeu.css",
+                  "status": 200,
+                  "sha256": "4659e57e804455c944d1c4e3c9dd70c24b361cbfd34ae72c38c05060f656132c",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/PageHeader-CMaCQh78.js",
+                  "status": 200,
+                  "sha256": "9e4b9c43d186eb1eba87c22d3a5888cd22d83f9a496b665e0a3cfc69667887db",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveFeedback-C3rIeejV.js",
+                  "status": 200,
+                  "sha256": "7892e6811b6c7ff98bc04c795960387ceb2cdd3bdb9c9df9bdd11106ed16587b",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/NodeEnrollmentPage-CNQJ1fUv.js",
+                  "status": 200,
+                  "sha256": "082c61db5138eb37a6678398ee405a884c8277d716f970a3f19ac838711a4fbe",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodeSetupPage-BO7Bzf8R.css",
+                  "status": 200,
+                  "sha256": "f3c01473939a8a729c111e4594ee746dfa3a7ce87a3077b0fa0b8a3a99a21e05",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/LiveNodeSetupPage-Dzu9igjH.js",
+                  "status": 200,
+                  "sha256": "fed43545f876a1351f14e2692f8c124c3f9f412496a2389e431d4f20f31a10ac",
+                  "matches_candidate": true
+                },
+                {
+                  "path": "/assets/NodeDetailPage-Bmfeoe1S.js",
+                  "status": 200,
+                  "sha256": "4b4df9a98fc30b62cb8bec91626624f753ba8ae3ac9e4ce77f3b43222b61ad60",
+                  "matches_candidate": true
+                }
+              ],
+              "pageErrors": []
+            },
+            "input_sha256": "7ca37f9457978ae0fe831e5ee3b4833f6569ad6891aa1fe2db8c5863a68bfeed"
+          },
+          {
+            "step": "both_formal_services_distinct_UID_exact_roles_real_report_apply_current_ready",
+            "at": "2026-12-01T05:27:59.479488Z",
+            "proof": {
+              "controller": {
+                "role": "controller",
+                "process": {
+                  "pid": 928637,
+                  "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-controller/meshstrata-controller",
+                  "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                  "uid": 100,
+                  "gid": 101,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-controller",
+                "service": {
+                  "status": " * status: started\n"
+                },
+                "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+                "template": "etc/init.d/meshstrata-controller"
+              },
+              "node": {
+                "role": "agent",
+                "process": {
+                  "pid": 929017,
+                  "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+                  "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                  "uid": 101,
+                  "gid": 102,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-node",
+                "service": {
+                  "status": " * status: started\n"
+                },
+                "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+                "template": "etc/init.d/meshstrata-node"
+              }
+            },
+            "space": {
+              "free": 258990080,
+              "reserve": 134217728,
+              "anticipated": 111426765
+            }
+          },
+          {
+            "step": "both_identical_repeat_without_password_or_node_input_preserves_running_node_identity",
+            "at": "2026-12-01T05:28:07.403660Z"
+          },
+          {
+            "step": "stop_Controller_keeps_same_Agent_service_PID_and_local_health_not_forwarding_claim",
+            "at": "2026-12-01T05:28:21.189730Z"
+          },
+          {
+            "step": "normal_Controller_restore_same_running_node_authenticated_reconnect_same_identity",
+            "at": "2026-12-01T05:28:33.802174Z"
+          },
+          {
+            "step": "stop_Agent_keeps_same_Controller_PID_normal_HTTPS_admin_and_health",
+            "at": "2026-12-01T05:28:52.230210Z"
+          },
+          {
+            "step": "both_normal_restore_same_identity_current_ready_and_official_status",
+            "at": "2026-12-01T05:29:03.939291Z",
+            "proof": {
+              "controller": {
+                "role": "controller",
+                "process": {
+                  "pid": 929502,
+                  "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-controller/meshstrata-controller",
+                  "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                  "uid": 100,
+                  "gid": 101,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-controller",
+                "service": {
+                  "status": " * status: started\n"
+                },
+                "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+                "template": "etc/init.d/meshstrata-controller"
+              },
+              "node": {
+                "role": "agent",
+                "process": {
+                  "pid": 929786,
+                  "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+                  "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                  "uid": 101,
+                  "gid": 102,
+                  "fd": {
+                    "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                    "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                  },
+                  "stdout_stderr_null": true
+                },
+                "account": "meshstrata-node",
+                "service": {
+                  "status": " * status: started\n"
+                },
+                "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+                "template": "etc/init.d/meshstrata-node"
+              }
+            },
+            "manifest_sha256": "cb1d9d2af82457a6b2324ad9c90cc9d23e515cc7e33f1f0c482bb344c882b037"
+          },
+          {
+            "step": "Alpine_entire_service_and_input_flow_without_OpenSSL",
+            "at": "2026-12-01T05:29:03.956053Z"
+          }
+        ],
+        "proofs": {
+          "initial": {
+            "controller": {
+              "role": "controller",
+              "process": {
+                "pid": 928637,
+                "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-controller/meshstrata-controller",
+                "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                "uid": 100,
+                "gid": 101,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-controller",
+              "service": {
+                "status": " * status: started\n"
+              },
+              "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+              "template": "etc/init.d/meshstrata-controller"
+            },
+            "node": {
+              "role": "agent",
+              "process": {
+                "pid": 929017,
+                "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+                "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                "uid": 101,
+                "gid": 102,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-node",
+              "service": {
+                "status": " * status: started\n"
+              },
+              "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+              "template": "etc/init.d/meshstrata-node"
+            }
+          },
+          "restored": {
+            "controller": {
+              "role": "controller",
+              "process": {
+                "pid": 929502,
+                "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-controller/meshstrata-controller",
+                "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+                "uid": 100,
+                "gid": 101,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-controller",
+              "service": {
+                "status": " * status: started\n"
+              },
+              "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+              "template": "etc/init.d/meshstrata-controller"
+            },
+            "node": {
+              "role": "agent",
+              "process": {
+                "pid": 929786,
+                "exe": "/root/meshstrata/.local/b17service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+                "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+                "uid": 101,
+                "gid": 102,
+                "fd": {
+                  "1": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null",
+                  "2": "/root/meshstrata/.local/b17service/run1/alpine-root/dev/null"
+                },
+                "stdout_stderr_null": true
+              },
+              "account": "meshstrata-node",
+              "service": {
+                "status": " * status: started\n"
+              },
+              "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+              "template": "etc/init.d/meshstrata-node"
+            }
+          }
+        },
+        "controller_prefix": "/root/meshstrata/.local/b17service/run1/alpine-probe1",
+        "addon_sha256": "4f9179499b4180b58c2e01a6619efaeb212488da7af546ce4a6c7bb35264afe1",
+        "seconds": 196.84,
+        "space_after": {
+          "free": 147214336,
+          "reserve": 0,
+          "anticipated": 0
+        },
+        "log_scan": {
+          "files": 11,
+          "patterns": 39,
+          "findings": []
+        },
+        "boundary": "real init services and authenticated node control/current observation; no forwarding or backup matrix repeated"
+      },
+      "browser": {
+        "result": "pass",
+        "checks": [
+          "installed_Controller_service_normal_real_UI_https_login",
+          "real_UI_created_node_explicit_plan_trust_approval_downloaded_unchanged_private_input",
+          "actual_served_node_UI_assets_match_fixed_B16_candidate_no_pageerror"
+        ],
+        "assets": [
+          {
+            "path": "/assets/index-B-UWzKCx.css",
+            "status": 200,
+            "sha256": "df9c5f78e678138634dd3590115a6460700ca2b601416cee3c26a4ea00f4d9b4",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/runtime-dom.esm-bundler-BBzsQ0mb.js",
+            "status": 200,
+            "sha256": "bca4b09233976ac0e653019c83b1cfc904d437d636dfb9d311f0e50918717e58",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/Button-CH2AnJqK.js",
+            "status": 200,
+            "sha256": "0617ab557459fa195d3102cbd76cff2e3f620eaa35044152f2131384d1055f37",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/context-Dm3U7wKw.js",
+            "status": 200,
+            "sha256": "37699f86b16b42accac1b49ca67f7f3bd0000e3c5244760cbf27ac53d29c2e09",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/misc-v7XGxIq4.js",
+            "status": 200,
+            "sha256": "7055483514bce08236c08bcaebf93e25b17ae4202c8d4598628ca401d722fa17",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/index-BaBlOtDr.js",
+            "status": 200,
+            "sha256": "086d2fc7c56771e5e0cd8a849cdfb0ffcc6b46b14bc5fc99eb93d168dab20a64",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/create-injection-key-DT-Wbtqp.js",
+            "status": 200,
+            "sha256": "ff74a3668dafe63cfb547fbd2e701ba8e44a8e767d5c1ffb904e04a762700021",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LoginPage-DoGfHlyd.js",
+            "status": 200,
+            "sha256": "9c0a31bada94bc9e0e4e3c5c2411841f5a04601ecde1900d9ac4457da393e095",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveLoginPage-BtYfrZRd.css",
+            "status": 200,
+            "sha256": "e971fd8391c976cd642a4aea2b50e49d41cff348706bbc77c327be35b47f865f",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveLoginPage-BlSvsDtZ.js",
+            "status": 200,
+            "sha256": "f3d279338a47f979788aa4540f2479f222dbd7f73b0f74a106d3f4ef22b4bd5d",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/useRequestScope-DF6AqvaA.js",
+            "status": 200,
+            "sha256": "1bda92ea72e7f6b24dcf56de0847c25ba4b1d5138162a668baeeb6bc799b09d0",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/OverviewPage-CJeB0mfZ.js",
+            "status": 200,
+            "sha256": "09257e55b394f3745f3d58b8a6655c6d1bf2276cc31df5ee5b81b28286666ec6",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFrame-akXtOdOH.css",
+            "status": 200,
+            "sha256": "daa492972132a1f0edb3308bd8548fec61b766771e0faaa57d37e8962e38d600",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveOverviewPage-Dy3pq37D.js",
+            "status": 200,
+            "sha256": "c8877dea3136902ee3284a19955ca7ae73a6e1b9cbf00acc2a948c0b6293254e",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFrame-CQSfRxdu.js",
+            "status": 200,
+            "sha256": "635f5a1fe20c4a031f0a91bfe6d1403bdde8af9080539e0ca8591af2ab53f2d3",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/NodesPage-DSiFXLPW.js",
+            "status": 200,
+            "sha256": "1635096cff836034ec0bff29f9c986fe2863f05365df6206b061d62971b7b4ed",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodesPage-Be1qvVvW.js",
+            "status": 200,
+            "sha256": "050a5de339654cc3f409803ca6758c89af16cec566834378c30c910e1745b1ac",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFeedback-BX7M6-ab.css",
+            "status": 200,
+            "sha256": "c0822c08a1200f2c2a5e5f86d363f5514249a450712ad39eb9afd654e827592d",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodesPage-CIgvtzeu.css",
+            "status": 200,
+            "sha256": "4659e57e804455c944d1c4e3c9dd70c24b361cbfd34ae72c38c05060f656132c",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/PageHeader-CMaCQh78.js",
+            "status": 200,
+            "sha256": "9e4b9c43d186eb1eba87c22d3a5888cd22d83f9a496b665e0a3cfc69667887db",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveFeedback-C3rIeejV.js",
+            "status": 200,
+            "sha256": "7892e6811b6c7ff98bc04c795960387ceb2cdd3bdb9c9df9bdd11106ed16587b",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/NodeEnrollmentPage-CNQJ1fUv.js",
+            "status": 200,
+            "sha256": "082c61db5138eb37a6678398ee405a884c8277d716f970a3f19ac838711a4fbe",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodeSetupPage-BO7Bzf8R.css",
+            "status": 200,
+            "sha256": "f3c01473939a8a729c111e4594ee746dfa3a7ce87a3077b0fa0b8a3a99a21e05",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/LiveNodeSetupPage-Dzu9igjH.js",
+            "status": 200,
+            "sha256": "fed43545f876a1351f14e2692f8c124c3f9f412496a2389e431d4f20f31a10ac",
+            "matches_candidate": true
+          },
+          {
+            "path": "/assets/NodeDetailPage-Bmfeoe1S.js",
+            "status": 200,
+            "sha256": "4b4df9a98fc30b62cb8bec91626624f753ba8ae3ac9e4ce77f3b43222b61ad60",
+            "matches_candidate": true
+          }
+        ],
+        "pageErrors": []
+      }
+    }
+  },
+  "actual_manifests": {
+    "ubuntu": {
+      "installation_state": {
+        "Contract": "meshstrata.controller-install-state.v1",
+        "UID": 997,
+        "GID": 997,
+        "ConfigHash": "0a9de7cd07d738d3b5a1a792a22d9da5ea3a681f472e3bed080b40b2637e34e3",
+        "Initialized": true,
+        "NodeID": "node_8148f315fed1c62de01d42f6933bbadf",
+        "NodeInstalled": true
+      },
+      "installation_state_sha256": "6c11f210b646e5d02c33349a8515cc57343bd89be24ae3424c751946446302ca",
+      "intent_contract": "meshstrata.controller-install.v1",
+      "intent_product_digest": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+      "intent_addon_digest": "d4cc74475560582a3a65183096f1216593bb4c16f106d1b03b2492093f6caa3d",
+      "controller_template_sha256": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+      "node_template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+      "controller_keys_unchanged_since_prefix": true,
+      "node_identity_file_sha256_after": "5f05c3621ffdc3b9fb9ddaff3f0f8058ba50a5af94b9f2118a7f7db508b9ed7e"
+    },
+    "alpine": {
+      "installation_state": {
+        "Contract": "meshstrata.controller-install-state.v1",
+        "UID": 100,
+        "GID": 101,
+        "ConfigHash": "db495f9d1898056ad2b8ffad3284eacdd067c365a1811f7c93af36b23c7de001",
+        "Initialized": true,
+        "NodeID": "node_7c2d313b96f38b3d6a6703e6fa676374",
+        "NodeInstalled": true
+      },
+      "installation_state_sha256": "cb1d9d2af82457a6b2324ad9c90cc9d23e515cc7e33f1f0c482bb344c882b037",
+      "intent_contract": "meshstrata.controller-install.v1",
+      "intent_product_digest": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+      "intent_addon_digest": "d4cc74475560582a3a65183096f1216593bb4c16f106d1b03b2492093f6caa3d",
+      "controller_template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+      "node_template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+      "controller_keys_unchanged_since_prefix": true,
+      "node_identity_file_sha256_after": "741b6309ed87791c51be9f4e7874a1c716b274be81f48e46b9473107f7073449"
+    }
+  },
+  "controller_only_checks": [
+    "actual dedicated init service/executable/template/manifest UID",
+    "normal CA/SAN-validated HTTPS admin login and health",
+    "ordinary service restart preserves admin, ordinary persisted node record, CA/master/leaf keys and configuration",
+    "identical install command reuses initialized admin without password, keys preserved"
+  ],
+  "both_checks": [
+    "controller-only installation reused as first-stage Controller prefix; official both without Node input returns exit3 node_setup_required",
+    "normal real production UI creates/approves exact current node plan and downloads restricted input",
+    "unchanged0600 file transferred and passed to signed addon/frozen B16 Installer, then real report followed by explicit apply/current observation",
+    "distinct non-root Controller/Agent UIDs, separate units and exact executable hashes",
+    "repeat BOTH with no admin or node input preserves healthy Agent PID and identity",
+    "stop Controller keeps same Agent PID and local health; restart Controller yields authenticated reconnect without Agent identity change",
+    "stop Agent keeps same Controller PID, HTTPS/admin and health; restore Agent gives original identity online/current ready"
+  ],
+  "environment": {
+    "ubuntu": "24.04.3/systemd255.4",
+    "alpine": "3.22.2/OpenRC0.62.6 no OpenSSL",
+    "isolation": "serial platforms; own PID/mount/net/cgroup/UTS/IPC, same host kernel; shared readonly distro static trees, independent writable etc/var/opt",
+    "TLS": "independently owned test P256 CA+leaf through documented TLS import flags; normal API CA/SAN checks, Chromium pinned SPKI for local fixture; separate control CA obtained from authenticated node material flow",
+    "not_covered": [
+      "full host/VM reboot and hardware",
+      "normal external DNS/public reachability/OS TUN/T04",
+      "new actual forwarding or backup/restore matrix",
+      "TLS renewal/ACME and upgrades"
+    ]
+  },
+  "fixture_breakpoint": {
+    "original": "ubuntu-probe1 official Controller install exits1 B17_CONTROLLER_CONFIG_INVALID",
+    "cause": "own prepare umask left /opt0700; dedicated UID cannot execute valid frozen binary",
+    "evidence": {
+      "before_opt_mode": "0o700",
+      "after_opt_mode": "0o755",
+      "before": {
+        "version": {
+          "exit_code": 126,
+          "stdout_bytes": 0,
+          "stderr_bytes": 81
+        },
+        "check-config": {
+          "exit_code": 126,
+          "stdout_bytes": 0,
+          "stderr_bytes": 81
+        }
+      },
+      "after": {
+        "version": {
+          "exit_code": 0,
+          "stdout_bytes": 175,
+          "stderr_bytes": 0
+        },
+        "check-config": {
+          "exit_code": 0,
+          "stdout_bytes": 44,
+          "stderr_bytes": 0
+        }
+      },
+      "config_sha256_unchanged": "0a9de7cd07d738d3b5a1a792a22d9da5ea3a681f472e3bed080b40b2637e34e3",
+      "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+      "fixture_only": true
+    },
+    "resolution": "only own public /opt to0755; same config/CA/intent/password and exact candidate resumed in ubuntu-probe2; original fail retained"
+  },
+  "fixed_B16_outer_UI_recheck": {
+    "result": "pass",
+    "full_outer_inner_RC_verification": {
+      "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+      "files": 748,
+      "node_sha256sums_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+      "roles": [
+        "agent",
+        "controller",
+        "installer",
+        "recovery"
+      ],
+      "status": "local_rc_verified"
+    },
+    "archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+    "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+    "ui_manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8"
+  },
+  "node_only": {
+    "reused_evidence": "/root/meshstrata/scripts/integration/b16service/evidence.json",
+    "sha256": "188c4df20172b5376cde9881ba0b7273aa3811d9afe01a0f57f6a2b31fb73090",
+    "not_repeated": true
+  },
+  "timing": {
+    "ubuntu_prefix_seconds": 34.407,
+    "alpine_prefix_seconds": 34.881,
+    "ubuntu_both_seconds": 86.392,
+    "alpine_both_seconds": 196.84,
+    "failed_fixture_seconds": 6.459,
+    "boundary": "separate automated segment wall times, not continuous human-install SLA; includes native verification/service operations and UI"
+  },
+  "cleanup": {
+    "own_processes_absent": true,
+    "own_cgroups_removed": true,
+    "normal_services_stopped": true,
+    "old_B16_source_user_files_unchanged": true,
+    "RC4_archive_and_manifest_unchanged": true,
+    "executable_copy_reclamation": {
+      "result": "pass",
+      "purpose": "only exact reconstructible executable copies reclaimed; all configurations/database/identity/keys/markers/results retained",
+      "files": [
+        {
+          "path": "ubuntu-root/opt/meshstrata-controller/meshstrata-controller",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-controller",
+          "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+          "bytes": 35355457,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-agent",
+          "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+          "bytes": 13992206,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "ubuntu-root/opt/meshstrata-node/meshstrata-controller",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-controller",
+          "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+          "bytes": 35355457,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "ubuntu-root/opt/meshstrata-node/mihomo",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/mihomo",
+          "sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+          "bytes": 62079102,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "alpine-root/opt/meshstrata-controller/meshstrata-controller",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-controller",
+          "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+          "bytes": 35355457,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "alpine-root/opt/meshstrata-node/meshstrata-agent",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-agent",
+          "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+          "bytes": 13992206,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "alpine-root/opt/meshstrata-node/meshstrata-controller",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-controller",
+          "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+          "bytes": 35355457,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "alpine-root/opt/meshstrata-node/mihomo",
+          "source": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/mihomo",
+          "sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+          "bytes": 62079102,
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "bytes_reclaimed": 293564444,
+      "free_before": 147099648,
+      "free_after": 440717312,
+      "user_state_files_unchanged": 75,
+      "state_sha256": "90c47791299158836c47270d9c8925b39379499eb74acfaa0d1697ac56fd6e29"
+    },
+    "preserved_user_files_hash_checked": 75,
+    "private_log_scan": {
+      "files": 40,
+      "patterns": 81,
+      "findings": []
+    }
+  },
+  "private_evidence_root": "/root/meshstrata/.local/b17service/run1",
+  "private_evidence_sha256": {
+    "fixed-product-recheck.json": "0e9951a5209602a7a88af17f75a256d1c7e36d3734f65d70706789b9c99cd3c3",
+    "candidate-accepted.json": "441c60950455c85de57f2832f79047ce88013bac6cb83659c17c966e1c10fa85",
+    "opt-permission-diagnosis.json": "8e3071fa0f0e00170f944f445c2fe38d1a740fd581c583514020358ad03e065c",
+    "environment-prepared.json": "07d1a63ae1cba26dafec1bd2fb593da094c82c299d8d9c5aaea96df75069fc2e",
+    "space-plan.json": "ba48081d2c7817719aa91f76351c583322307fb36d549365c0858c42533b581e",
+    "reconstructible-binaries.json": "6068f07680dac14d49ea922c77ca0fbeb543856a91349a3970b8afe2a5c0f04c",
+    "preserved-user-state.json": "d888713f08a6a1031d1a42afd6852de6d52318b5220ed77f900f1f6f5eba170f",
+    "ubuntu-probe2/result.json": "83e9513e83a3e3a3a0a327f31a95998164c49a31e6cd2a41f2f2737929f66583",
+    "ubuntu-probe2/events.json": "1a5c2b48a55f6d38b1923189873f709faa0ac7e1c24653d2b7f5805bbb6eb59b",
+    "ubuntu-both1/result.json": "da88500479382e1c894ff0f6a2bfcf660ba2152ed1ae20b22eda0a370a05ee9a",
+    "ubuntu-both1/events.json": "1544b9aebb974ad97ad2a8fbdf81e355ab19cbe49d7bb03f7cbf3df4ff5b8374",
+    "ubuntu-both1/browser/result.json": "a5e1423e1bd22205ba886b144933a59867614ace6e68c2ffcaa3e8241100dba6",
+    "alpine-probe1/result.json": "034d56d28a51cbd35845bd86dd74fb45acbca458e5919e557ccec91e9fef7423",
+    "alpine-probe1/events.json": "6e1a7b6b93b06c31cef54f2eb1561e7d293deda62823b49c5b6527c74884a89d",
+    "alpine-both1/result.json": "2e9e2f2ee70c98b94090b9c775670a4c1b56e18097bf4bbf1db76c2257cd9d29",
+    "alpine-both1/events.json": "6017b667da42a4c055dfd16ce9a2c3e6cf6f84b12a803a033ffb47828f59119f",
+    "alpine-both1/browser/result.json": "6b84c89d2e6fcaa290964bde18a342ca3d19a048b3a891f3e95f42b1a8b6a851",
+    "ubuntu-teardown-1796102071701325955.json": "3694321cf108f14c8f3baf344be4003a7522bfe4ffecaa0917d8db303da8ca53",
+    "ubuntu-teardown-1796102292655271226.json": "3694321cf108f14c8f3baf344be4003a7522bfe4ffecaa0917d8db303da8ca53",
+    "ubuntu-teardown-1796102694830885202.json": "8d78a12296c74a86e696e11383bb3dc52823a1527cc3547e42ccf4980625d7b4",
+    "alpine-teardown-1796102948407550331.json": "8d78a12296c74a86e696e11383bb3dc52823a1527cc3547e42ccf4980625d7b4",
+    "alpine-teardown-1796102385558729142.json": "be6a02b378cb6581fdac415a9cccf08cea46c500afe6a50756aa91fa936458c1"
+  }
+}

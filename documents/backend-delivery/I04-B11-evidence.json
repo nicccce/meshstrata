@@ -1,0 +1,314 @@
+{
+  "schema": 1,
+  "task": "I04-B11",
+  "date": "2026-11-27",
+  "timezone": "Asia/Shanghai",
+  "requestedModel": "GPT-6.1 Sol / High; no independent runtime model inspection",
+  "base": "08a79bc87154c67a28fee83468ed5e201fef5a18",
+  "branch": "codex/bootstrap-controller-agent",
+  "headAtReport": "8e27fdc82fdae9bd6ea95f9e9a0f77f2fdf2e41b",
+  "gitWritesByThisTask": false,
+  "stagingByThisTask": false,
+  "push": false,
+  "subAgentsOrThreadsCreated": false,
+  "crossThreadMessages": false,
+  "candidate": {
+    "path": ".local/i04b11/final3",
+    "base": "08a79bc87154c67a28fee83468ed5e201fef5a18",
+    "manifestSha256": "86b247fce6b325232b5fe7a776e3fd71c52a6c567b795650a5fbd9a724a7b088",
+    "exactOverlaySha256": {
+      "controller/web/src/data/b11/index.ts": "5798f6f46a23da75b0e2f280d396b653ae52fdafab5831bf561ca760f759e854",
+      "controller/web/src/data/b11/state.ts": "881364d79e886dcf640fb37d1d6e30403c4842f0a79578d405495a9fa4b02c1a",
+      "controller/web/src/data/b11/ui.ts": "ca30a7ce8a4c1de9f36091d291bfe8ba62fa62b58547946f6e97264062a49730",
+      "controller/web/src/features/activity/ActivityPage.vue": "0d55bc673c5458f6cfe38ce7cc58583b28fc5dd173ce1d2f157798d4ddc12255",
+      "controller/web/src/features/activity/DemoActivityPage.vue": "07357dc6ca5bee7b587ef49477626e2a29b763faf12390252fb9483ed2b1c3ea",
+      "controller/web/src/features/activity/DemoReleaseDetailPage.vue": "c5e90f73813be6e2ced16ab794f838d6be6213013b08067166aed792c8a23ff2",
+      "controller/web/src/features/activity/LiveActivityPage.vue": "825037d2d0a60c3412a4d29b94fb516c732f6917c901884d0939362ebe3fbb86",
+      "controller/web/src/features/activity/LiveReleaseDetailPage.vue": "5ba72579bfb327eb192d3bddff249225fd0a3aaf541d78dcb6bf7cfe4f17348e",
+      "controller/web/src/features/activity/LiveTaskSource.vue": "688f0cf1dc8fc49cfe4b4ded7afe6b866b5c1650a91a90f11d697cfea93bebe1",
+      "controller/web/src/features/activity/ReleaseDetailPage.vue": "821515fcae8bc1e9c0e4d1867d99e5c5c6e3bf371dc7b18747c67bc89f24e284",
+      "controller/web/src/features/overview/DemoOverviewPage.vue": "656d6fccf7987871d5ce24b3a6395b61fefae39597d989cc4d2929147b0584ac",
+      "controller/web/src/features/overview/LiveOverviewPage.vue": "4890823b12b85bb96d84ca14dccf691efe92a17c1367e03afcd8c90c0dafe7b0",
+      "controller/web/src/features/overview/OverviewPage.vue": "f216f7b5c84d32c914a9649e179eddc252d5150f0147e1e5bf6936dc4916e265",
+      "controller/web/src/features/rule-profiles/DemoRuleProfileEditorPage.vue": "78b1a9f0380d365d95bce846a3d1f702ee615a83d910abad763b5fb92a87ecdb",
+      "controller/web/src/features/rule-profiles/DemoRuleProfilesPage.vue": "845468dbd54ef8e988b7f25af013dabe71f04b8269a2967ddbfdf719506bc14b",
+      "controller/web/src/features/rule-profiles/LiveCatalogEditor.vue": "8e336b74369666173c6b349b4e50de4f0e6d9995ba584d90dfbcb5ec262fcc4b",
+      "controller/web/src/features/rule-profiles/LiveRuleProfileEditorPage.vue": "d561568676bd61de05c42f6c90da49d6dbe785eb85b079ebcfdb93b622660a9b",
+      "controller/web/src/features/rule-profiles/LiveRuleProfilesPage.vue": "f5a387e25102c6db28b8153140335e6bf8d96cb03d42035fdbecbfe0ad8c7bb3",
+      "controller/web/src/features/rule-profiles/RuleProfileEditorPage.vue": "80590464f7e8f5e3ec43d463de28f956b00769c490b034df6c7036ca8597d503",
+      "controller/web/src/features/rule-profiles/RuleProfilesPage.vue": "de24c9d4f37e8c71dd45314a29e11a8ce383ce7d1545266605a8aa82bb25d84c",
+      "controller/web/src/features/subscriptions/DemoSubscriptionDetailPage.vue": "39faf13c300ba51b6f3ea70ca6a6f19833f28671cb5abcb1c6d771d047bff610",
+      "controller/web/src/features/subscriptions/DemoSubscriptionEditorPage.vue": "7a0209e50364d3fe3b6761ea45d1b923697b77ec58562ae6d991f1dc553985f0",
+      "controller/web/src/features/subscriptions/DemoSubscriptionsPage.vue": "414c4791d05a13a198f032832b1dcabc09f4d31d96d1b8c70d7383b90ec6a3ef",
+      "controller/web/src/features/subscriptions/LiveFrame.vue": "6b6a9f0e397043d9d5ae364e5f19ce0585cfebe58d96cfa53f710108341d0f1c",
+      "controller/web/src/features/subscriptions/LivePager.vue": "8e2c37a16feeaf426a6a18aabd9dd7b50bbbf5a189590c63833228a080b01cae",
+      "controller/web/src/features/subscriptions/LivePin.vue": "613b004195e3b77e71932a503b46a1d08793bbb8a4d8b8ff4c839ab4722b9a72",
+      "controller/web/src/features/subscriptions/LiveSubscriptionDetailPage.vue": "7c642caa62ec66d1a020358766aac72c26509a3606f1c632e69e1595bc95df41",
+      "controller/web/src/features/subscriptions/LiveSubscriptionEditorPage.vue": "0a42b5e4aa8c5dd09a8826421fe43f9428d21037b799e9ebe3d33e974b3fe7b6",
+      "controller/web/src/features/subscriptions/LiveSubscriptionsPage.vue": "03010e1400c0f59349ceb17bdc31d52952a9be62e351d392898e27c01b796217",
+      "controller/web/src/features/subscriptions/SubscriptionDetailPage.vue": "65621eb995f20ed0655e41c92655f78e7d9dd9620d8dd075b1bd5d5854f66fde",
+      "controller/web/src/features/subscriptions/SubscriptionEditorPage.vue": "4a58448013b1527dc63aff13526c2e529ba74259d61a2efc005f9c8b9af7a478",
+      "controller/web/src/features/subscriptions/SubscriptionsPage.vue": "6b0d9a9ad9705b058860e9ede36ac6d6bdc76a19b56c04fbf544107c1bce5505",
+      "controller/web/src/features/subscriptions/locales/en.ts": "6cdb8898e88acd81ba6b203d9f8b7865be35febb9e4602f33682978c1a61c9c8",
+      "controller/web/src/features/subscriptions/locales/zh-CN.ts": "79dd471b2a61b2110f16a69c2335418cbaf9815220fe8149466faddb993ce1b3",
+      "scripts/integration/i04b11/audit.py": "2910cb43d4cac725b1d38c1136d18e8a1d96ea66b8851e404ad1aa2b95bfaf54",
+      "scripts/integration/i04b11/browser.mjs": "ad79cb23c7d0e00f26460b129395ea677c9d34aeb4002f9b72c291ddd9260064",
+      "scripts/integration/i04b11/candidate.py": "4b386923bde9dfc49e164f814f56aaaf4001cd2233e3de09ef6b5b62c75161db",
+      "scripts/integration/i04b11/check.mjs": "ac4db4273160a4e18919102759da085099859182400f9569d6473103688bc541",
+      "scripts/integration/i04b11/harness.ts": "3aeb5fd75692aa2494d398e3a9d19251dc547d3bffd99c0be6274e976d67d8df",
+      "scripts/integration/i04b11/live.mjs": "f7cc0d84825e5719c51a0e69f71d7bd08c09700307c6249f0d9763ead9202d61",
+      "scripts/integration/i04b11/live.py": "155baef3ae8242c0d8b9bc90404dc442bdcd6061aa1f26408cb70e1090a6c63c",
+      "scripts/integration/i04b11/loader.mjs": "a15070d3cad2a15e966b14f7f7183270a625c58af17c84a5d2fd8595b75a6728"
+    },
+    "overlayFileCount": 42,
+    "otherTasksCopied": false,
+    "protectedDraftsCopied": false
+  },
+  "reportSha256": "70c6c31d5b0d04924a7f61826ad8edb6ff5617a4478b2a86e694cb28be8c17fb",
+  "tests": [
+    {
+      "command": "flock .local/frontend-check.lock npm --prefix .local/i04b11/candidate1/controller/web run typecheck",
+      "exitCode": 2,
+      "status": "retained failure: missing required Request.signal",
+      "log": ".local/i04b11/typecheck1.log",
+      "sha256": "e59461aed48df6bffd4583750ef861d8ed6e02dbf4fa4ab8fd133fc5d4b1c482"
+    },
+    {
+      "command": "flock .local/frontend-check.lock node .local/i04b11/candidate2/scripts/integration/i04b11/check.mjs .local/i04b11/candidate2",
+      "exitCode": 1,
+      "status": "retained fixture failure: mock JSON response lacked Content-Type",
+      "log": ".local/i04b11/private2.log",
+      "sha256": "ffba1429314c03389959e862611dd4a3af682a86e389997b23f0c17ef971c9b2"
+    },
+    {
+      "command": "flock .local/frontend-check.lock node .local/i04b11/candidate3/scripts/integration/i04b11/check.mjs .local/i04b11/candidate3",
+      "exitCode": 0,
+      "status": "passed",
+      "log": ".local/i04b11/private3.log",
+      "sha256": "9751136e5d3786d58351a03e93c1390221fbf1b3b1e53d647ac842256410d2ee"
+    },
+    {
+      "command": "bash .local/i04b11/candidate3/controller/web/scripts/check-pages.sh",
+      "exitCode": 1,
+      "status": "retained failure: untranslated UTC label",
+      "log": ".local/i04b11/pages3.log",
+      "sha256": "a4b94eec2379b3fb9cf50ac6e16fa2171d49e9b9c41b291250bd0ac298ff929a"
+    },
+    {
+      "command": "bash .local/i04b11/candidate4/controller/web/scripts/check-pages.sh",
+      "exitCode": 0,
+      "status": "passed; earlier UI before final conflict/expiry refinements",
+      "log": ".local/i04b11/pages4.log",
+      "sha256": "04cdf107f1d0185bf4cdfd78d9bf512a1de84c26037e0806c74c0821f703f37f"
+    },
+    {
+      "command": "flock .local/cache/backend-check.lock python3 scripts/integration/i04b11/live.py .local/i04b11/candidate3",
+      "exitCode": 0,
+      "status": "passed real trusted P1 binary / ordinary HTTPS / SQLite",
+      "log": ".local/i04b11/live3.log",
+      "sha256": "a740e73b1ff98bfbb59c761c3d216e5988a66ccab73228bd339b191b35b250bc"
+    },
+    {
+      "command": "flock .local/frontend-check.lock node .local/i04b11/candidate5/scripts/integration/i04b11/check.mjs .local/i04b11/candidate5",
+      "exitCode": 0,
+      "status": "passed",
+      "log": ".local/i04b11/private5.log",
+      "sha256": "9751136e5d3786d58351a03e93c1390221fbf1b3b1e53d647ac842256410d2ee"
+    },
+    {
+      "command": "FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu flock .local/frontend-check.lock node .local/i04b11/candidate5/scripts/integration/i04b11/browser.mjs .local/i04b11/candidate5 .local/i04b11/browser5 /root/meshstrata",
+      "exitCode": 1,
+      "status": "retained fixture failure: middleware registered after Vite index handler; moved into configureServer",
+      "log": ".local/i04b11/browser5.log",
+      "sha256": "6ff40ae98614d8fc69c09870bfac97088736a652bb474ba4d05ffce689695f1a"
+    },
+    {
+      "command": "flock .local/frontend-check.lock node .local/i04b11/final/scripts/integration/i04b11/check.mjs .local/i04b11/final",
+      "exitCode": 0,
+      "status": "passed; b11 index/state/ui identical to final2",
+      "log": ".local/i04b11/private-final.log",
+      "sha256": "9751136e5d3786d58351a03e93c1390221fbf1b3b1e53d647ac842256410d2ee"
+    },
+    {
+      "command": "FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu flock .local/frontend-check.lock node .local/i04b11/final/scripts/integration/i04b11/browser.mjs .local/i04b11/final .local/i04b11/browser-final /root/meshstrata",
+      "exitCode": 0,
+      "status": "passed 20 bilingual390 cases; before exact expiry refinement",
+      "log": ".local/i04b11/browser-final.log",
+      "sha256": "fb78370b2a47a1a57bbeaa831a9b582e4f7e4f7988709d5bcc038d82b46ece4b"
+    },
+    {
+      "command": "bash .local/i04b11/final/controller/web/scripts/check-pages.sh",
+      "exitCode": 143,
+      "status": "cancelled own queued flock PID 746732 with no child after final2 expiry refinement; never ran; no other process terminated",
+      "log": ".local/i04b11/pages-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "bash .local/i04b11/final2/controller/web/scripts/check-pages.sh",
+      "exitCode": 0,
+      "status": "passed; final3 product source bytes identical",
+      "log": ".local/i04b11/pages-final2.log",
+      "sha256": "431a3410969598dce4ae35f66ab665227f2fd2d8e793583c6fee4910fc726638"
+    },
+    {
+      "command": "FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu flock .local/frontend-check.lock node .local/i04b11/final2/scripts/integration/i04b11/browser.mjs .local/i04b11/final2 .local/i04b11/browser-final2 /root/meshstrata",
+      "exitCode": 0,
+      "status": "passed; includes original expiry seconds precision",
+      "log": ".local/i04b11/browser-final2.log",
+      "sha256": "fb78370b2a47a1a57bbeaa831a9b582e4f7e4f7988709d5bcc038d82b46ece4b"
+    },
+    {
+      "command": "flock .local/frontend-check.lock node .local/i04b11/final3/scripts/integration/i04b11/check.mjs .local/i04b11/final3",
+      "exitCode": 0,
+      "status": "passed; final private runtime cache directory",
+      "log": ".local/i04b11/private-final3.log",
+      "sha256": "9751136e5d3786d58351a03e93c1390221fbf1b3b1e53d647ac842256410d2ee"
+    },
+    {
+      "command": "FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu flock .local/frontend-check.lock node .local/i04b11/final3/scripts/integration/i04b11/browser.mjs .local/i04b11/final3 .local/i04b11/browser-confirmed /root/meshstrata",
+      "exitCode": 0,
+      "status": "passed; shell-persisted exit code in .local/i04b11/browser-confirmed.exit",
+      "log": ".local/i04b11/browser-confirmed.log",
+      "sha256": "fb78370b2a47a1a57bbeaa831a9b582e4f7e4f7988709d5bcc038d82b46ece4b"
+    },
+    {
+      "command": "python3 scripts/integration/i04b11/audit.py .local/i04b11/final3",
+      "exitCode": 0,
+      "status": "passed exact final overlay / secret and live boundary scan / git diff --check",
+      "log": ".local/i04b11/audit-final3.log",
+      "sha256": "73ac28b9cf33197303ddc2bfee5c458263b9349c5f992edac80f30654302721b"
+    },
+    {
+      "command": "Python verification: frozen P1 git show vs 8 Demo*Page.vue; compare final2/final3 src overlay SHA256; compile own Python drivers",
+      "exitCode": 0,
+      "status": "passed",
+      "log": ".local/i04b11/static-final.log",
+      "sha256": "1c7b37e1751599e75dc6c1f1ec685a621da0ddd9aa9a4e48032d162c59e9586f"
+    },
+    {
+      "command": "python3 scripts/integration/i04b11/audit.py .local/i04b11/final2",
+      "exitCode": 0,
+      "status": "passed exact overlay / secret and live boundary scan / git diff --check",
+      "log": ".local/i04b11/audit-final2.log",
+      "sha256": "73ac28b9cf33197303ddc2bfee5c458263b9349c5f992edac80f30654302721b"
+    }
+  ],
+  "implementation": {
+    "factory": "controller/web/src/data/b11/index.ts:createB11(services: LiveServices)",
+    "typedState": "controller/web/src/data/b11/{state,ui}.ts",
+    "entryCount": 8,
+    "liveMountCases": 10,
+    "demo": "Original source moved byte-for-byte to Demo*.vue; thin conditional async entry; no query-driven demo remount",
+    "readWriteBoundary": "P1 api/read/decoder/mutationIntent only; no second fetch/session/CSRF",
+    "safeDefault": "Explicit user confirmation -> real POST MATCH,All-Proxies with sets=[] -> returned Pin; no overwrite or seed ID",
+    "expiry": "Create/renew local -> UTC; config edit keeps exact original expires_at including seconds; renew is distinct identity generation action",
+    "copyURL": "Explicit CSRF POST + decode.downloadLink(window.location.origin), HTTPS same trusted cfg.PublicOrigin deployment only; closure/clipboard/manual DOM lease clears on completion, close,60s,leave,logout; no URL state/draft/log/query/storage",
+    "deletion": "DELETE only; original body/key retained for uncertain outcomes; revoked authorization separate from operation/cleanup receipts and original failed task vs later cleanup task",
+    "rules": "Real CRUD/archive/references; original source + full set Pin roundtrip; save-time line/column diagnostics;409 preserves input and invalidates review",
+    "tasks": "Real GET;120s/60 queries maximum cancellable UI tracking; explicit eligible publish/rollback retry/cancel; server409/501 authoritative; source only actual registry references",
+    "overview": "Actual first cursor pages only; no totals/usage/alerts invented"
+  },
+  "realController": {
+    "status": "passed",
+    "binary": ".local/stage4-artifacts/08a79bc87154c67a28fee83468ed5e201fef5a18/meshstrata-controller",
+    "sha256": "47bbbfe83a9c557d92fa0b5a1f18826106b917110cdb7db17a574e0326e5921a",
+    "version": {
+      "component": "controller",
+      "version": "i04p1-08a79bc87154c67a28fee83468ed5e201fef5a18",
+      "commit": "08a79bc87154c67a28fee83468ed5e201fef5a18",
+      "build_time": "2026-11-26T14:45:43Z"
+    },
+    "evidence": ".local/i04b11/live-5dbb873c",
+    "databaseSuccessInjected": false,
+    "auth": "ordinary CLI proof initialize over CA-verified HTTPS; password stdin only; test-only native-fetch Origin/cookie emulation",
+    "operations": [
+      "confirmed default profile POST/returned Pin read",
+      "DomainSet create/edit/read",
+      "rule source/full DomainSet Pin roundtrip",
+      "lost profile edit precise body/key replay only one revision",
+      "real stale revision409",
+      "source line2 column1 diagnostics",
+      "references/in-use archive409",
+      "profile archive/list",
+      "tasks list",
+      "logout"
+    ],
+    "routeCount": 0,
+    "subscriptionMultiNodeClosure": "not run: no published route; no fabricated success",
+    "adapterIndexAndStateBytesMatchFinal2": true,
+    "goSourceOrTestsRun": false,
+    "agentOrMihomoRun": false
+  },
+  "disabled": {
+    "globalLiveLayoutAndRouter": true,
+    "fullYamlPreviewAndFullProviderDirectExport": true,
+    "crossPublicOriginCopyWithoutTrustedInjection": true,
+    "logsEventsUsageAdvancedStats": true,
+    "cleanupFinalSummary": true
+  },
+  "permissions": {
+    "loopback": "normal approved require_escalated tool execution",
+    "autoReviewRejected": false,
+    "onlyOwnLoopbackUnixPIDsAndPrivateEvidence": true,
+    "evidenceRootMode": "0700",
+    "hostNetworkOrClockChanged": false,
+    "existingMihomoChanged": false,
+    "networkDownloadsOrDependencyInstall": false
+  },
+  "checkPolicy": {
+    "sharedFrontendLock": ".local/frontend-check.lock; check-pages locks itself, no nested same lock",
+    "backendLock": ".local/cache/backend-check.lock",
+    "dependencies": "existing pinned node_modules, no upgrades",
+    "wholeRepositoryGoCheck": false,
+    "candidateGeneration": "scripts/integration/i04b11/candidate.py: frozen git archive + only own exact allowlist overlay"
+  },
+  "protectedPathsUntouched": [
+    "agent/integration/t02-artifact/",
+    "scripts/integration/t02/",
+    "scripts/integration/__pycache__/",
+    "D07 evidence and tools (read/write excluded by this task)",
+    "fixed R06/stage3 artifacts"
+  ],
+  "minimumIntegration": [
+    "authenticated capability-specific live layout/router allowlist",
+    "single shared sensitive text/YAML transport support for full/provider export",
+    "trusted deployment injection for different public download origin",
+    "backend/internal cleanup summary and bounded logs/action capability projection"
+  ],
+  "notAcceptance": [
+    "T04 real browser + multi-node subscription lifecycle",
+    "standard HTTPS full subscription actually loaded and forwarded by recorded Mihomo version/mode",
+    "continuous dual REALITY",
+    "specific final internal cleanup/release boundary",
+    "all OS/old Mihomo TUN coverage"
+  ],
+  "finalHashList": ".local/i04b11/final-files.sha256",
+  "finalProductSourceMatchesPassedFinal2Build": true,
+  "privateDriverCacheDirectories": [
+    ".local/i04b11/final3/.local/b11-runtime",
+    ".local/i04b11/final3/.local/b11-browser-cache"
+  ],
+  "finalBrowser": {
+    "fixture": true,
+    "visitedCases": 20,
+    "width": 390,
+    "languages": [
+      "en",
+      "zh-CN"
+    ],
+    "overflow": false,
+    "demoRequests": 0,
+    "source409Retained": true,
+    "diagnosticLineColumn": true,
+    "originalExpiryPrecisionPreserved": true,
+    "noSourceStorage": true,
+    "result": ".local/i04b11/browser-confirmed/result.json",
+    "resultSha256": "cf98018b34df4cdd409e69d054000318d0db0deda36da86714f537b1922b332d",
+    "screenshotsSha256": {
+      ".local/i04b11/browser-confirmed/en-overview-390.png": "02fd0e1b728704e0e800a7c8df9369cc6afbb495962deaa45d1b92e294d322cd",
+      ".local/i04b11/browser-confirmed/en-task-390.png": "2afe03cf97d0140c339a041a0f8f86f1d22dbaf110edc9e60ac4b4a670c65b82",
+      ".local/i04b11/browser-confirmed/zh-CN-overview-390.png": "4db267129b5cfacf50f5fa14db61933ef93017b88df24008afc3e0ec12cdc6d2",
+      ".local/i04b11/browser-confirmed/zh-CN-task-390.png": "4fa3aa736c1729e6f087ba6f414be07bb8061eb773ffac5075e8f499012fe764"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+// Standalone read-only diagnosis; not imported into any product binary.
+package main
+
+import (
+ "bytes"
+ "encoding/json"
+ "os"
+ "os/exec"
+ "strings"
+ "syscall"
+)
+
+func main() {
+ status,_:=os.ReadFile("/proc/self/status")
+ caps:=[]string{}
+ for _,line:=range strings.Split(string(status),"\n") { if strings.HasPrefix(line,"Cap")||strings.HasPrefix(line,"NoNewPrivs:") { caps=append(caps,line) } }
+ // Existing dedicated account IDs are provided as public diagnostic args.
+ var uid,gid uint32
+ json.Unmarshal([]byte(os.Args[1]),&uid);json.Unmarshal([]byte(os.Args[2]),&gid)
+ cmd:=exec.Command("/opt/meshstrata-node/meshstrata-agent","version")
+ cmd.Env=[]string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin","LANG=C","HOME=/var/lib/meshstrata-node"}
+ cmd.SysProcAttr=&syscall.SysProcAttr{Credential:&syscall.Credential{Uid:uid,Gid:gid,NoSetGroups:false},Pdeathsig:syscall.SIGTERM,AmbientCaps:[]uintptr{10}}
+ var out,errout bytes.Buffer;cmd.Stdout=&out;cmd.Stderr=&errout
+ err:=cmd.Run();message:="";if err!=nil { message=err.Error() }
+ json.NewEncoder(os.Stdout).Encode(map[string]any{"parent_uid":os.Geteuid(),"parent_capabilities":caps,"child_error":message,"child_stdout":out.String(),"child_stderr":errout.String()})
+}

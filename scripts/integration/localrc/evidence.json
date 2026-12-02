@@ -1,0 +1,535 @@
+{
+  "status": "local_rc_pass_local_only",
+  "date": "2026-11-30T14:16:34.134235+00:00",
+  "pins": {
+    "directory": "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4",
+    "archive": "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4.tar.gz",
+    "archive_bytes": 161786414,
+    "archive_sha256": "d7c93de8ee4231bf7a61e903c570ac861a35280f2fd0d60402d58f956211e597",
+    "rc_public_key_file_sha256": "f7da1267d018ab00eb634d602c094e7b8ca5c04f3a757f53f98996422efafc5b",
+    "bootstrap_sha256": "d46d52d449ec2036b2a97fcf8cf66f81cb20f63a66820617b75319c426b98efc",
+    "verifier_sha256": "9edf996149c476cdea28da9e0197d3f539eeec469d12502dcc82f3803eae83f5",
+    "rc_index_sha256": "0d703eb2057846556b5d571b36c8c4882eba8f3af7ea335633238c685290161d",
+    "composite_recovery_sha256": "0dc0b25b5293f355d23e003c66e4c33e49e3342fdcb49d448e8dff617a734906"
+  },
+  "roles": {
+    "agent": "roles/node/meshstrata-agent",
+    "controller": "roles/controller/meshstrata-controller",
+    "installer": "roles/node/meshstrata-installer",
+    "recovery": "roles/recovery/meshstrata-recovery"
+  },
+  "provenance": {
+    "composite_recovery_changed_inputs": [
+      "controller/cmd/recovery/main.go",
+      "controller/internal/backup/recovery.go",
+      "controller/internal/backup/backup_test.go",
+      "documents/deployment/B18-recovery.md",
+      "scripts/release/package-recovery.py"
+    ],
+    "composite_recovery_manifest": {
+      "architecture": "amd64",
+      "backup_contract": "meshstrata.recovery.v1",
+      "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4f7533b5785964fa",
+      "build_time": "2026-11-30T12:08:50Z",
+      "cgo_enabled": false,
+      "contract": "meshstrata.recovery-tool.v1",
+      "dirty": true,
+      "encryption": "AES-256-GCM random nonce; separate 32-byte recovery key; archive AEAD is not third-party signature",
+      "files": {
+        "meshstrata-recovery": "0dc0b25b5293f355d23e003c66e4c33e49e3342fdcb49d448e8dff617a734906",
+        "recovery.md": "e259437dd01c00c0f660b8834f36b006e943a186e4d847630f76863b10dd8cdf",
+        "source-files.json": "4f7533b5785964fa59c22fe9c478c7640038e25afca930fe5737d0fa948ad964",
+        "source.tar.gz": "c07db3c1a9580f159cb8059913b00d3cc55d1be418f97b6eb26645fbf243532e"
+      },
+      "go_version": "go version go1.27.3 linux/amd64",
+      "os": "linux",
+      "source_digest": "4f7533b5785964fa59c22fe9c478c7640038e25afca930fe5737d0fa948ad964",
+      "source_files": 79,
+      "supported_database_schema": 12,
+      "tested_input_release_sha256": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+      "trust": "independently approved local B18 review key; no production release trust claimed",
+      "version": "b18-local-rc-composite-v1"
+    },
+    "composite_recovery_source_base": "complete original B18 signed source archive plus only five explicit recovery files; no moving runtime/UI/log-limit input",
+    "controller_backend_inputs_match_frozen_node_source": 168,
+    "controller_build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.d3b9a0d38a1dd108",
+    "controller_build_inputs_sha256": "d3b9a0d38a1dd10860492dd3233b4e5c16c12f14a59fd634708b6867cb6afbf7",
+    "controller_build_time": "2026-11-30T04:22:24Z",
+    "controller_original_path": "/root/meshstrata/.local/i04b09/hash-fix/artifacts-v2",
+    "controller_version": "i04-b09-installer-hash",
+    "node_manifest": {
+      "architecture": "amd64",
+      "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+      "build_time": "2026-11-29T15:24:15Z",
+      "contract": "meshstrata.node-package.v1",
+      "dirty": true,
+      "files": {
+        "README.md": "307a6564f2cfbd86889477fca07607bc62bf92b84cb4f5810d0400fdd2f16aa9",
+        "install.sh": "9837e9f8b9ff772f808c8a00a3fd51f296ae58d8282c17957b3bb3bbb9514bb7",
+        "meshstrata-agent": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2",
+        "meshstrata-controller": "55c92c6bbe05e739adb70304dd1a5f97174ef4506614f1fdb0b98370a94a3bd3",
+        "meshstrata-installer": "303ebb4fe1fb38d236d0540c9f9da8bf2bf0a9515cbb6cc7e109beb741be3a3d",
+        "meshstrata-node.openrc": "35d56f4f635566428c10c94a8b575ed18580b0dde65f854acfd8c32a359d4dfa",
+        "meshstrata-node.service": "14bb5c26f8fb151a44a467eeddbde554debe9211978d15dcede1cb9d7ada80a9",
+        "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+        "source-files.json": "f871c6a30fe3ab1c1066434b50d85e925c143149b312339f5777d8f8fcbbdb09",
+        "source.tar.gz": "02640606b04a603effb439617f1c612ae1119dfadc8209f41a9734432d039ffa"
+      },
+      "go_version": "go version go1.27.3 linux/amd64",
+      "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+      "mihomo_version": "v1.19.33",
+      "os": "linux",
+      "source_digest": "f871c6a30fe3ab1c1066434b50d85e925c143149b312339f5777d8f8fcbbdb09",
+      "trust": "local Q1-B acceptance review key; independently pin before use; not production release trust",
+      "version": "i04-q1b-offline"
+    },
+    "original_recovery_manifest": {
+      "architecture": "amd64",
+      "backup_contract": "meshstrata.recovery.v1",
+      "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.96c71e5157de80cd",
+      "build_time": "2026-11-30T10:36:00Z",
+      "cgo_enabled": false,
+      "contract": "meshstrata.recovery-tool.v1",
+      "dirty": true,
+      "encryption": "AES-256-GCM random nonce; separate 32-byte recovery key; archive AEAD is not third-party signature",
+      "files": {
+        "meshstrata-recovery": "4dc92429c8fb8bc88245bee2475bbe08ac1861f6fd4ccd661924315f5cab83df",
+        "recovery.md": "709bfab6bfb63cb3bef3f579b04dad9b2402bfd27d3314ae0d415ab0cff8b1c3",
+        "source-files.json": "96c71e5157de80cd147084aa1fb597ec46f1b844955330aecf0b125bf9a95bac",
+        "source.tar.gz": "659ac0b9e4da42278fe50d803831eb7121661ec668089b1d6d82f901329c577a"
+      },
+      "go_version": "go version go1.27.3 linux/amd64",
+      "os": "linux",
+      "source_digest": "96c71e5157de80cd147084aa1fb597ec46f1b844955330aecf0b125bf9a95bac",
+      "source_files": 79,
+      "supported_database_schema": 12,
+      "tested_input_release_sha256": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+      "trust": "independently approved local B18 review key; no production release trust claimed",
+      "version": "b18-recovery-v1"
+    }
+  },
+  "recovery_binding": {
+    "controller_release_digest_preserved": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+    "controller_sha256_explicit": true,
+    "legacy_b18_will_reject_composite_archive": true,
+    "node_manifest_exact": true
+  },
+  "outer_preflight": {
+    "result": "pass",
+    "checks": [
+      "approved_unpacked_full_signature_and_role_preflight",
+      "wrong_independent_verifier_hash_refused_before_execution",
+      "wrong_independent_public_key_hash_refused",
+      "installer_role_override_flags_refused",
+      "recovery_role_override_flags_refused",
+      "controller_payload_swap_refused_before_trusting_metadata",
+      "wrong_controller_role_refused_even_with_valid_test_outer_signature",
+      "standard_library_verifier_frozen_source_byte_identical_rebuild_with_fixed_buildid"
+    ],
+    "rc_index_sha256": "0d703eb2057846556b5d571b36c8c4882eba8f3af7ea335633238c685290161d",
+    "verifier_sha256": "9edf996149c476cdea28da9e0197d3f539eeec469d12502dcc82f3803eae83f5",
+    "rebuilt_verifier_sha256": "9edf996149c476cdea28da9e0197d3f539eeec469d12502dcc82f3803eae83f5"
+  },
+  "composite_recovery_package_check": {
+    "result": "pass",
+    "checks": [
+      "approved_public_key_pin_and_ed25519_signature",
+      "fixed_path_complete_payload_hashes",
+      "working_tree_source_identity_and_schema_contract",
+      "version_from_private_copy_of_verified_executable",
+      "all_archived_compiler_inputs_and_recipe_match_source_inventory",
+      "byte_identical_rebuild_from_signed_source_with_existing_locks_no_network",
+      "static_linux_amd64_elf_without_dynamic_loader",
+      "backup_safety_tests_from_same_signed_source"
+    ],
+    "manifest": {
+      "architecture": "amd64",
+      "backup_contract": "meshstrata.recovery.v1",
+      "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4f7533b5785964fa",
+      "build_time": "2026-11-30T12:08:50Z",
+      "cgo_enabled": false,
+      "contract": "meshstrata.recovery-tool.v1",
+      "dirty": true,
+      "encryption": "AES-256-GCM random nonce; separate 32-byte recovery key; archive AEAD is not third-party signature",
+      "files": {
+        "meshstrata-recovery": "0dc0b25b5293f355d23e003c66e4c33e49e3342fdcb49d448e8dff617a734906",
+        "recovery.md": "e259437dd01c00c0f660b8834f36b006e943a186e4d847630f76863b10dd8cdf",
+        "source-files.json": "4f7533b5785964fa59c22fe9c478c7640038e25afca930fe5737d0fa948ad964",
+        "source.tar.gz": "c07db3c1a9580f159cb8059913b00d3cc55d1be418f97b6eb26645fbf243532e"
+      },
+      "go_version": "go version go1.27.3 linux/amd64",
+      "os": "linux",
+      "source_digest": "4f7533b5785964fa59c22fe9c478c7640038e25afca930fe5737d0fa948ad964",
+      "source_files": 79,
+      "supported_database_schema": 12,
+      "tested_input_release_sha256": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+      "trust": "independently approved local B18 review key; no production release trust claimed",
+      "version": "b18-local-rc-composite-v1"
+    },
+    "public_key_file_sha256": "f7da1267d018ab00eb634d602c094e7b8ca5c04f3a757f53f98996422efafc5b",
+    "sha256sums_sha256": "ae3118faf922871dd6d7fa4ac6de802a26ee02c0a1a2e21e4aaade3d6f8a69b7",
+    "tool_sha256": "0dc0b25b5293f355d23e003c66e4c33e49e3342fdcb49d448e8dff617a734906"
+  },
+  "rootfs": {
+    "result": "pass",
+    "sha256": {
+      "ubuntu": "6bc2cde3930ad088b3bb46fa45279e96d25bc3810f209850ecbe4722711874f9",
+      "alpine": "412454ed98025ad9cd910d13f3d448b184e81502baa83180e89f98d0f13674be"
+    }
+  },
+  "platforms": {
+    "ubuntu": {
+      "result": "pass",
+      "failure": null,
+      "checks": [
+        "unpacked_ordinary_bootstrap_signatures_all_roles_original_manifests_and_installer_verify_only",
+        "ordinary_prepare_initialize_login_proc_exe_and_all_served_formal_ui_assets",
+        "same_rc_two_native_node_identities_current_observation_published_route_two_real_subscriptions_tcp",
+        "ordinary_revocation_confirmed_before_restore_point",
+        "combined_cold_archive_exact_original_node_manifest_plus_actual_ui_controller_role",
+        "missing_wrong_controller_role_and_original_b18_refuse_composite_archive_without_target",
+        "ordinary_entry_empty_target_restore_exact_role_and_snapshot_binding",
+        "restored_ordinary_login_old_session_invalidated_same_node_private_identity_online_current_observation",
+        "restored_same_formal_ui_proc_exe_published_pin_kept_subscription_tcp_and_revoked_url_client_denied"
+      ],
+      "platform": "ubuntu",
+      "seconds": 177.893,
+      "timings_seconds": {
+        "verify": [
+          3.726
+        ],
+        "controller": [
+          4.68
+        ],
+        "agent": [
+          3.792
+        ],
+        "installer": [
+          5.472
+        ],
+        "recovery": [
+          5.395,
+          6.551,
+          7.214,
+          6.038
+        ]
+      },
+      "restore_points": {
+        "backup": {
+          "action": "backup",
+          "backup_id": "76722656f1865a53eeee6036f5c7d7ff",
+          "snapshot_at": "2026-11-30T12:38:34.728360069Z",
+          "archive_sha256": "9b9835bf9e01de785108d8a175074c055e029c796054c86acfdb30c4179f0a55",
+          "components": 3,
+          "elapsed_ms": 3400,
+          "admin_sessions_invalidated": false
+        },
+        "restore": {
+          "action": "restore",
+          "backup_id": "76722656f1865a53eeee6036f5c7d7ff",
+          "snapshot_at": "2026-11-30T12:38:34.728360069Z",
+          "archive_sha256": "9b9835bf9e01de785108d8a175074c055e029c796054c86acfdb30c4179f0a55",
+          "components": 3,
+          "target": "/root/meshstrata/.local/localrc/work/u04/restored",
+          "elapsed_ms": 2268,
+          "node_views": [
+            {
+              "node_id": "node_9188eb6451136f9dc458f7ec918d1c55",
+              "image": "/root/meshstrata/.local/localrc/work/u04/restored/agent-000/state",
+              "required_state_path": "/state/u04/a0"
+            },
+            {
+              "node_id": "node_f80e8a1e3a6a709c7751b3606b163b54",
+              "image": "/root/meshstrata/.local/localrc/work/u04/restored/agent-001/state",
+              "required_state_path": "/state/u04/a1"
+            }
+          ],
+          "admin_sessions_invalidated": true
+        }
+      },
+      "actual_executables": [
+        {
+          "wrapper_pid": 132,
+          "product_pid": 149,
+          "proc_exe_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016"
+        },
+        {
+          "wrapper_pid": 209,
+          "product_pid": 225,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        },
+        {
+          "wrapper_pid": 258,
+          "product_pid": 274,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        },
+        {
+          "wrapper_pid": 684,
+          "product_pid": 700,
+          "proc_exe_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016"
+        },
+        {
+          "wrapper_pid": 708,
+          "product_pid": 723,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        },
+        {
+          "wrapper_pid": 761,
+          "product_pid": 776,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        }
+      ],
+      "served_ui": [
+        {
+          "assets": 715,
+          "index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+          "manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8"
+        },
+        {
+          "assets": 715,
+          "index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+          "manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8"
+        }
+      ],
+      "rc_index_sha256": "0d703eb2057846556b5d571b36c8c4882eba8f3af7ea335633238c685290161d",
+      "os_release": "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.3 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+      "kernel": "7.0.0-38-generic",
+      "log_scan": {
+        "files": 20,
+        "patterns": 66,
+        "findings": []
+      },
+      "all_owned_products_stopped": true,
+      "boundary": "actual distro root / shared kernel / root CLI / controlled loopback TCP, client TUN off / no init unit installation this round"
+    },
+    "alpine": {
+      "result": "pass",
+      "failure": null,
+      "checks": [
+        "unpacked_ordinary_bootstrap_signatures_all_roles_original_manifests_and_installer_verify_only",
+        "ordinary_prepare_initialize_login_proc_exe_and_all_served_formal_ui_assets",
+        "same_rc_two_native_node_identities_current_observation_published_route_two_real_subscriptions_tcp",
+        "ordinary_revocation_confirmed_before_restore_point",
+        "combined_cold_archive_exact_original_node_manifest_plus_actual_ui_controller_role",
+        "missing_wrong_controller_role_and_original_b18_refuse_composite_archive_without_target",
+        "ordinary_entry_empty_target_restore_exact_role_and_snapshot_binding",
+        "restored_ordinary_login_old_session_invalidated_same_node_private_identity_online_current_observation",
+        "restored_same_formal_ui_proc_exe_published_pin_kept_subscription_tcp_and_revoked_url_client_denied"
+      ],
+      "platform": "alpine",
+      "seconds": 187.651,
+      "timings_seconds": {
+        "verify": [
+          6.822
+        ],
+        "controller": [
+          4.548
+        ],
+        "agent": [
+          5.989
+        ],
+        "installer": [
+          7.21
+        ],
+        "recovery": [
+          3.806,
+          5.937,
+          7.144,
+          6.057
+        ]
+      },
+      "restore_points": {
+        "backup": {
+          "action": "backup",
+          "backup_id": "fe7d87f1e51ba802ec6f78fee12253da",
+          "snapshot_at": "2026-11-30T14:12:47.941568951Z",
+          "archive_sha256": "a0f07e249a2128da755d4c74254b19f29e4111a481cca278eea90c9c03bf4620",
+          "components": 3,
+          "elapsed_ms": 3270,
+          "admin_sessions_invalidated": false
+        },
+        "restore": {
+          "action": "restore",
+          "backup_id": "fe7d87f1e51ba802ec6f78fee12253da",
+          "snapshot_at": "2026-11-30T14:12:47.941568951Z",
+          "archive_sha256": "a0f07e249a2128da755d4c74254b19f29e4111a481cca278eea90c9c03bf4620",
+          "components": 3,
+          "target": "/root/meshstrata/.local/localrc/work/a04/restored",
+          "elapsed_ms": 2231,
+          "node_views": [
+            {
+              "node_id": "node_4b839e2154c90ae0825573aa8db56ec1",
+              "image": "/root/meshstrata/.local/localrc/work/a04/restored/agent-000/state",
+              "required_state_path": "/state/a04/a0"
+            },
+            {
+              "node_id": "node_1c96e2e6a95e7ca843cacc626539d81a",
+              "image": "/root/meshstrata/.local/localrc/work/a04/restored/agent-001/state",
+              "required_state_path": "/state/a04/a1"
+            }
+          ],
+          "admin_sessions_invalidated": true
+        }
+      },
+      "actual_executables": [
+        {
+          "wrapper_pid": 131,
+          "product_pid": 146,
+          "proc_exe_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016"
+        },
+        {
+          "wrapper_pid": 205,
+          "product_pid": 220,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        },
+        {
+          "wrapper_pid": 250,
+          "product_pid": 265,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        },
+        {
+          "wrapper_pid": 686,
+          "product_pid": 702,
+          "proc_exe_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016"
+        },
+        {
+          "wrapper_pid": 710,
+          "product_pid": 725,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        },
+        {
+          "wrapper_pid": 763,
+          "product_pid": 779,
+          "proc_exe_sha256": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2"
+        }
+      ],
+      "served_ui": [
+        {
+          "assets": 715,
+          "index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+          "manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8"
+        },
+        {
+          "assets": 715,
+          "index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+          "manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8"
+        }
+      ],
+      "rc_index_sha256": "0d703eb2057846556b5d571b36c8c4882eba8f3af7ea335633238c685290161d",
+      "os_release": "NAME=\"Alpine Linux\"\nID=alpine\nVERSION_ID=3.22.2\nPRETTY_NAME=\"Alpine Linux v3.22\"\nHOME_URL=\"https://alpinelinux.org/\"\nBUG_REPORT_URL=\"https://gitlab.alpinelinux.org/alpine/aports/-/issues\"\n",
+      "kernel": "7.0.0-38-generic",
+      "log_scan": {
+        "files": 20,
+        "patterns": 66,
+        "findings": []
+      },
+      "all_owned_products_stopped": true,
+      "boundary": "actual distro root / shared kernel / root CLI / controlled loopback TCP, client TUN off / no init unit installation this round"
+    }
+  },
+  "version_reconciliation": [
+    {
+      "path": ".local/i04installjourney/run1/journey1/result.json",
+      "sha256": "517e368b1fd4ac7a5f5af67a233e4857b126a9eb533cbc554717493aaf814aa7",
+      "raw_result": "fail",
+      "controller_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016",
+      "served_index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779"
+    },
+    {
+      "path": ".local/i04installjourney/run1/journey2/result.json",
+      "sha256": "8d7b5e7449b5cacd6d48b3027fe80a14e5401fd579bf0b9af6bac7f89c65701c",
+      "raw_result": "pass",
+      "controller_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016",
+      "served_index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779"
+    }
+  ],
+  "cleanup": {
+    "result": "pass",
+    "checks": [
+      {
+        "run": "u04",
+        "all_owned_products_stopped": true
+      },
+      {
+        "run": "a04",
+        "all_owned_products_stopped": true
+      }
+    ],
+    "own_unshare_handles": [],
+    "scope": "final source and restored native Controller/Agent/client/runtime processes normally stopped; own PID/mount/network namespaces exited; no host service operations; failed candidate archives and source/recovery private data retained"
+  },
+  "public_scan": {
+    "result": "pass",
+    "public_files": 1671,
+    "text_patterns": 177,
+    "binary_patterns": 23,
+    "findings": [],
+    "scope": "all final RC4 package files and transfer archive, signed public review receipt, new delivery code/runbook/integration evidence; own generated key/private JSON patterns only; actual transient sessions/passwords/enrollment/URL values additionally scanned in-process per run"
+  },
+  "historical_attempts": [
+    {
+      "candidate": "RC1",
+      "runs": [
+        "u01",
+        "a01"
+      ],
+      "result": "fail",
+      "reason": "whole-payload reads plus parallel low-memory pressure exceeded CLI timeout; original logs retained"
+    },
+    {
+      "candidate": "RC1 helper reproduction",
+      "result": "fail initial full-byte assertion",
+      "reason": "Go action/build ID depended on source directory; RC2+ fixes buildid; no initial exact-rebuild claim"
+    },
+    {
+      "candidate": "RC2",
+      "run": "u02",
+      "result": "fail",
+      "reason": "native VLESS canary no echo on parallel restored-node startup; no false online success; downstream-first ordinary startup used in final runs"
+    },
+    {
+      "candidate": "RC3",
+      "run": "u03",
+      "result": "fail",
+      "reason": "shell async stdin redirection failed ordinary administrator initialization; RC4 saves original fd3 before async launch; failure retained"
+    }
+  ],
+  "preserved": {
+    "original_node_archive_unchanged": true,
+    "original_b18_archive_unchanged": true,
+    "all_prior_rc_archives_retained": true,
+    "old_reports_read_only": true,
+    "no_moving_log_limit_sources": true,
+    "no_runtime_controller_agent_ui_mihomo_rebuild": true,
+    "no_host_service_install": true,
+    "no_external_release": true,
+    "no_push": true
+  },
+  "bounds": [
+    "local RC only, new local review signature requires independent approval; no production trust",
+    "fresh distro recovery roots and network/PID/mount isolation share host kernel; own root CLI, explicit loopback proxy client with TUN off",
+    "node init installation/normal service evidence is preserved batch2; no new Controller auto unit or new bare-metal/init claim",
+    "native VLESS restore is verified in downstream-first order, with real online/current observation before dependents",
+    "native Unix API digest requires original logical node state paths mapped only on independent empty target",
+    "old snapshots cannot infer later revocations/password/token changes; isolate, reconcile independent records, reapply ordinary API changes before exposure",
+    "cross-host/DNS/NAT/TUN/certificate lifecycle and remaining historical fault gates require separate authorized validation"
+  ],
+  "current_delivery_source_files": {
+    "scripts/release/rc-entry/main.go": "875badca90ecba7b71d900c15acdf0ec5a3030d3288bb3dd8efee6b5f0d5a84b",
+    "scripts/release/rc-entry/rc.sh": "d46d52d449ec2036b2a97fcf8cf66f81cb20f63a66820617b75319c426b98efc",
+    "scripts/release/rc-entry/controller-local.example.json": "871b14af8f010ede35dd815006c527128c5cf04ee94611072fb418aa063c330f",
+    "scripts/release/package-localrc.py": "4666a9e95d65f8ca31ab0169cfcca3c68a88bb4098e688315285781ebf576665",
+    "scripts/release/package-recovery.py": "6613cf0ee508f1f1c04da63425634d2ed8e6d6c2fa26eb704056349fa7896986",
+    "scripts/integration/localrc/local.py": "f7baf2b2cfb620722ae793b80f0e54229805a492c10652a29a0d43c597524a45",
+    "scripts/integration/localrc/isolate.sh": "b2107069bebe2b7800feefffd737725425b97d661c7b18752c9daa4156241838",
+    "scripts/integration/localrc/preflight.py": "78a72ba31df4e49c2428da85eb18a1a6179dbe84a1d49943a7af38c376fd0c55",
+    "scripts/integration/localrc/finalize.py": "d5f5ceb54683c34f2c196253b30d5ca34f5f78cd6771cf4ce83fd21f7d6910ca",
+    "scripts/integration/localrc/public_scan.py": "814a48e13def25d2fa6463dde6074883098d5369cab974c9e46badb817699d9e",
+    "scripts/integration/localrc/README.md": "e7c6835cb3e5a29172a10aca4b3dc8ab100ddbddf6ac39de38ab8986bdbd03a1",
+    "documents/deployment/LOCAL-RC.md": "11832debd930349f8f9a61ebbd30b8ec4834c9520c43d34fbf396e582d6fef09"
+  }
+}

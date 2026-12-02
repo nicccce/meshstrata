@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+name="Meshstrata dedicated Controller"
+description="Meshstrata Controller with private database, TLS and bounded logs"
+supervisor="supervise-daemon"
+command="/opt/meshstrata-controller/meshstrata-controller"
+command_args="run -config /etc/meshstrata-controller/controller.json"
+command_user="meshstrata-controller:meshstrata-controller"
+directory="/var/lib/meshstrata-controller"
+pidfile="/run/meshstrata-controller.pid"
+umask="0077"
+output_log="/dev/null"
+error_log="/dev/null"
+respawn_delay=5
+respawn_max=5
+respawn_period=60
+
+depend() { need net; }

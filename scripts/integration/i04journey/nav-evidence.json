@@ -1,0 +1,253 @@
+{
+  "status": "diagnosis_complete_awaiting_owner_handoff",
+  "date": "2026-11-28 Asia/Shanghai",
+  "finding": {
+    "observed": "three navigation cases return HTTP404 for /assets/SubscriptionsPage-qDjf4QYR.js; the file exists in both announced dist and staged embedded dist; hash stays on the editor; no subscription list GET after click",
+    "source_correlation": "controller/internal/subscriptions/http.go SensitiveTemplate lowercases RequestURI and classifies any path containing subscriptions outside /api/v1/ as a sensitive endpoint. secure.go dispatches classified requests before the static handler. This is source correlation, pending owner confirmation.",
+    "root_cause_status": "strongly supported by actual static404 and read-only source inspection; no product changes made"
+  },
+  "served_index_sha256": "a283e84fd796f4d5d4e85b9d333462a0c3d2e57f2541e3ed6dacfa14f7bacee3",
+  "controller_sha256": "40806b1802488a1c566a0011399321c879de132b54114431068d17505b72efb1",
+  "asset_on_disk": {
+    "announced": {
+      "exists": true,
+      "sha256": "5a2200c430b4688574d6aa326088b8e2c7b55953153e4a4b0911b20f819dfed4"
+    },
+    "staged": {
+      "exists": true,
+      "sha256": "5a2200c430b4688574d6aa326088b8e2c7b55953153e4a4b0911b20f819dfed4"
+    }
+  },
+  "cases": [
+    {
+      "case": "new_clean",
+      "native_dialogs": [],
+      "fixture_failure": null,
+      "snapshots": [
+        {
+          "label": "before_sidebar_subscriptions_click",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        },
+        {
+          "label": "immediately_after_click",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        },
+        {
+          "label": "after_1500ms",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        },
+        {
+          "label": "after_5500ms",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        }
+      ],
+      "asset_failures": [
+        {
+          "event": "asset_request_failed",
+          "path": "/assets/SubscriptionsPage-qDjf4QYR.js",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "event": "console",
+          "level": "error",
+          "category": "module_load",
+          "assets": [
+            "/assets/SubscriptionsPage-qDjf4QYR.js"
+          ]
+        }
+      ],
+      "failing_asset_response": [
+        {
+          "event": "asset_response",
+          "path": "/assets/SubscriptionsPage-qDjf4QYR.js",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "case": "existing_published_edit_clean",
+      "native_dialogs": [],
+      "fixture_failure": null,
+      "snapshots": [
+        {
+          "label": "before_sidebar_subscriptions_click",
+          "hash": "#/routes/route_5e3b1882dce1595f91f3dcd5c87e87e6/edit",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        },
+        {
+          "label": "immediately_after_click",
+          "hash": "#/routes/route_5e3b1882dce1595f91f3dcd5c87e87e6/edit",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        },
+        {
+          "label": "after_1500ms",
+          "hash": "#/routes/route_5e3b1882dce1595f91f3dcd5c87e87e6/edit",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        },
+        {
+          "label": "after_5500ms",
+          "hash": "#/routes/route_5e3b1882dce1595f91f3dcd5c87e87e6/edit",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        }
+      ],
+      "asset_failures": [
+        {
+          "event": "asset_request_failed",
+          "path": "/assets/SubscriptionsPage-qDjf4QYR.js",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "event": "console",
+          "level": "error",
+          "category": "module_load",
+          "assets": [
+            "/assets/SubscriptionsPage-qDjf4QYR.js"
+          ]
+        }
+      ],
+      "failing_asset_response": [
+        {
+          "event": "asset_response",
+          "path": "/assets/SubscriptionsPage-qDjf4QYR.js",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "case": "new_name_changed",
+      "native_dialogs": [],
+      "fixture_failure": null,
+      "snapshots": [
+        {
+          "label": "before_sidebar_subscriptions_click",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        },
+        {
+          "label": "immediately_after_click",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": [
+            {
+              "headings": [],
+              "buttons": [
+                "",
+                "Stay here",
+                "Discard and leave"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "after_1500ms",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": [
+            {
+              "headings": [],
+              "buttons": [
+                "",
+                "Stay here",
+                "Discard and leave"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "after_explicit_discard",
+          "hash": "#/routes/new",
+          "title": "Create route · Meshstrata",
+          "headings": [
+            "Route draft and publication"
+          ],
+          "dialogs": []
+        }
+      ],
+      "asset_failures": [
+        {
+          "event": "asset_request_failed",
+          "path": "/assets/SubscriptionsPage-qDjf4QYR.js",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "event": "console",
+          "level": "error",
+          "category": "module_load",
+          "assets": [
+            "/assets/SubscriptionsPage-qDjf4QYR.js"
+          ]
+        }
+      ],
+      "failing_asset_response": [
+        {
+          "event": "asset_response",
+          "path": "/assets/SubscriptionsPage-qDjf4QYR.js",
+          "status": 404
+        }
+      ]
+    }
+  ],
+  "minimal_reproduction": "python3 scripts/integration/i04journey/navprobe.py .local/i04journey/nav-next",
+  "own_controller_stopped": true,
+  "source_lines": [
+    "controller/internal/subscriptions/http.go:32",
+    "controller/internal/controller/secure.go:212"
+  ],
+  "no_product_changes": true,
+  "client_forwarding_executed": false,
+  "private_observation_sha256": "56dba68a3c8298db47f56f0013f43d262ad3f8ae618c3591387e97614b388189",
+  "acceptance_state": {
+    "state": "waiting_for_owner_navigation_handoff",
+    "ui_result": "original run5 remains failed; three navigation probes identify actual static chunk404",
+    "client_forwarding_executed": false,
+    "own_test_processes_running": false,
+    "resume_command_after_handoff": "python3 scripts/integration/i04journey/resume.py .local/i04journey/resume1",
+    "checked_utc": "2026-11-28T03:59:01.648965+00:00"
+  }
+}

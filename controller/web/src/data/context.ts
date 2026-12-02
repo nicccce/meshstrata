@@ -19,6 +19,7 @@ export interface AppContext {
   readonly signal: AbortSignal; readonly lifecycleSignal: AbortSignal; readonly drafts: DraftStore | null
   readonly references: ReturnType<typeof createTaskReferences>
   readonly instanceID: string | null
+  refreshCapabilities?(signal: AbortSignal): Promise<Readonly<Capabilities>>
   dispose(): void
 }
 export function createDemoContext(drafts: DraftStore | null = null): AppContext {

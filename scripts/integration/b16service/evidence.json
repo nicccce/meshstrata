@@ -1,0 +1,975 @@
+{
+  "result": "pass_local_formal_service_increment",
+  "candidate_archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+  "candidate_manifest_sha256": "9058f8cc8fe327024ce89a2feab8818e516de2e7b0b1bb527834f2e83b89697f",
+  "source_digest": "4a4dd021056dc202efa40b1c01c79fb65e67e0a51219fa0bcf55a7c4186fe477",
+  "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+  "roles": {
+    "agent": {
+      "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-agent",
+      "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87"
+    },
+    "controller": {
+      "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-controller",
+      "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+    },
+    "installer": {
+      "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-installer",
+      "sha256": "dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad"
+    },
+    "recovery": {
+      "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/recovery/meshstrata-recovery",
+      "sha256": "e3eeefac70b1e6ebb73c1441c8da071751d01816f7fedd70f76bd8a21a2dcc21"
+    }
+  },
+  "templates": {
+    "meshstrata-node.openrc": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+    "meshstrata-node.service": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c"
+  },
+  "versions": {
+    "agent": {
+      "component": "agent",
+      "version": "i04-b16-local-rc1",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+      "build_time": "2026-11-30T14:32:27Z"
+    },
+    "controller": {
+      "component": "controller",
+      "version": "i04-b16-local-rc1",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+      "build_time": "2026-11-30T14:32:27Z"
+    }
+  },
+  "signed_verification": {
+    "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+    "files": 748,
+    "node_sha256sums_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+    "roles": [
+      "agent",
+      "controller",
+      "installer",
+      "recovery"
+    ],
+    "status": "local_rc_verified"
+  },
+  "production_trust": false,
+  "recommendation": "B16 candidate can replace RC4 as local recommended package for the exercised scope, with same-fingerprint assembly recovery smoke separately passed; retain RC4 and its original evidence; not full remote/platform/production signoff",
+  "checks": [
+    "ubuntu_same_signed_rc_installer_default_logging_real_service_report_apply_current_ready",
+    "alpine_same_signed_rc_installer_default_logging_real_service_report_apply_current_ready",
+    "ubuntu_default_limits_actual_private_info_stream",
+    "ubuntu_actual_init_restart_load_rotates_within_256x3_total768_no_stdout_stderr_copy",
+    "ubuntu_real_one_second_idle_retention_no_test_clock_or_host_clock_change",
+    "ubuntu_real_64KiB_tmpfs_ENOSPC_degraded_health_live_same_pid_recovers_after_space_restored",
+    "reused_prior_same_candidate_real_install_report_apply_prefix_no_reinstall",
+    "ordinary_signed_candidate_controller_https_admin_login_running_exe_bound",
+    "reused_ubuntu_actual_rotation_idle_expiry_and_ENOSPC_same_pid_prefix",
+    "ubuntu_real_readonly_log_filesystem_health_live_recovers_after_rw",
+    "ubuntu_normal_controller_observe_current_ready_after_faults",
+    "alpine_default_limits_actual_private_info_stream",
+    "alpine_actual_init_restart_load_rotates_within_256x3_total768_no_stdout_stderr_copy",
+    "alpine_real_one_second_idle_retention_no_test_clock_or_host_clock_change",
+    "alpine_real_64KiB_tmpfs_ENOSPC_degraded_health_live_same_pid_recovers_after_space_restored",
+    "alpine_real_readonly_log_filesystem_health_live_recovers_after_rw",
+    "alpine_normal_controller_observe_current_ready_after_faults",
+    "ordinary_controller_real_bad_TLS_connection_load_rotates_limited_private_logs_health_live"
+  ],
+  "first_product_blocker": null,
+  "proofs": {
+    "ubuntu": {
+      "initial": {
+        "processes": [
+          {
+            "pid": 902634,
+            "executable": "/root/meshstrata/.local/b16service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null"
+            },
+            "uid": 997
+          }
+        ],
+        "service": "MainPID=161\nStandardOutput=null\nStandardError=null\nUser=meshstrata-node\nGroup=meshstrata-node\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/meshstrata-node.service\nDropInPaths=\n",
+        "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 0
+          }
+        },
+        "no_openssl": false
+      },
+      "installer": {
+        "installed": true,
+        "service_running": true,
+        "setup_reported": true,
+        "package_verified": true,
+        "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+        "service": "meshstrata-node",
+        "receipt": {
+          "contract": "meshstrata.setup.v1",
+          "plan": {
+            "id": "setup_d3476c9a9852b9e92c37d96045208cdd",
+            "revision": 2,
+            "digest": "25716a91cefa81136e4878343d222902a375580906ac3a15b2096edaa26b3f39"
+          },
+          "report": {
+            "id": "report_70e54c65604d81034432e6656a1a69cc",
+            "revision": 1,
+            "digest": "e11810510b5d6c01473c4a7665c9e79e95c171b488a1597919b0fdaa655151ff"
+          },
+          "state": "accepted"
+        }
+      },
+      "after_fault_recovery": {
+        "processes": [
+          {
+            "pid": 907722,
+            "executable": "/root/meshstrata/.local/b16service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null"
+            },
+            "uid": 997
+          }
+        ],
+        "service": "MainPID=221\nStandardOutput=null\nStandardError=null\nUser=meshstrata-node\nGroup=meshstrata-node\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/meshstrata-node.service\nDropInPaths=\n",
+        "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 0
+          }
+        },
+        "no_openssl": false
+      }
+    },
+    "alpine": {
+      "initial": {
+        "processes": [
+          {
+            "pid": 902863,
+            "executable": "/root/meshstrata/.local/b16service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null"
+            },
+            "uid": 100
+          }
+        ],
+        "service": " * status: started\n",
+        "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 0
+          }
+        },
+        "no_openssl": true
+      },
+      "installer": {
+        "installed": true,
+        "service_running": true,
+        "setup_reported": true,
+        "package_verified": true,
+        "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+        "service": "meshstrata-node",
+        "receipt": {
+          "contract": "meshstrata.setup.v1",
+          "plan": {
+            "id": "setup_65ec790121c86701d3d49d3fdeb05482",
+            "revision": 2,
+            "digest": "1005a27e3d3653ac175fe34bc32e80e2acf5020ea4bd8e5ea7689c179dcc63c3"
+          },
+          "report": {
+            "id": "report_bee63988fa627fc859654e63c46b5585",
+            "revision": 1,
+            "digest": "72cb568101995c3930ea1d7595ebce6b7820b7066634deb9cdb03aaafd16094a"
+          },
+          "state": "accepted"
+        }
+      },
+      "after_rotation": {
+        "processes": [
+          {
+            "pid": 908584,
+            "executable": "/root/meshstrata/.local/b16service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null"
+            },
+            "uid": 100
+          }
+        ],
+        "service": " * status: started\n",
+        "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 0
+          }
+        },
+        "no_openssl": true
+      },
+      "after_fault_recovery": {
+        "processes": [
+          {
+            "pid": 909004,
+            "executable": "/root/meshstrata/.local/b16service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null"
+            },
+            "uid": 100
+          }
+        ],
+        "service": " * status: started\n",
+        "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 2
+          }
+        },
+        "no_openssl": true
+      }
+    }
+  },
+  "actual_events": [
+    {
+      "step": "reused_prior_same_candidate_real_install_report_apply_prefix_no_reinstall",
+      "at": "2026-11-30T14:50:54.345670Z",
+      "source": "/root/meshstrata/.local/b16service/run1/test2"
+    },
+    {
+      "step": "ordinary_signed_candidate_controller_https_admin_login_running_exe_bound",
+      "at": "2026-11-30T14:50:54.803590Z",
+      "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+    },
+    {
+      "step": "reused_ubuntu_actual_rotation_idle_expiry_and_ENOSPC_same_pid_prefix",
+      "at": "2026-11-30T14:50:55.248525Z",
+      "source": "/root/meshstrata/.local/b16service/run1/test3"
+    },
+    {
+      "step": "ubuntu_real_readonly_log_filesystem_health_live_recovers_after_rw",
+      "at": "2026-11-30T14:51:23.420480Z",
+      "degraded": {
+        "state": "degraded",
+        "code": "LOG_IO_UNAVAILABLE",
+        "dropped": 2
+      },
+      "recovered": {
+        "state": "ready",
+        "dropped": 0
+      },
+      "recovery": "ordinary systemd restart after parent log volume rw restores private mount namespace",
+      "namespace_mount_restore": {
+        "before": {
+          "907643": [
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "ro,nosuid,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            },
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "ro,nosuid,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            }
+          ]
+        },
+        "parent_rw_status": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "degraded",
+            "code": "LOG_IO_UNAVAILABLE",
+            "dropped": 2
+          }
+        },
+        "after_parent_rw": {
+          "907643": [
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "ro,nosuid,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            },
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "ro,nosuid,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            }
+          ]
+        },
+        "after_recovery": {
+          "907722": [
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "rw,nosuid,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            },
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "rw,nosuid,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "ubuntu_normal_controller_observe_current_ready_after_faults",
+      "at": "2026-11-30T14:51:24.189063Z",
+      "proof": {
+        "processes": [
+          {
+            "pid": 907722,
+            "executable": "/root/meshstrata/.local/b16service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null"
+            },
+            "uid": 997
+          }
+        ],
+        "service": "MainPID=221\nStandardOutput=null\nStandardError=null\nUser=meshstrata-node\nGroup=meshstrata-node\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/meshstrata-node.service\nDropInPaths=\n",
+        "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 0
+          }
+        },
+        "no_openssl": false
+      }
+    },
+    {
+      "step": "alpine_default_limits_actual_private_info_stream",
+      "at": "2026-11-30T14:51:25.771224Z",
+      "inventory": {
+        "names": [
+          "agent.1796050285743531799.log"
+        ],
+        "sizes": [
+          220
+        ],
+        "total": 220
+      }
+    },
+    {
+      "step": "alpine_actual_init_restart_load_rotates_within_256x3_total768_no_stdout_stderr_copy",
+      "at": "2026-11-30T14:51:33.722153Z",
+      "before": {
+        "names": [
+          "agent.1796050285743531799.log",
+          "agent.1796050287068373686.log"
+        ],
+        "sizes": [
+          220,
+          220
+        ],
+        "total": 440
+      },
+      "after": {
+        "names": [
+          "agent.1796050290554757675.log",
+          "agent.1796050291744831269.log",
+          "agent.1796050292890052752.log"
+        ],
+        "sizes": [
+          220,
+          220,
+          218
+        ],
+        "total": 658
+      },
+      "proof": {
+        "processes": [
+          {
+            "pid": 908584,
+            "executable": "/root/meshstrata/.local/b16service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null"
+            },
+            "uid": 100
+          }
+        ],
+        "service": " * status: started\n",
+        "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 0
+          }
+        },
+        "no_openssl": true
+      }
+    },
+    {
+      "step": "alpine_real_one_second_idle_retention_no_test_clock_or_host_clock_change",
+      "at": "2026-11-30T14:51:36.049008Z"
+    },
+    {
+      "step": "alpine_real_64KiB_tmpfs_ENOSPC_degraded_health_live_same_pid_recovers_after_space_restored",
+      "at": "2026-11-30T14:51:38.112379Z",
+      "degraded": {
+        "state": "degraded",
+        "code": "LOG_NO_SPACE",
+        "dropped": 2
+      },
+      "recovered": {
+        "state": "ready",
+        "dropped": 2
+      },
+      "volume_bytes": 65536,
+      "free_before": 0,
+      "fixture_seed_bytes": 4096,
+      "fixture_filler_bytes": 61440,
+      "inventory": {
+        "names": [
+          "agent.1796050296354061373.log"
+        ],
+        "sizes": [
+          4511
+        ],
+        "total": 4511
+      }
+    },
+    {
+      "step": "alpine_real_readonly_log_filesystem_health_live_recovers_after_rw",
+      "at": "2026-11-30T14:51:40.134222Z",
+      "degraded": {
+        "state": "degraded",
+        "code": "LOG_IO_UNAVAILABLE",
+        "dropped": 2
+      },
+      "recovered": {
+        "state": "ready",
+        "dropped": 2
+      },
+      "recovery": "OpenRC same Agent PID after shared mount rw and production log record",
+      "namespace_mount_restore": {
+        "before": {
+          "909004": [
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "ro,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            }
+          ]
+        },
+        "parent_rw_status": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "degraded",
+            "code": "LOG_IO_UNAVAILABLE",
+            "dropped": 2
+          }
+        },
+        "after_parent_rw": {
+          "909004": [
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "rw,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            }
+          ]
+        },
+        "after_recovery": {
+          "909004": [
+            {
+              "mountpoint": "/var/lib/meshstrata-node/logs",
+              "options": "rw,relatime",
+              "fstype": "tmpfs",
+              "device": "0:72"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "alpine_normal_controller_observe_current_ready_after_faults",
+      "at": "2026-11-30T14:51:42.150347Z",
+      "proof": {
+        "processes": [
+          {
+            "pid": 909004,
+            "executable": "/root/meshstrata/.local/b16service/run1/alpine-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/alpine-root/dev/null"
+            },
+            "uid": 100
+          }
+        ],
+        "service": " * status: started\n",
+        "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 2
+          }
+        },
+        "no_openssl": true
+      }
+    },
+    {
+      "step": "ordinary_controller_real_bad_TLS_connection_load_rotates_limited_private_logs_health_live",
+      "at": "2026-11-30T14:51:43.616635Z",
+      "inventory": {
+        "names": [
+          "controller.1796050303369322071.log",
+          "controller.1796050303373365519.log",
+          "controller.1796050303377551239.log"
+        ],
+        "sizes": [
+          484,
+          485,
+          194
+        ],
+        "total": 1163
+      },
+      "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+    }
+  ],
+  "ubuntu_completed_prefix_events": [
+    {
+      "step": "ubuntu_default_limits_actual_private_info_stream",
+      "at": "2026-11-30T14:43:27.050546Z",
+      "inventory": {
+        "names": [
+          "agent.1796049629267862984.log",
+          "agent.1796049630568009115.log",
+          "agent.1796049792679861537.log"
+        ],
+        "sizes": [
+          220,
+          220,
+          440
+        ],
+        "total": 880
+      }
+    },
+    {
+      "step": "ubuntu_actual_init_restart_load_rotates_within_256x3_total768_no_stdout_stderr_copy",
+      "at": "2026-11-30T14:44:59.525936Z",
+      "before": {
+        "names": [
+          "agent.1796049629267862984.log",
+          "agent.1796049630568009115.log",
+          "agent.1796049822153766418.log"
+        ],
+        "sizes": [
+          220,
+          220,
+          220
+        ],
+        "total": 660
+      },
+      "after": {
+        "names": [
+          "agent.1796049868151259796.log",
+          "agent.1796049883322314337.log",
+          "agent.1796049898620374998.log"
+        ],
+        "sizes": [
+          217,
+          220,
+          219
+        ],
+        "total": 656
+      },
+      "proof": {
+        "processes": [
+          {
+            "pid": 904489,
+            "executable": "/root/meshstrata/.local/b16service/run1/ubuntu-root/opt/meshstrata-node/meshstrata-agent",
+            "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+            "fd": {
+              "1": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null",
+              "2": "/root/meshstrata/.local/b16service/run1/ubuntu-root/dev/null"
+            },
+            "uid": 997
+          }
+        ],
+        "service": "MainPID=547\nStandardOutput=null\nStandardError=null\nUser=meshstrata-node\nGroup=meshstrata-node\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/meshstrata-node.service\nDropInPaths=\n",
+        "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-b16-local-rc1",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+          "build_time": "2026-11-30T14:32:27Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled",
+          "logging": {
+            "state": "ready",
+            "dropped": 0
+          }
+        },
+        "no_openssl": false
+      }
+    },
+    {
+      "step": "ubuntu_real_one_second_idle_retention_no_test_clock_or_host_clock_change",
+      "at": "2026-11-30T14:45:14.456431Z"
+    },
+    {
+      "step": "ubuntu_real_64KiB_tmpfs_ENOSPC_degraded_health_live_same_pid_recovers_after_space_restored",
+      "at": "2026-11-30T14:45:29.443559Z",
+      "degraded": {
+        "state": "degraded",
+        "code": "LOG_NO_SPACE",
+        "dropped": 2
+      },
+      "recovered": {
+        "state": "ready",
+        "dropped": 2
+      },
+      "volume_bytes": 65536,
+      "free_before": 0,
+      "fixture_seed_bytes": 4096,
+      "fixture_filler_bytes": 61440,
+      "inventory": {
+        "names": [
+          "agent.1796049914797623720.log"
+        ],
+        "sizes": [
+          4511
+        ],
+        "total": 4511
+      }
+    }
+  ],
+  "prefix_map": {
+    "test1": "failed own /proc path matcher after successful Ubuntu install and health; state preserved",
+    "test2": "same candidate fresh formal installations on both init platforms, real report/apply/current ready; stopped at rapid Ubuntu restart load refusal",
+    "test3": "same Controller and installed identities resumed, no reinstall; Ubuntu rate-respecting rotation, idle expiry and real ENOSPC same-PID recovery passed; readonly recovery fixture stopped",
+    "test4": "experimental per-unit rw restore assertion failed; all original results retained",
+    "final_run": "test5",
+    "final_scope": "same identities; Ubuntu ordinary readonly recovery, complete Alpine tests and Controller rotation; no reinstall"
+  },
+  "first_breakpoints": [
+    {
+      "run": "test1",
+      "step": "ordinary_signed_installer_ubuntu",
+      "cause": "fixture compared host /proc exe with chroot-internal /opt prefix; fixed with own-root prefix and char-device fd verification"
+    },
+    {
+      "run": "test2",
+      "step": "restricted_rotation_ubuntu",
+      "cause": "systemctl rejected rapid restarts; actual binaries/config rechecked valid; template limit5/60s and tight loop support rate-limit explanation, original manager stderr was not captured so precise original refusal cannot be reconstructed",
+      "resolution": "same signed unit, no overrides/reset of safety counter; normal restarts at >=15.2s passed in test3; future failures save manager diagnostics"
+    },
+    {
+      "run": "test3/test4",
+      "step": "readonly Ubuntu log volume fixture recovery",
+      "cause": "fixture initially required same-PID recovery after remounting only parent namespace; experimental all-mount rw assertion also stopped",
+      "resolution": "retain original failures; explicitly capture mount/health states and exercise ordinary systemd service restart after rw restoration; OpenRC validates same-PID recovery"
+    }
+  ],
+  "policies": {
+    "default": {
+      "file_bytes": 5242880,
+      "files": 4,
+      "total_bytes": 20971520,
+      "retention_seconds": 604800
+    },
+    "restricted_agent": {
+      "file_bytes": 256,
+      "files": 3,
+      "total_bytes": 768
+    },
+    "pressure_agent": {
+      "file_bytes": 16384,
+      "files": 2,
+      "total_bytes": 32768
+    },
+    "restricted_controller": {
+      "file_bytes": 512,
+      "files": 3,
+      "total_bytes": 1536
+    }
+  },
+  "scope": {
+    "controller": "ordinary signed production CLI and actual exe hash; no new Controller unit",
+    "agent": "actual signed installer and standard systemd/OpenRC services dedicated UID, actual exe/template hashes; fd1/fd2 character device1:3",
+    "ubuntu": "24.04.3/systemd255.4",
+    "alpine": "3.22.2/OpenRC0.62.6, no OpenSSL",
+    "network": "own loopback-only namespace; normal authenticated control/report/apply/current observation, no business forwarding claim this round",
+    "kernel": "shared host, no VM/T04",
+    "real_faults": "only64KiB log tmpfs, 4096B explicitly labeled fixture seed, bounded filler until actual ENOSPC; log-only readonly EROFS; Ubuntu ordinary unit restart recovery and OpenRC same-PID recovery; DB/identity volume unaffected",
+    "warning_trigger": "temporarily chmod000 only own installed Mihomo while Agent stays up; ordinary Controller Observe gets real EACCES and production WARN; restore mode and verify bytes, then successful normal Observe",
+    "time": "real one-second idle retention; no host clock changes or new fake clock; seven-day boundary reused from matching B16 writer tests"
+  },
+  "reused_b16_proof": {
+    "production_and_test_sources_match_signed_candidate": true,
+    "details": {
+      "source-files.sha256.json": {
+        "matched": {
+          "agent/internal/agent/app.go": true,
+          "agent/internal/runtime/log_sink_linux_test.go": true,
+          "controller/internal/controller/http.go": true,
+          "internal/command/command.go": true,
+          "internal/command/command_test.go": true,
+          "internal/config/config.go": true,
+          "internal/config/config_test.go": true,
+          "internal/logging/logging.go": true,
+          "internal/logging/logging_test.go": true,
+          "internal/logging/rotate.go": true,
+          "internal/logging/rotate_test.go": true,
+          "installer/templates/meshstrata-node.service": true,
+          "installer/templates/meshstrata-node.openrc": true,
+          "scripts/integration/b16/local.py": false,
+          "scripts/integration/b16/replay.go": false,
+          "documents/deployment/B16-logging.md": true,
+          "documents/backend-delivery/I04-B16.md": false
+        },
+        "all_match": false,
+        "all_production_and_test_source_match": true,
+        "production_and_test_source": {
+          "agent/internal/agent/app.go": true,
+          "agent/internal/runtime/log_sink_linux_test.go": true,
+          "controller/internal/controller/http.go": true,
+          "internal/command/command.go": true,
+          "internal/command/command_test.go": true,
+          "internal/config/config.go": true,
+          "internal/config/config_test.go": true,
+          "internal/logging/logging.go": true,
+          "internal/logging/logging_test.go": true,
+          "internal/logging/rotate.go": true,
+          "internal/logging/rotate_test.go": true,
+          "installer/templates/meshstrata-node.service": true,
+          "installer/templates/meshstrata-node.openrc": true
+        },
+        "non_product_documents_or_harness_not_in_package": [
+          "scripts/integration/b16/local.py",
+          "scripts/integration/b16/replay.go",
+          "documents/backend-delivery/I04-B16.md"
+        ]
+      },
+      "delivery-files.sha256.json": {
+        "matched": {
+          "agent/internal/agent/app.go": true,
+          "agent/internal/runtime/log_sink_linux_test.go": true,
+          "controller/internal/controller/http.go": true,
+          "internal/command/command.go": true,
+          "internal/command/command_test.go": true,
+          "internal/config/config.go": true,
+          "internal/config/config_test.go": true,
+          "internal/logging/logging.go": true,
+          "internal/logging/logging_test.go": true,
+          "internal/logging/rotate.go": true,
+          "internal/logging/rotate_test.go": true,
+          "installer/templates/meshstrata-node.service": true,
+          "installer/templates/meshstrata-node.openrc": true,
+          "scripts/integration/b16/local.py": false,
+          "scripts/integration/b16/replay.go": false,
+          "documents/deployment/B16-logging.md": true,
+          "documents/backend-delivery/I04-B16.md": false,
+          "documents/backend-delivery/I04-B16-evidence.json": false
+        },
+        "all_match": false,
+        "all_production_and_test_source_match": true,
+        "production_and_test_source": {
+          "agent/internal/agent/app.go": true,
+          "agent/internal/runtime/log_sink_linux_test.go": true,
+          "controller/internal/controller/http.go": true,
+          "internal/command/command.go": true,
+          "internal/command/command_test.go": true,
+          "internal/config/config.go": true,
+          "internal/config/config_test.go": true,
+          "internal/logging/logging.go": true,
+          "internal/logging/logging_test.go": true,
+          "internal/logging/rotate.go": true,
+          "internal/logging/rotate_test.go": true,
+          "installer/templates/meshstrata-node.service": true,
+          "installer/templates/meshstrata-node.openrc": true
+        },
+        "non_product_documents_or_harness_not_in_package": [
+          "scripts/integration/b16/local.py",
+          "scripts/integration/b16/replay.go",
+          "documents/backend-delivery/I04-B16.md",
+          "documents/backend-delivery/I04-B16-evidence.json"
+        ]
+      }
+    },
+    "checks": [
+      "40MiB/default20MiB cap",
+      "full7-day and rollback using injected writer clock",
+      "concurrent/partial ENOSPC injection and OS RLIMIT_FSIZE tests",
+      "managed locked Mihomo stdout/stderr and silent mode"
+    ],
+    "not_reexecuted": true,
+    "log_sha256": {
+      "final-local-check.log": "dbe96c4bd74fe12d6a9f0522aefdee2097c744ddc6052419f648c04c581c3616",
+      "kernel-sink.log": "b7d237363bcb95736d9132ef5fb1f65cb4573cdae1ca984f923a3bde2e7b21a4",
+      "live3/result.json": "f7fcbc390d9b23eb1de8b2b6f44c97590c339fb90315f40fe3a83803d1dc61d5"
+    }
+  },
+  "assembly_recovery": {
+    "source": "separate package owner handoff; not this service test",
+    "status": "pass",
+    "same_archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+    "handoff_sha256": "4f2c0db84abf86ffde277d7e413b62502c727c7d1f2abd5a7d399f47baa56100",
+    "checks": {
+      "reproduce_checks": 11,
+      "smoke_checks": 10,
+      "runtime_mode": "actual distro root / shared kernel / root CLI / controlled loopback TCP, client TUN off / no init unit installation this round",
+      "elapsed_seconds": 220.984,
+      "result": "/root/meshstrata/.local/b16rc/work/smoke1/result.json",
+      "reproduce_result": "/root/meshstrata/.local/b16rc/reproduce-result.json"
+    },
+    "evidence": "/root/meshstrata/scripts/integration/b16rc/evidence.json"
+  },
+  "seconds": {
+    "test1": 69.227,
+    "test2": 29.05,
+    "test3": 194.343,
+    "final_run": "test5",
+    "final_seconds": 67.567,
+    "definition": "harness wall seconds, separate attempts; include deliberate systemd pacing, exclude preparation/approval intervals; no human installation SLA"
+  },
+  "host_disk": {
+    "before": 521150464,
+    "after": 521039872,
+    "no_host_full_test": true
+  },
+  "cleanup": {
+    "all_owned_namespace_processes_absent": true,
+    "owned_cgroups_absent": true,
+    "normal_service_stop": true,
+    "controller_processes_stopped": true,
+    "teardown": {
+      "result": "pass",
+      "checks": [
+        {
+          "platform": "alpine",
+          "normal_product_stop": true,
+          "init_stopped": true
+        },
+        {
+          "platform": "ubuntu",
+          "normal_product_stop": true,
+          "init_stopped": true
+        }
+      ],
+      "only_owned_cgroups": true,
+      "old_roots_preserved": true
+    },
+    "private_log_files": 20,
+    "secret_patterns": 30,
+    "findings": [],
+    "rc4_files_unchanged": {
+      "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4.tar.gz": "d7c93de8ee4231bf7a61e903c570ac861a35280f2fd0d60402d58f956211e597",
+      "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4/rc.sh": "d46d52d449ec2036b2a97fcf8cf66f81cb20f63a66820617b75319c426b98efc",
+      "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4/meshstrata-rc": "9edf996149c476cdea28da9e0197d3f539eeec469d12502dcc82f3803eae83f5",
+      "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4/RC.json": "0d703eb2057846556b5d571b36c8c4882eba8f3af7ea335633238c685290161d"
+    }
+  },
+  "private_evidence_root": "/root/meshstrata/.local/b16service/run1",
+  "private_evidence_sha256": {
+    "candidate.json": "7281e3b211b4921e7b18cf85c7da40998682142e32810b346ff3e09055817d34",
+    "environment-prepared.json": "688804edf91f1d17f172e83099467629c44c25cccc63cfe151fa3fd0d2fe02f3",
+    "environment-running.json": "22711f6fdbbeb62d9b0b9f11f115e3a2f838a934ee07c0db41c720bfcb56f104",
+    "environment-resumed.json": "80a2b9942ed724c67a4fbd0c681d70cf98a24e4b653138a1889f2f67ccd4d6c7",
+    "teardown.json": "3980e884f60f7472d0f1f25fdf502ad8261dd76d7c172cb32f7d83fa44ed398a",
+    "fixture-reset.json": "fc2ad8692ac90b995a51d2c75501c817d29000d41da43a5da82cea293721b269",
+    "reused-source-proof.json": "9a3ed185eefab83f24a6bc771422d0301b3d30eced20d34aeaf190d75a2e0d60",
+    "test1/result.json": "4edc069f3a1c3fff00399d84b927577b6d7907e6f888e9a5ead0622b856c8e05",
+    "test2/result.json": "808adea1b8bbea5bf007cff8e2194d4c6266a39ce97f176f46f46baaae043829",
+    "test2/config-recheck.json": "44ebb961bb112f79e58f2a3983d99739ff770fb1d91dbf8b3ad5fcb6bf08abfe",
+    "test3/result.json": "bbaba64746bf91bae3f79dc50a46582b77f71430288f128ae2015ef42d7bab8e",
+    "test3/events.json": "a1ac175cd71540e914363db30ef5c8c2b6959861be07c3ab79775a27a6bc0f54",
+    "test5/result.json": "48589e07378b843285e6ba5f93c531187dba332d25e820a65a4be95418e97ec2",
+    "test4/result.json": "0df40ba955ced4d5bf2c112b385967a1d2c82627784d1fee6892278309e4d61c",
+    "test5/alpine-readonly-mount-restore.json": "bc750d4fc4f835a50896b4be3dd4d2697e88b02a4a9467a3bd2295b71907ef4c",
+    "test5/ubuntu-readonly-mount-restore.json": "89b4e3fd8b291b00610b4a3236ab56ed8d375c5b0e39812cb443f1d37cda6a78",
+    "test5/events.json": "3ccd2fff9bd8147f4114a33e243f985fbe5aec9bb9c30cdb32b92177bebcc619"
+  }
+}

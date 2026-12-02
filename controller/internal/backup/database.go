@@ -1,0 +1,289 @@
+package backup
+
+import (
+	"context"
+	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"database/sql"
+	"encoding/hex"
+	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/nicccce/meshstrata/controller/internal/secrets"
+	"github.com/nicccce/meshstrata/internal/config"
+	"github.com/nicccce/meshstrata/internal/domain"
+	"github.com/nicccce/meshstrata/internal/pki"
+	"github.com/nicccce/meshstrata/internal/secretstore"
+	_ "modernc.org/sqlite"
+)
+
+type DatabaseInfo struct {
+	SchemaVersions       []int  `json:"schema_versions"`
+	InstanceID           string `json:"instance_id"`
+	ManagementCA         string `json:"management_ca_sha256"`
+	EncryptedRecords     int    `json:"encrypted_records"`
+	RevokedSubscriptions int    `json:"revoked_subscriptions"`
+	ActiveSubscriptions  int    `json:"active_subscriptions"`
+}
+
+func openDB(path string, readonly bool) (*sql.DB, error) {
+	u := url.URL{Scheme: "file", Path: path}
+	q := u.Query()
+	if readonly {
+		q.Set("mode", "ro")
+	}
+	q.Add("_pragma", "busy_timeout(2000)")
+	q.Add("_pragma", "foreign_keys(1)")
+	u.RawQuery = q.Encode()
+	db, e := sql.Open("sqlite", u.String())
+	if e != nil {
+		return nil, ErrInvalid
+	}
+	db.SetMaxOpenConns(1)
+	if e = db.Ping(); e != nil {
+		db.Close()
+		return nil, ErrInvalid
+	}
+	return db, nil
+}
+func schemaCount(inventory map[string]string) (int, error) {
+	names := []string{}
+	for name := range inventory {
+		if strings.HasPrefix(name, "controller/internal/storage/migrations/") && strings.HasSuffix(name, ".sql") {
+			names = append(names, filepath.Base(name))
+		}
+	}
+	sort.Strings(names)
+	for i, n := range names {
+		if !strings.HasPrefix(n, strconv.Itoa(1001 + i)[1:]+"_") {
+			return 0, ErrVersion
+		}
+	}
+	if len(names) == 0 {
+		return 0, ErrVersion
+	}
+	return len(names), nil
+}
+
+// A read-only connection reads committed WAL frames. VACUUM INTO produces one
+// standalone consistent database; the source DB/WAL/SHM are never copied apart
+// and never opened through storage.Open (which would migrate/create state).
+func snapshotDB(ctx context.Context, source, dest string) error {
+	db, e := openDB(source, true)
+	if e != nil {
+		return e
+	}
+	defer db.Close()
+	if _, e = db.ExecContext(ctx, "VACUUM INTO ?", dest); e != nil {
+		return ErrInvalid
+	}
+	return nil
+}
+func inspectDB(ctx context.Context, path string, cfg config.Controller, expected int) (DatabaseInfo, error) {
+	info := DatabaseInfo{}
+	db, e := openDB(path, true)
+	if e != nil {
+		return info, e
+	}
+	defer db.Close()
+	var integrity string
+	if e = db.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity); e != nil || integrity != "ok" {
+		return info, ErrInvalid
+	}
+	rows, e := db.QueryContext(ctx, "PRAGMA foreign_key_check")
+	if e != nil {
+		return info, ErrInvalid
+	}
+	bad := rows.Next()
+	e = rows.Err()
+	rows.Close()
+	if bad || e != nil {
+		return info, ErrInvalid
+	}
+	rows, e = db.QueryContext(ctx, "SELECT version FROM schema_migrations ORDER BY version")
+	if e != nil {
+		return info, ErrVersion
+	}
+	for rows.Next() {
+		var n int
+		if rows.Scan(&n) != nil || n != len(info.SchemaVersions)+1 {
+			rows.Close()
+			return info, ErrVersion
+		}
+		info.SchemaVersions = append(info.SchemaVersions, n)
+	}
+	e = rows.Err()
+	rows.Close()
+	if e != nil || len(info.SchemaVersions) != expected {
+		return info, ErrVersion
+	}
+	if db.QueryRowContext(ctx, "SELECT value FROM app_metadata WHERE key='instance_id'").Scan(&info.InstanceID) != nil || info.InstanceID == "" || cfg.Secure == nil {
+		return info, ErrInvalid
+	}
+	certPEM, e := os.ReadFile(cfg.Secure.TLSCertFile)
+	if e != nil {
+		return info, ErrInvalid
+	}
+	keyPEM, e := os.ReadFile(cfg.Secure.TLSKeyFile)
+	if e != nil {
+		return info, ErrInvalid
+	}
+	defer clear(keyPEM)
+	pair, e := tls.X509KeyPair(certPEM, keyPEM)
+	if e != nil {
+		return info, ErrInvalid
+	}
+	leaf, e := x509.ParseCertificate(pair.Certificate[0])
+	if e != nil {
+		return info, ErrInvalid
+	}
+	rootsPEM, e := os.ReadFile(cfg.Secure.WebCAFile)
+	if e != nil {
+		return info, ErrInvalid
+	}
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM(rootsPEM) {
+		return info, ErrInvalid
+	}
+	intermediates := x509.NewCertPool()
+	for _, der := range pair.Certificate[1:] {
+		c, e := x509.ParseCertificate(der)
+		if e != nil {
+			return info, ErrInvalid
+		}
+		intermediates.AddCert(c)
+	}
+	for _, origin := range cfg.Secure.AllowedOrigins {
+		u, e := url.Parse(origin)
+		if e != nil || u.Scheme != "https" || u.Hostname() == "" {
+			return info, ErrInvalid
+		}
+		if _, e = leaf.Verify(x509.VerifyOptions{Roots: roots, Intermediates: intermediates, DNSName: u.Hostname(), CurrentTime: leaf.NotBefore.Add(time.Second)}); e != nil {
+			return info, ErrInvalid
+		}
+	}
+	// Verify cryptographic binding at issue time. Expired TLS/management
+	// credentials still need ordinary renewal before exposure; recovery never
+	// changes expiry dates or manufactures a fresh identity.
+	var initialized, administrators int
+	if db.QueryRowContext(ctx, "SELECT initialized FROM b01_auth_state WHERE id=1").Scan(&initialized) != nil || db.QueryRowContext(ctx, "SELECT COUNT(*) FROM b01_administrator").Scan(&administrators) != nil || initialized != 1 || administrators != 1 {
+		return info, ErrInvalid
+	}
+	c, e := secrets.New(secrets.Options{CurrentKeyID: cfg.Secure.CurrentKeyID, KeyFiles: cfg.Secure.KeyFiles})
+	if e != nil {
+		return info, ErrInvalid
+	}
+	// Bindings below are the existing owners' persisted contracts. No ciphertext
+	// is decoded with a guessed purpose or repaired/re-keyed during recovery.
+	queries := []string{
+		"SELECT id,purpose,key_id,ciphertext FROM credentials",
+		"SELECT id,'release_bundle',key_id,ciphertext FROM b04_artifacts",
+		"SELECT secret_ref,'route_release_plan',key_id,ciphertext FROM b06_publication_nodes",
+		"SELECT secret_ref,'route_release_plan',key_id,ciphertext FROM b06_entry_plans",
+		"SELECT secret_ref,'route_release_plan',key_id,ciphertext FROM i03c_entry_plan_history",
+		"SELECT credential_ref,'internal_proxy',key_id,ciphertext FROM b06_link_candidates",
+		"SELECT id,'egress_proxy',key_id,ciphertext FROM b06_egress_credentials",
+	}
+	for _, query := range queries {
+		rows, e = db.QueryContext(ctx, query)
+		if e != nil {
+			return info, ErrInvalid
+		}
+		for rows.Next() {
+			var id, purpose, kid string
+			var b []byte
+			if rows.Scan(&id, &purpose, &kid, &b) != nil {
+				rows.Close()
+				return info, ErrInvalid
+			}
+			plain, e := c.Open(ctx, secretstore.Binding{Ref: domain.ID(id), Purpose: secretstore.Purpose(purpose)}, secretstore.Sealed{KeyID: kid, Ciphertext: b})
+			clear(plain)
+			if e != nil {
+				rows.Close()
+				return info, ErrInvalid
+			}
+			info.EncryptedRecords++
+		}
+		e = rows.Err()
+		rows.Close()
+		if e != nil {
+			return info, ErrInvalid
+		}
+	}
+	rows, e = db.QueryContext(ctx, "SELECT id,subscription_id,token_version,key_id,ciphertext FROM subscription_download_credentials")
+	if e != nil {
+		return info, ErrInvalid
+	}
+	for rows.Next() {
+		var id, sub, kid string
+		var v int64
+		var b []byte
+		if rows.Scan(&id, &sub, &v, &kid, &b) != nil {
+			rows.Close()
+			return info, ErrInvalid
+		}
+		h := sha256.Sum256([]byte(sub + "\x00" + id + "\x00" + strconv.FormatInt(v, 10)))
+		binding := secretstore.Binding{Ref: domain.ID("sub_token_" + hex.EncodeToString(h[:16])), Purpose: secretstore.SubscriptionDownload}
+		plain, e := c.Open(ctx, binding, secretstore.Sealed{KeyID: kid, Ciphertext: b})
+		clear(plain)
+		if e != nil {
+			rows.Close()
+			return info, ErrInvalid
+		}
+		info.EncryptedRecords++
+	}
+	e = rows.Err()
+	rows.Close()
+	if e != nil {
+		return info, ErrInvalid
+	}
+	var cert, key []byte
+	var ref, kid string
+	e = db.QueryRowContext(ctx, "SELECT a.certificate,c.id,c.key_id,c.ciphertext FROM b02_management_ca a JOIN credentials c ON c.id=a.credential_ref").Scan(&cert, &ref, &kid, &key)
+	if e != nil {
+		return info, ErrInvalid
+	}
+	plain, e := c.Open(ctx, secretstore.Binding{Ref: domain.ID(ref), Purpose: secretstore.ManagementCA}, secretstore.Sealed{KeyID: kid, Ciphertext: key})
+	if e != nil {
+		return info, ErrInvalid
+	}
+	defer clear(plain)
+	ca, e := pki.LoadCA(cert, plain, timeNow())
+	if e != nil {
+		return info, ErrInvalid
+	}
+	info.ManagementCA = pki.Fingerprint(ca.Certificate)
+	if db.QueryRowContext(ctx, "SELECT COUNT(*) FROM subscriptions WHERE revoked_at IS NOT NULL").Scan(&info.RevokedSubscriptions) != nil || db.QueryRowContext(ctx, "SELECT COUNT(*) FROM subscriptions WHERE revoked_at IS NULL").Scan(&info.ActiveSubscriptions) != nil {
+		return info, ErrInvalid
+	}
+	return info, nil
+}
+func clearSessions(ctx context.Context, path string) error {
+	db, e := openDB(path, false)
+	if e != nil {
+		return e
+	}
+	defer db.Close()
+	if _, e = db.ExecContext(ctx, "DELETE FROM b01_sessions"); e != nil {
+		return ErrInvalid
+	}
+	if _, e = db.ExecContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)"); e != nil {
+		return ErrInvalid
+	}
+	return nil
+}
+func nodeKnown(ctx context.Context, path, node, cert string, epoch domain.Revision) bool {
+	db, e := openDB(path, true)
+	if e != nil {
+		return false
+	}
+	defer db.Close()
+	var n int
+	return db.QueryRowContext(ctx, "SELECT COUNT(*) FROM b02_node_certificates c JOIN nodes n ON n.id=c.node_id WHERE c.node_id=? AND c.fingerprint=? AND n.revocation_epoch=?", node, cert, epoch).Scan(&n) == nil && n == 1
+}

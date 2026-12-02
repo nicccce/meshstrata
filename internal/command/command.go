@@ -19,6 +19,8 @@ import (
 
 type Configuration interface {
 	LoggingLevel() string
+	LoggingStateDir() string
+	LoggingPolicy() logging.Policy
 }
 
 // Component keeps shared CLI behavior independent of either runtime. In
@@ -35,12 +37,16 @@ type Component[C Configuration] struct {
 func Execute[C Configuration](app Component[C], args []string, stdout, stderr io.Writer) int {
 	component := app.Name
 	logger := logging.New(stderr, "warn")
+	previousCLI := slog.Default()
+	slog.SetDefault(logger)
+	defer slog.SetDefault(previousCLI)
 	cmd := "run"
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		cmd, args = args[0], args[1:]
 	}
 	flags := flag.NewFlagSet("meshstrata-"+component+" "+cmd, flag.ContinueOnError)
-	flags.SetOutput(stderr)
+	var flagOutput strings.Builder
+	flags.SetOutput(&flagOutput)
 	path := flags.String("config", "", "JSON configuration file (relative paths use the working directory)")
 	var setupStdin *bool
 	if cmd == "setup" {
@@ -62,8 +68,10 @@ func Execute[C Configuration](app Component[C], args []string, stdout, stderr io
 	}
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprint(stderr, flagOutput.String())
 			return 0
 		}
+		logger.Error("Invalid command flags")
 		return 2
 	}
 	if setupStdin != nil && !*setupStdin {
@@ -114,8 +122,22 @@ func Execute[C Configuration](app Component[C], args []string, stdout, stderr io
 		}
 		return encode(stdout, stderr, health)
 	}
-	if err := app.Run(ctx, cfg, logging.New(stderr, cfg.LoggingLevel())); err != nil {
-		logger.Error("Component failed", "component", component, "error", err)
+	writer, err := logging.Open(cfg.LoggingStateDir(), component, cfg.LoggingPolicy())
+	if err != nil {
+		logger.Error("Logging initialization failed", "error", err)
+		return 1
+	}
+	defer writer.Close()
+	runtimeLogger := logging.New(writer, cfg.LoggingLevel())
+	previous := slog.Default()
+	slog.SetDefault(runtimeLogger)
+	defer slog.SetDefault(previous)
+	logCtx, cancelLog := context.WithCancel(ctx)
+	logDone := make(chan struct{})
+	go func() { defer close(logDone); writer.Run(logCtx) }()
+	defer func() { cancelLog(); <-logDone }()
+	if err := app.Run(ctx, cfg, runtimeLogger); err != nil {
+		runtimeLogger.Error("Component failed", "component", component, "error", err)
 		return 1
 	}
 	return 0

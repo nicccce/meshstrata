@@ -1,13 +1,96 @@
 # Meshstrata
 
-Meshstrata is a distributed proxy management project. This repository currently
-provides a **local development foundation**: an independent Go Controller and
-Agent, SQLite migrations, shared v1 contracts, a transactional task ledger foundation,
-and an embedded Vue workspace.
+Meshstrata is a distributed proxy management project with a Go Controller and
+Agent, SQLite state, an embedded Vue management UI, authenticated node enrollment
+and mTLS control. The current local RC supports reviewed node setup, route
+publication, complete HTTPS subscriptions, native Mihomo forwarding and revocation.
 
-I01 implements explicit HTTPS authentication, encrypted CA/node enrollment and
-mTLS control. Proxy publication, subscriptions and production installation remain
-unimplemented; the Mihomo adapter has isolated opt-in compatibility tests. An Agent health response only confirms the local Agent process.
+## 当前本地交付入口
+
+当前为 **Linux amd64 本地 RC**，不是全量 v1 或对外生产发布。管理员按目标选择入口；
+`run` 前台进程不等于安装了正式系统服务。以下组合已在 Ubuntu/systemd 与
+Alpine/OpenRC 的共享内核隔离系统内验收；本批候选的待验状态单列。普通服务运行无需
+Go、Node.js、Python 或 OpenSSL CLI。
+
+| 管理员操作 | 固定版本/组合 | 操作说明与实际证据 |
+| --- | --- | --- |
+| 新装独立节点 | B16 `meshstrata-b16-local-rc1` | [Node 安装、独立信任、页面 setup 输入与恢复](documents/deployment/B16-RC.md)；[两平台正式 Node 服务结果](scripts/integration/b16service/RESULT.md) |
+| 新装 Controller-only / both | B17 `controller-service-v1` 增量 + 固定 B16 RC1 | [Controller/both 正式服务安装与独立生命周期](documents/deployment/B17-controller-service.md)；[两平台最终结果](scripts/integration/b17service/FINAL.md)。both 须完成 Controller 与 Node 两步，缺节点输入的退出3尚未完成 |
+| 新装含持续出口恢复修复的 Controller / both（本批候选） | `egress-service-profile-v1` + 已验补丁 Controller + 原 B16 Node/Recovery | [固定组合安装、冷备与空目标恢复](documents/deployment/CORE-EGRESS-DEPLOY.md)；[独立交付结果](scripts/integration/coredeploy/RESULT.md)。Ubuntu 安装/综合恢复通过，Alpine OpenRC 状态分歧阻塞整体签收；不支持旧 B17 原位升级 |
+| 原安装器受管的独立 RC4/Q1B Node 升级至 B16、按事务回退 | `node-rc4-b16-static-v6-r1` + 原 RC4 与 B16 完整目录 | [离线升级、冷备、resume/rollback 与信任指纹](documents/deployment/CORE-UPGRADE.md)；[独立最终结果](scripts/integration/coreupgrade/STATIC-V6-R1-RESULT.md) |
+| 加密冷备与空目标恢复 | B18 工具按归档的原版本/profile 使用 | [恢复范围与密钥分管](documents/deployment/B18-recovery.md)、[B16 与 RC4 两条恢复路径](documents/deployment/B16-RC.md)、[RC4 组合说明](documents/deployment/LOCAL-RC.md)。不能换清单/工具把旧快照当新版本恢复 |
+
+新装节点的报告接受和 health 成功后，还须在页面明确 apply 并取得当前 ready；本地健康、
+控制连通与真实业务转发分别核对。
+
+v6-r1 的两平台都完成真实 **upgrade、服务重启、rollback**，原身份/批准配置/已发布线路
+保留，初始备份之后新撤销的身份在回退后仍被拒绝。**只有 Alpine** 做过真实部分切换
+SIGKILL 后的正式 `resume --finish new`；没有把它写成 Ubuntu 也跑过的中断矩阵。
+升级范围不包括 Controller、整套 both、B17 固定节点成员、跨 schema/runtime 迁移或
+无本次事务的任意降级。包内存在 Controller CLI 不会扩大该范围。
+
+### 本机离线产物与核验
+
+以下 `.local/` 位置是本工作机的离线交付缓存，Git 忽略这些产物；不是公开下载链接。
+通过批准的离线介质取得相同归档，先从独立审核渠道认可摘要、公钥和入口，再在管理员
+独占的新版本目录解包。不要覆盖健康实例或替换原冻结目录中的文件。
+
+| 本机归档（相对仓库根） | SHA256 |
+| --- | --- |
+| `.local/b16rc-delivery/meshstrata-b16-local-rc1.tar.gz` | `48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e` |
+| `.local/b17-release/controller-service-v1.tar.gz` | `4f9179499b4180b58c2e01a6619efaeb212488da7af546ce4a6c7bb35264afe1` |
+| `.local/core-upgrade-release/node-rc4-b16-static-v6-r1.tar.gz` | `b1eb8db22b06e35f29809f226878085bbc803d12dc827bcd030b81592ede3dbf` |
+| `.local/localrc-delivery/meshstrata-local-rc4.tar.gz`（旧安装/旧恢复及升级输入） | `d7c93de8ee4231bf7a61e903c570ac861a35280f2fd0d60402d58f956211e597` |
+
+从本机仓库根运行 `sha256sum` 核对上表对应归档。摘要核对后还须执行原入口验签；
+例如已解包 B16 的只读核验（公钥/入口指纹须先独立认可）：
+
+```sh
+B16="$PWD/.local/b16rc-delivery/meshstrata-b16-local-rc1"
+printf '%s  %s\n' d46d52d449ec2036b2a97fcf8cf66f81cb20f63a66820617b75319c426b98efc "$B16/rc.sh" | sha256sum -c -
+sh "$B16/rc.sh" --trust-key "$B16/review-key.pub" \
+  --trust-key-sha256 9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678 \
+  --verifier-sha256 01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2 verify
+```
+
+本机完整公开参数与 argv 索引分别是 `.local/b16-rc-handoff.json`、
+`.local/b17-controller-service-handoff.json`、`.local/core-upgrade-handoff.json`；它们用于
+查路径和指纹，验收状态以上面链接的独立最终报告为准。
+其余入口/角色和恢复绑定按上表指南执行。随包公钥不能建立自身信任；本地审核签名
+也不等于生产签名授权。冻结包内说明记录打包时状态，当前签收结论以相应独立最终结果
+为准，包及旧报告不重写。
+
+本批小增量在本机 `/tmp/meshstrata-egress-deploy-delivery/egress-service-profile-v1.tar.gz`，
+SHA256 为 `454f93338d81da904fde0ff345752c45873ab2723948348fdb7ec277f16fd9fb`；
+实际公开 argv、三方签名与恢复 profile 在 `.local/core-egress-deploy-handoff.json`。
+它引用原包和补丁 Controller，不把它们复制进小包；Ubuntu 部署/综合恢复已过，
+Alpine OpenRC 服务状态分歧仍待定位，恢复后使用同 UID 普通 CLI。
+
+### 已验范围与外部待验
+
+当前证据使用真实 Controller/Agent、SQLite、系统服务、锁定 Mihomo v1.19.33 和正常
+HTTPS/mTLS API；[正式 UI 双节点旅程](scripts/integration/i04journey/FINAL.md)、升级结果
+与 [DNS 专项结果](scripts/integration/coredns/RESULT.md)分别记录各自实际步骤。此前 UI/
+升级客户端采用 TUN off 和独占 hosts 映射；新增 DNS 专项在本地受控隔离网络中实际
+加载**未改写的完整原订阅默认 TUN**，验证代理域名 bootstrap、fake-IP 业务 HTTPS 经
+出口 Target DNS 解析、数值 IPv4 HTTPS DoH 的 TXT 查询、SERVFAIL/TLS 失败无明文回落，
+以及默认业务 UDP 被拒绝。它不等于业务 UDP 传输能力通过。
+
+**域名形式业务 DoH 上游在正式订阅输入阶段即被拒绝**，未生成配置或运行其引导阶段；
+这符合 [B07 既定数值 DNS/HTTPS 上游约束](documents/backend-delivery/B07.md)，不新增
+域名 DoH 能力。已验仍为单宿主共享内核的自有隔离系统；独立主机 T04、实际国内/
+公网/NAT、正常外部 DNS 路径以及更广 OS/客户端 TUN、IPv6、业务 UDP 覆盖仍需另验。
+Node 升级回退与最新撤销保留通过，也不代替持续出口故障后的原删除/cleanup 意向恢复
+门槛；本轮 B16 定向实测确认已 applied 失败后仅恢复出口仍有 cleanup 卡点，
+[Controller 最小修复候选](documents/backend-delivery/CORE-EGRESS-RECOVERY.md)已完成组件回归及
+[独立连续恢复专项](scripts/integration/coreegress/RETEST-RESULT.md)：仅恢复原出口后
+22.826580 秒内原意向确认并实际释放端口。[管理员部署/按版本恢复入口](documents/deployment/CORE-EGRESS-DEPLOY.md)
+已形成小型签名候选：Ubuntu 部署/综合恢复已过，Alpine 状态分歧阻塞整体签收，
+不把业务专项写成全平台已部署签收。
+历史未闭合项继续按 [D07](documents/backend-delivery/D07.md)、
+[T03-R06](documents/backend-delivery/T03-R06.md)及
+[范围与历史待验项](documents/backend-delivery/v1-core范围建议.md)保留，旧 fail 不追认 pass。
+以下继续保留源码构建、开发和手工 CLI 用法；历史阶段章节会标明其时点。
 
 ## Requirements
 
@@ -68,12 +151,12 @@ The Vite server at <http://127.0.0.1:5173> supports frontend hot reload and prox
 `/api`, `/healthz`, and `/readyz` to Controller at `127.0.0.1:8443`.
 If the Controller address changes, update the Vite proxy accordingly.
 
-The frontend now opens an offline **Prototype · Demo data** workspace with hash
-URLs, Overview/Nodes/Routes/Client Config/Activity navigation, and Settings at the
-bottom of the sidebar. All P01–P10 modules now provide layouts, navigation,
-forms, saved drafts and bounded local workflow simulations.
-Controller information is available only through the optional query button in
-Settings; opening or refreshing any page makes no business API/probe request.
+The normal frontend opens the live session/login flow and uses authenticated APIs
+for the delivered node, route, subscription and activity workflows. A user can
+explicitly enter the separate **Prototype · Demo data** workspace from login;
+Demo data and simulations do not become live resources. The loopback HTTP
+configuration above is a development example: management workflows need the
+secure HTTPS/admin setup described in the deployment guides.
 
 For frontend-only work (Controller optional):
 
@@ -83,7 +166,8 @@ npm --prefix controller/web run dev
 bash controller/web/scripts/check-pages.sh
 ```
 
-Open `http://127.0.0.1:5173/#/overview`. Demo Controls in the footer provide six
+Open `http://127.0.0.1:5173/#/overview`. After explicitly entering Demo, the footer
+Demo Controls provide six
 repeatable scenarios and Reset Demo. The route wizard leads through exit, paths,
 options and release review; subscriptions can visit the rule editor and return
 with their draft intact. Explicitly saved drafts survive refresh; secrets stay
@@ -92,7 +176,8 @@ in memory. English and Simplified Chinese resources live in each feature's
 **Settings → General → Interface language**; it applies immediately and survives
 refresh and Reset Demo. Without a saved choice, the browser language is used.
 See the [frontend contract](controller/web/FRONTEND_CONTRACT.md) and
-[integration acceptance record](documents/frontend-delivery/集成验收.md) before wiring APIs.
+[integration acceptance record](documents/frontend-delivery/集成验收.md) for the
+original prototype contract and its delivery history; current live delivery is linked above.
 
 ## Configuration and local state
 
@@ -108,9 +193,11 @@ paths inside a configuration file.
 | `listen_address` | `127.0.0.1:8443` | Not supported |
 
 Log levels use Go slog syntax (`debug`, `info`, `warn`, `error`, optionally with a
-numeric offset). Logs are English JSON on stderr. The development examples use
-`info` so startup and shutdown are visible. No file logging or production log
-rotation is configured in this milestone.
+numeric offset). Ordinary Controller/Agent run writes English JSON to the private
+`<state_dir>/logs` stream. B16 defaults per component are 5 MiB/file, 4 files,
+20 MiB total and 7 days; startup/CLI diagnostics can still use stderr. The development
+examples use `info`. See [bounded logging](documents/deployment/B16-logging.md)
+for policy fields, rotation and degraded/dropped status.
 
 Without `secure`, Controller supports HTTP on literal loopback IPs only and
 exposes no authentication/node write routes or 9443. Explicit secure mode below
@@ -119,12 +206,11 @@ enables HTTPS management and an independent node TLS listener.
 State directories have mode `0700`. Controller stores `controller.db` using WAL,
 foreign keys, a 5-second busy timeout, and one SQL connection. Versioned embedded
 migrations run transactionally before HTTP starts. Migration 001 retains instance
-metadata; incremental migration 002 adds relational
-nodes, DNS/route/egress revisions, listeners/ports/references, rules/DomainSets,
-subscriptions/isolated entries, credential references, task/node evidence, measurements,
-events and settings. The instance ID survives upgrades and restarts. Migrations003–005 add authentication and node identity persistence. Credential
-encryption/authentication are available only in secure mode; business execution
-remains future work.
+metadata; migrations 002–012 add authentication, node identity, approved preparation,
+routes/rules, subscriptions, credential references, task/evidence and durable business
+intent. The instance ID persists with its state directory across restarts; this is
+not a Controller/schema upgrade guarantee. Credential encryption/authentication
+and the delivered V2 business workflows require explicit secure mode.
 
 Agent serves health only on `<state_dir>/health.sock` with mode `0600`.
 Advisory locks prevent duplicate processes using the same component state. Agent
@@ -188,29 +274,33 @@ fails with `WEB_ASSETS_MISSING`; use `make build` or `make dev-controller` first
 - [Frontend implementation tasks](documents/Meshstrata_前端实施任务_v1.0.md).
 - [Development log and technical decisions](documents/Meshstrata_开发日志.md).
 
-## B00 contracts and delivery boundary
+## Historical B00 contracts and delivery boundary
 
 The [v1 contract](controller/api/CONTRACT.md), [OpenAPI](controller/api/openapi.json),
 [control message schema](controller/api/control.schema.json) and shared Go types in
-`internal/domain`, `internal/control` and `internal/platform` define the next stages.
-Reserved operations remain unregistered. The new frontend adapters in
-`controller/web/src/data` are inert and are not imported by pages; the existing
-prototype and explicit system query remain unchanged.
+`internal/domain`, `internal/control` and `internal/platform` record the contract
+foundation. At B00, the frontend adapters were inert and
+business operations were reserved; current live workflows and supported deployment
+roles are described at the top of this README. Deliberately deferred capabilities
+remain outside the local RC acceptance scope.
 
 The formal deployment target includes Ubuntu/systemd and Alpine/OpenRC for all
-three roles and optional independent frps/frpc. Production service adapters and
-installers are planned for B17, with real two-platform acceptance in T07; they are
-not implemented by B00. Servers will run precompiled binaries without Go/Node.js.
-Static/musl compatibility of Meshstrata and pinned external binaries must be verified.
+three roles and optional independent frps/frpc. B00 itself did not implement service
+adapters or installers. The current B16 Node
+and B17 Controller/both entries have since passed the local two-platform checks
+linked above, with precompiled binaries and the fixed Mihomo. Optional frp and the
+complete external T07/platform matrix are not implied by that local acceptance.
 See the [complete stage plan](documents/Meshstrata_剩余开发流程_v1.0.md) and
 [B00 evidence](documents/backend-delivery/B00.md).
 
-## Stage 1 secure runtime (I01)
+## Historical Stage 1 secure runtime (I01): manual control-only setup
 
 Authentication, encrypted Controller credentials/CA, node enrollment, renewal and
-mTLS WebSocket control are now implemented in **explicit secure mode**. The offline
-frontend remains a prototype; use the API/CLI below. Publication, local expiry,
-subscriptions, Reverse and production installers remain later stages.
+mTLS WebSocket control were introduced in **explicit secure mode** at I01. The
+following manual control-only CLI example remains useful for development and
+protocol checks. I01's prototype-only/publication-not-yet-implemented boundary is
+historical; current publication, subscriptions and installation are linked above.
+Reverse/frp and other deferred capabilities are not enabled by these examples.
 
 Prepare a Controller JSON with an absolute `state_dir`, `listen_address`, and:
 

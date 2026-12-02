@@ -1,0 +1,31 @@
+[Unit]
+Description=Meshstrata dedicated Controller
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=meshstrata-controller
+Group=meshstrata-controller
+WorkingDirectory=/var/lib/meshstrata-controller
+ExecStart=/opt/meshstrata-controller/meshstrata-controller run -config /etc/meshstrata-controller/controller.json
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillMode=control-group
+UMask=0077
+StandardOutput=null
+StandardError=null
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/meshstrata-controller
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

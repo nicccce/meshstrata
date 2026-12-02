@@ -1,0 +1,215 @@
+{
+  "result": "pass",
+  "date": "2026-11-29 Asia/Shanghai",
+  "scope": "composite ordinary UI acceptance: reuse explicitly verified run5 ready selection/publication prefix; corrected Controller resumes existing published route through real sidebar, subscription, clipboard, anonymous HTTPS and native two-node client forwarding",
+  "artifact": {
+    "index_sha256": "a283e84fd796f4d5d4e85b9d333462a0c3d2e57f2541e3ed6dacfa14f7bacee3",
+    "dist": "/root/meshstrata/controller/internal/webui/dist",
+    "controller": "/root/meshstrata/.local/i04-nav/meshstrata-controller",
+    "controller_sha256": "dd502fdddf41525da5c426cc0bff5d99db781c43cf31ca0e48469d22ca8c7319",
+    "backend_source_sha256": "8f914b79d4c22747d8758915229aaba7b619e9662569642fe7fecfabc97c11b3",
+    "observed_backend_inputs_sha256": "8f914b79d4c22747d8758915229aaba7b619e9662569642fe7fecfabc97c11b3",
+    "frontend_manifest_sha256": "5df2b24d727543f8975546295de04765992e3623d8d812ac5876ceaa1d569884",
+    "declared_frontend_manifest_sha256": "5df2b24d727543f8975546295de04765992e3623d8d812ac5876ceaa1d569884",
+    "build_fingerprint_sha256": "b8f977292f1c7e15601d6a45e5bf2060dd4c78813088dfbd9fe2bf31519b00c9",
+    "build": "explicit delivered stable Controller; binary and entire frontend manifest verified; no rebuild"
+  },
+  "cli_versions": {
+    "controller": {
+      "component": "controller",
+      "version": "i04-nav-namespace",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree",
+      "build_time": "unknown"
+    },
+    "agent": {
+      "component": "agent",
+      "version": "i04q1a-5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "build_time": "2026-11-27T06:34:49Z"
+    }
+  },
+  "binary_sha256": {
+    "controller": "dd502fdddf41525da5c426cc0bff5d99db781c43cf31ca0e48469d22ca8c7319",
+    "agent": "6509cc5618e42994fc8c2c3ba7fba0da307be9bcfcf5b1fbc2454d9c0a0af401"
+  },
+  "proof_correspondence": [
+    {
+      "step": "normal administrator UI login",
+      "source": "resume2/browser-result.json",
+      "check": "ui_normal_live_login_session_capabilities"
+    },
+    {
+      "step": "select ingress and exit from actual current ready public records",
+      "source": "run5/browser-result.json",
+      "check": "ui_two_current_ready_nodes_selected_ingress_then_exit_public_pins"
+    },
+    {
+      "step": "Node Default creation, route save/validate/publish, both nodes Applied and Verified, published Pin readback",
+      "source": "run5/browser-result.json",
+      "check": "ui_route_draft_validation_publication_two_nodes_applied_verified"
+    },
+    {
+      "step": "ordinary Agent recovery and current published route re-read via UI",
+      "source": "resume2/result.json",
+      "check": "ui_existing_published_route_readback_reuses_run5_two_node_publication"
+    },
+    {
+      "step": "mandatory visible sidebar Subscriptions navigation",
+      "source": "resume2/navigation-observation.json",
+      "before": "#/routes/<published-route-id>/edit",
+      "after": "#/client-config/subscriptions",
+      "visible_heading": "Subscriptions",
+      "direct_url_or_refresh_or_api_write_bypass": false
+    },
+    {
+      "step": "confirmed default profile and actual subscription creation",
+      "source": "resume2/browser-result.json",
+      "check": "ui_confirmed_default_rule_profile_and_subscription_create_confirmed"
+    },
+    {
+      "step": "explicit Copy URL and real clipboard equality, no DOM/storage retention",
+      "source": "resume2/browser-result.json",
+      "check": "ui_real_clipboard_https_url_matches_copy_response_no_page_or_storage_retention"
+    },
+    {
+      "step": "anonymous CA-validated complete HTTPS subscription download using actual clipboard",
+      "source": "resume2/result.json",
+      "details": {
+        "bytes": 1506,
+        "sha256": "1a40074c5ab5b8638b2e89b5082fb95b4c44499b4abded84f6cf74c0224e70d0",
+        "status": 200,
+        "anonymous_no_admin_cookies": true,
+        "ca_validated": true,
+        "original_default_tun": true,
+        "original_default_tun_syntax_checked": true,
+        "actual_mode": "TUN off; explicit loopback HTTP proxy; client hosts test.local=127.0.0.1",
+        "expected_body_sha256": "0a4a02c6ea6d436de9be305fdac94c1d32f887d6a2218ccfa29af0bed62ab7a2"
+      }
+    },
+    {
+      "step": "native fixed Mihomo forwarding and per-node interruption/recovery",
+      "source": "resume2/result.json",
+      "checks": [
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "locked_mihomo_two_reality_vision_hops_expected_controlled_response",
+        "node0_normal_stop_runtime_breaks_actual_forwarding",
+        "node0_ordinary_restart_restores_expected_response",
+        "node1_normal_stop_runtime_breaks_actual_forwarding",
+        "node1_ordinary_restart_restores_expected_response"
+      ]
+    }
+  ],
+  "prior_failure_preserved": {
+    "run": "run5",
+    "result": "fail",
+    "first_failure": "ui_subscription_entry",
+    "verified_prefix": [
+      "ui_normal_live_login_session_capabilities",
+      "ui_two_current_ready_nodes_selected_ingress_then_exit_public_pins",
+      "ui_explicit_controlled_test_local_destination_confirmation",
+      "ui_node_default_target_and_exact_dns_match_policy",
+      "ui_route_draft_validation_publication_two_nodes_applied_verified"
+    ]
+  },
+  "browser": {
+    "served_asset_requests": 38,
+    "all_status200_and_bytes_match_manifest": true,
+    "page_errors": [],
+    "console_category_counts": {
+      "other": 1
+    },
+    "navigation_failure_categories": []
+  },
+  "checks": [
+    "updated_combined_controller_served_index_verified",
+    "ordinary_restart_reuses_two_own_agent_identities_and_forwarding_checkpoints",
+    "ui_normal_live_login_session_capabilities",
+    "ui_existing_published_route_readback_reuses_run5_two_node_publication",
+    "ui_confirmed_default_rule_profile_and_subscription_create_confirmed",
+    "ui_real_clipboard_https_url_matches_copy_response_no_page_or_storage_retention",
+    "production_browser_no_page_errors",
+    "actual_ui_clipboard_anonymous_https_full_subscription_download",
+    "pinned_mihomo_isolated_tcp_actual_request",
+    "locked_mihomo_two_reality_vision_hops_expected_controlled_response",
+    "node0_normal_stop_runtime_breaks_actual_forwarding",
+    "node0_ordinary_restart_restores_expected_response",
+    "node1_normal_stop_runtime_breaks_actual_forwarding",
+    "node1_ordinary_restart_restores_expected_response"
+  ],
+  "download": {
+    "bytes": 1506,
+    "sha256": "1a40074c5ab5b8638b2e89b5082fb95b4c44499b4abded84f6cf74c0224e70d0",
+    "status": 200,
+    "anonymous_no_admin_cookies": true,
+    "ca_validated": true,
+    "original_default_tun": true,
+    "original_default_tun_syntax_checked": true,
+    "actual_mode": "TUN off; explicit loopback HTTP proxy; client hosts test.local=127.0.0.1",
+    "expected_body_sha256": "0a4a02c6ea6d436de9be305fdac94c1d32f887d6a2218ccfa29af0bed62ab7a2"
+  },
+  "mihomo": {
+    "version": "Mihomo Meta v1.19.33 linux amd64 with go1.26.10 Wed Oct 21 16:39:55 UTC 2026",
+    "sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+    "both_agent_kernel_hashes_match": true,
+    "actual_mode": "TUN off; explicit loopback HTTP proxy; client hosts test.local=127.0.0.1",
+    "default_tun_syntax_checked": true,
+    "host_network_changed": false,
+    "os_tun_or_real_domestic_network_proven": false
+  },
+  "causal_mapping": {
+    "node0": "ingress",
+    "node1": "exit"
+  },
+  "tls_fixture": {
+    "reason": "prior one-day test certificates expired before this resumed acceptance",
+    "keys_reused": true,
+    "certificates": "new run only; seven days"
+  },
+  "directed_fixture_retry": {
+    "run": "resume1",
+    "result": "preflight copy failure before any process start",
+    "reason": "leftover stopped Unix socket is not a copyable persistent-state file",
+    "correction": "skip socket inodes only; original files and failure retained; new directory resume2"
+  },
+  "cleanup": {
+    "owned_processes_and_runtime_stopped": true,
+    "controlled_servers_closed": true,
+    "business_cleanup_receipts_or_port_release_not_claimed": true
+  },
+  "log_scan": {
+    "files": 15,
+    "patterns": 54,
+    "findings": []
+  },
+  "private_evidence": ".local/i04journey/resume2",
+  "evidence_sha256": {
+    ".local/i04journey/run5/result.json": "28f0eb5e696db18a6201e78503a9e2728e4816d33a9372b84257501042841fa8",
+    ".local/i04journey/run5/browser-result.json": "c2aedb2ff3c09c2ac9e420b9b2e8afff4df57000cb087f133788f15001424e70",
+    ".local/i04journey/resume2/result.json": "39bf410da66ebc35c774ebbafb05f53d7ab3117ce752b0216fe32b12391f320c",
+    ".local/i04journey/resume2/browser-result.json": "5566959b7026318241554399ce66079ef4d20fdb1ca36e17682f4c2a7521af92",
+    ".local/i04journey/resume2/navigation-observation.json": "f9f5c05b29a8a7b878ffeede8b3fbfedbb7fa067f787fc55cf21d99ab40f71de",
+    ".local/i04-batch1-nav-handoff": "32f180a8f7abe87e749ba501297155d5908a06983a92982b85f8e50ea57142f1",
+    ".local/i04-batch1-ui-ready": "f9d973a93e74bebb1ad031f0e7ebfcd66ac02d1c737d2c72f193a7a9a0a877a6"
+  },
+  "fixture_sha256": {
+    "scripts/integration/i04journey/resume.py": "92a12de0cac8eaed76ae51734ed0e4c4ac8581a4421c02aecfea047cefb5b2b4",
+    "scripts/integration/i04journey/browser.mjs": "c856f9bbb678cd537e14aa97f4e9bc03683308e15cc8ad99578d90afb0019242",
+    "scripts/integration/i04journey/navigation.mjs": "19c555cb23802af1f5e7736bd5f496dca330197cb014559574e4ecad30b8beee",
+    "scripts/integration/i04journey/artifact.py": "25199ead84b9193ca440dd24bedf14851223b4c7267ab5ffc3496bc443bb8120",
+    "scripts/integration/i04journey/local.py": "350889eb40fc7bc8e5c772dd2b4bdf92a1210d974992591fda507d4be7d2d119",
+    "scripts/integration/i04q1a/local.py": "620f5194084d36ce650833bf0e8527039315ca38fec6fc5b8028451a58a30ad7",
+    "scripts/integration/i03c/local.py": "2d6797b4d86896929c64aa650fad2ed61a211a12f4dc3a32e6439ebf9bb37f1e"
+  },
+  "no_product_files_modified_by_acceptance": true,
+  "no_staging_commit_or_push": true,
+  "public_secret_scan": {
+    "public_files": 15,
+    "patterns": 387,
+    "public_findings": [],
+    "new_logs": 7,
+    "new_log_findings": [],
+    "trailing_whitespace": [],
+    "python_syntax": "pass"
+  },
+  "public_secret_scan_private_file": ".local/i04journey/final-public-scan.json"
+}

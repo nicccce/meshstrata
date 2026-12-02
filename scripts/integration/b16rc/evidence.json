@@ -1,0 +1,482 @@
+{
+  "status": "local_assembly_and_recovery_smoke_pass_platform_separate",
+  "date": "2026-11-30T14:43:07.778240+00:00",
+  "handoff": {
+    "archive": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1.tar.gz",
+    "archive_bytes": 76779308,
+    "archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+    "assembly_recovery_smoke": "pass",
+    "bootstrap_sha256": "d46d52d449ec2036b2a97fcf8cf66f81cb20f63a66820617b75319c426b98efc",
+    "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+    "commands": {
+      "controller": [
+        "sh",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/rc.sh",
+        "--trust-key",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/review-key.pub",
+        "--trust-key-sha256",
+        "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "--verifier-sha256",
+        "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2",
+        "controller",
+        "run",
+        "-config",
+        "/private/controller.json"
+      ],
+      "installer_verify_only": [
+        "sh",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/rc.sh",
+        "--trust-key",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/review-key.pub",
+        "--trust-key-sha256",
+        "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "--verifier-sha256",
+        "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2",
+        "installer",
+        "--verify-only"
+      ],
+      "new_backup": [
+        "sh",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/rc.sh",
+        "--trust-key",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/review-key.pub",
+        "--trust-key-sha256",
+        "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "--verifier-sha256",
+        "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2",
+        "recovery",
+        "backup",
+        "-config",
+        "/private/controller.json",
+        "-key-file",
+        "/separate-keys/recovery.key",
+        "-output",
+        "/private-backups/controller.msb",
+        "-ack-services-stopped"
+      ],
+      "new_restore": [
+        "sh",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/rc.sh",
+        "--trust-key",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/review-key.pub",
+        "--trust-key-sha256",
+        "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "--verifier-sha256",
+        "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2",
+        "recovery",
+        "restore",
+        "-input",
+        "/private-backups/controller.msb",
+        "-key-file",
+        "/separate-keys/recovery.key",
+        "-target",
+        "/private/new-controller",
+        "-ack-snapshot-boundary"
+      ],
+      "node_install_public": [
+        "sh",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/rc.sh",
+        "--trust-key",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/review-key.pub",
+        "--trust-key-sha256",
+        "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "--verifier-sha256",
+        "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2",
+        "installer",
+        "--controller",
+        "https://CONTROL_HOST:PORT",
+        "--ca-file",
+        "/media/trusted/control-ca.pem",
+        "--ca-fingerprint",
+        "APPROVED_CA_DER_SHA256",
+        "--api-endpoint",
+        "API_IP:PORT",
+        "--protect-endpoint",
+        "MESH_IP:PORT",
+        "--input-stdin"
+      ],
+      "verify": [
+        "sh",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/rc.sh",
+        "--trust-key",
+        "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/review-key.pub",
+        "--trust-key-sha256",
+        "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "--verifier-sha256",
+        "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2",
+        "verify"
+      ],
+      "old_rc4_restore": [
+        "sh",
+        "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4/rc.sh",
+        "--trust-key",
+        "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4/review-key.pub",
+        "--trust-key-sha256",
+        "f7da1267d018ab00eb634d602c094e7b8ca5c04f3a757f53f98996422efafc5b",
+        "--verifier-sha256",
+        "9edf996149c476cdea28da9e0197d3f539eeec469d12502dcc82f3803eae83f5",
+        "recovery",
+        "restore",
+        "-input",
+        "/private-backups/rc4-snapshot.msb",
+        "-key-file",
+        "/separate-keys/rc4-recovery.key",
+        "-target",
+        "/private/rc4-new-target",
+        "-ack-snapshot-boundary",
+        "-ack-original-node-paths"
+      ]
+    },
+    "directory": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1",
+    "manifest": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/RC.json",
+    "manifest_sha256": "9058f8cc8fe327024ce89a2feab8818e516de2e7b0b1bb527834f2e83b89697f",
+    "no_inplace_upgrade": true,
+    "node_install_stdin": "page-generated meshstrata.setup.v1 input incl existing plan/enrollment_token; 0700/0600 local file or restricted pipe; never argv/env; explicit APPROVE",
+    "node_package_sha256sums_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+    "old_rc4_directory": "/root/meshstrata/.local/localrc-delivery/meshstrata-local-rc4",
+    "platform_acceptance": "separate session; pending",
+    "production_trust": false,
+    "public_key": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/review-key.pub",
+    "public_key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+    "raw_bootstrap_independent_pins": {
+      "installer_sha256": "dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad",
+      "key_file_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678"
+    },
+    "recovery_manifest_sha256": "48f63fdc4ec3d29ba155d80a8819a18733f1b46adb55133b174651b5c0b9b7a4",
+    "roles": {
+      "agent": {
+        "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-agent",
+        "sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87"
+      },
+      "controller": {
+        "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-controller",
+        "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+      },
+      "installer": {
+        "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-installer",
+        "sha256": "dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad"
+      },
+      "recovery": {
+        "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/recovery/meshstrata-recovery",
+        "sha256": "e3eeefac70b1e6ebb73c1441c8da071751d01816f7fedd70f76bd8a21a2dcc21"
+      }
+    },
+    "sha256sums_sha256": "07aca483a620b652fb0d20d9c8224c0112deb547ca59e04ddc688fa0703d2177",
+    "source_digest": "4a4dd021056dc202efa40b1c01c79fb65e67e0a51219fa0bcf55a7c4186fe477",
+    "status": "assembly_verified_local_candidate_platform_acceptance_separate",
+    "templates": {
+      "meshstrata-node.openrc": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+      "meshstrata-node.service": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c"
+    },
+    "ui_index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+    "ui_manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8",
+    "verifier_sha256": "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2",
+    "assembly_checks": {
+      "reproduce_checks": 11,
+      "smoke_checks": 10,
+      "runtime_mode": "actual distro root / shared kernel / root CLI / controlled loopback TCP, client TUN off / no init unit installation this round",
+      "elapsed_seconds": 220.984,
+      "result": "/root/meshstrata/.local/b16rc/work/smoke1/result.json",
+      "reproduce_result": "/root/meshstrata/.local/b16rc/reproduce-result.json"
+    }
+  },
+  "smoke": {
+    "result": "pass",
+    "failure": null,
+    "checks": [
+      "unpacked_ordinary_bootstrap_signatures_all_roles_original_manifests_and_installer_verify_only",
+      "ordinary_prepare_initialize_login_proc_exe_and_all_served_formal_ui_assets",
+      "same_rc_two_native_node_identities_current_observation_published_route_two_real_subscriptions_tcp",
+      "ordinary_revocation_confirmed_before_restore_point",
+      "combined_cold_archive_exact_original_node_manifest_plus_actual_ui_controller_role",
+      "old_rc4_entry_rejects_new_b16_backup_before_target_no_manifest_rebinding",
+      "ordinary_entry_empty_target_restore_exact_role_and_snapshot_binding",
+      "restored_ordinary_login_old_session_invalidated_same_node_private_identity_online_current_observation",
+      "restored_same_formal_ui_proc_exe_published_pin_kept_subscription_tcp_and_revoked_url_client_denied",
+      "new_log_policy_preserved_private_bounded_streams_recreated_health_ready_after_restore"
+    ],
+    "platform": "ubuntu",
+    "seconds": 220.984,
+    "timings_seconds": {
+      "verify": [
+        2.943
+      ],
+      "controller": [
+        3.143
+      ],
+      "agent": [
+        3.063
+      ],
+      "installer": [
+        4.776
+      ],
+      "recovery": [
+        4.911,
+        10.855,
+        9.747,
+        7.002
+      ]
+    },
+    "restore_points": {
+      "source_logging": [
+        {
+          "files": 1,
+          "bytes": 8865,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        },
+        {
+          "files": 1,
+          "bytes": 220,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        },
+        {
+          "files": 1,
+          "bytes": 632,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        }
+      ],
+      "backup": {
+        "action": "backup",
+        "backup_id": "dfc1d106d00147f22efa8f45765527fc",
+        "snapshot_at": "2026-11-30T14:38:20.739608579Z",
+        "archive_sha256": "2e25ee72fb38c0a4a2ff078c8166db0b55474fdc7086ba41275b86d29d8024c4",
+        "components": 3,
+        "elapsed_ms": 6224,
+        "admin_sessions_invalidated": false
+      },
+      "restore": {
+        "action": "restore",
+        "backup_id": "dfc1d106d00147f22efa8f45765527fc",
+        "snapshot_at": "2026-11-30T14:38:20.739608579Z",
+        "archive_sha256": "2e25ee72fb38c0a4a2ff078c8166db0b55474fdc7086ba41275b86d29d8024c4",
+        "components": 3,
+        "target": "/root/meshstrata/.local/b16rc/work/smoke1/restored",
+        "elapsed_ms": 2565,
+        "node_views": [
+          {
+            "node_id": "node_1aebbb4b84630efb500c8127b3bd68bf",
+            "image": "/root/meshstrata/.local/b16rc/work/smoke1/restored/agent-000/state",
+            "required_state_path": "/state/smoke1/a0"
+          },
+          {
+            "node_id": "node_682dad4ce83811c98982a2901dd2d4c6",
+            "image": "/root/meshstrata/.local/b16rc/work/smoke1/restored/agent-001/state",
+            "required_state_path": "/state/smoke1/a1"
+          }
+        ],
+        "admin_sessions_invalidated": true
+      },
+      "restored_before_start_logging": [
+        {
+          "files": 0,
+          "bytes": 0,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        },
+        {
+          "files": 0,
+          "bytes": 0,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        },
+        {
+          "files": 0,
+          "bytes": 0,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        }
+      ],
+      "restored_running_logging": [
+        {
+          "files": 1,
+          "bytes": 3396,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        },
+        {
+          "files": 1,
+          "bytes": 219,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        },
+        {
+          "files": 1,
+          "bytes": 220,
+          "policy": {
+            "log_file_bytes": 16384,
+            "log_files": 2,
+            "log_total_bytes": 32768,
+            "log_retention_seconds": 3600
+          }
+        }
+      ]
+    },
+    "actual_executables": [
+      {
+        "wrapper_pid": 134,
+        "product_pid": 150,
+        "proc_exe_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+      },
+      {
+        "wrapper_pid": 212,
+        "product_pid": 227,
+        "proc_exe_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87"
+      },
+      {
+        "wrapper_pid": 262,
+        "product_pid": 279,
+        "proc_exe_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87"
+      },
+      {
+        "wrapper_pid": 702,
+        "product_pid": 720,
+        "proc_exe_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+      },
+      {
+        "wrapper_pid": 728,
+        "product_pid": 743,
+        "proc_exe_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87"
+      },
+      {
+        "wrapper_pid": 783,
+        "product_pid": 798,
+        "proc_exe_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87"
+      }
+    ],
+    "served_ui": [
+      {
+        "assets": 715,
+        "index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+        "manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8"
+      },
+      {
+        "assets": 715,
+        "index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+        "manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8"
+      }
+    ],
+    "rc_index_sha256": "9058f8cc8fe327024ce89a2feab8818e516de2e7b0b1bb527834f2e83b89697f",
+    "artifact_archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.3 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+    "kernel": "7.0.0-38-generic",
+    "log_scan": {
+      "files": 24,
+      "patterns": 66,
+      "findings": []
+    },
+    "all_owned_products_stopped": true,
+    "boundary": "actual distro root / shared kernel / root CLI / controlled loopback TCP, client TUN off / no init unit installation this round"
+  },
+  "reproducibility": {
+    "result": "pass",
+    "checks": [
+      "verify",
+      "installer_verify_only",
+      "raw_page_command_structure_new_key_and_installer_hash_accepted",
+      "old_installer_fingerprint_refused_with_new_signed_package",
+      "locked_mihomo_exact_original_bytes",
+      "controller_byte_identical_static_rebuild_from_signed_frozen_source",
+      "agent_byte_identical_static_rebuild_from_signed_frozen_source",
+      "installer_byte_identical_static_rebuild_from_signed_frozen_source",
+      "recovery_byte_identical_static_rebuild_from_signed_frozen_source",
+      "only_changed_logging_config_command_and_backup_tests",
+      "outer_verifier_byte_identical_frozen_source_rebuild"
+    ],
+    "artifact_archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+    "source_digest": "4a4dd021056dc202efa40b1c01c79fb65e67e0a51219fa0bcf55a7c4186fe477"
+  },
+  "source_provenance": {
+    "b16_pinned_deltas": {
+      "agent/internal/agent/app.go": "7137b5c45625dc5dfe355031afb07b193c0fc01e668feacb4e20235e5744256d",
+      "agent/internal/runtime/log_sink_linux_test.go": "eb378fb617251b544f627633c92bf615ca819ab111462b24597d91aae3c30bad",
+      "controller/internal/controller/http.go": "04298a9f19d045bc035ae0d31cae09326b4fa2824920b0b4d6e5a61b911be912",
+      "installer/templates/meshstrata-node.openrc": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+      "installer/templates/meshstrata-node.service": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+      "internal/command/command.go": "2070c69581b1b40e9d0f92688d5dab640ae1c6c145bc2cb8d6b3c1bcf05e41af",
+      "internal/command/command_test.go": "2b8dd5c765e66a4b2cbacbaa3c9328af81b7abbdb6d64cb0500e589b4816822b",
+      "internal/config/config.go": "6fc79d5f7a04904e2378bc348ea17def110863af6e40bf019244d13ff065b5ea",
+      "internal/config/config_test.go": "98cab12a05d4389ebad52d3d0edede546b061af7288f6a23a16ee7a8ac40c9cd",
+      "internal/logging/logging.go": "086615ce7f4b921851bec09517a88f5fc0a087b24353199e05809bf99e64f875",
+      "internal/logging/logging_test.go": "c79bd70edeeef67cedc115f402caae0b86e9ab329e3e573f5118609dcd9b6ef7",
+      "internal/logging/rotate.go": "008024e05b97ee4f9c01e6412bc00ffc1c0bdcb3e337879db6a0ccc3623d72c0",
+      "internal/logging/rotate_test.go": "f65ee026fbeae5cd2290c1f2b6e9ef759b71fa4a26edf8c885681ace893637d3"
+    },
+    "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+    "base_rc4_archive_sha256": "d7c93de8ee4231bf7a61e903c570ac861a35280f2fd0d60402d58f956211e597",
+    "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.4a4dd021056dc202",
+    "build_time": "2026-11-30T14:32:27Z",
+    "env": "CGO0 linux/amd64 mod=readonly trimpath buildvcs=false; project locks/cache; no network",
+    "go_version": "go version go1.27.3 linux/amd64",
+    "own_recovery_delta": {
+      "controller/internal/backup/recovery.go": "5bfd2211628bb7659ee1cc7dfebb68fafe9b0b2e860deccfbd5ddb8c4b1d0fe2"
+    },
+    "source_digest": "4a4dd021056dc202efa40b1c01c79fb65e67e0a51219fa0bcf55a7c4186fe477",
+    "ui_manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8",
+    "version": "i04-b16-local-rc1"
+  },
+  "old_rc4_unchanged": true,
+  "duplicate_cleanup": {
+    "removed_only": "verified duplicate old RC4 unpack scratch",
+    "retained": [
+      "original RC4 directory/archive/public pins/signatures/evidence/all private source/recovered state"
+    ],
+    "recreate_if_needed": "extract exact d7c93de8 archive into .local/localrc/unpacked again; no data or identity regenerated"
+  },
+  "no_inplace_upgrade": true,
+  "no_host_service_install": true,
+  "no_push_or_external_publish": true,
+  "public_scan": {
+    "result": "pass",
+    "public_files": 763,
+    "text_patterns": 56,
+    "binary_patterns": 6,
+    "findings": [],
+    "scope": "all B16 local RC package files and transfer archive, signed public review receipt, new delivery code/runbook/integration evidence; own generated key/private JSON patterns only; actual transient sessions/passwords/enrollment/URL values additionally scanned in-process per run"
+  },
+  "boundary": "one actual distro root/shared host kernel/root CLI/no systemd or OpenRC startup here; separate acceptance consumes exact immutable candidate",
+  "delivery_source_sha256": {
+    "scripts/release/package-b16-rc.py": "102c3c42141df727b46fefd2dbbec99d1b143a55bca13c4f7e7dce8db61e332b",
+    "scripts/integration/b16rc/smoke.py": "9d5388c3a4a7da0a6fadc3883f5837c3f5a54e92e8d91960393a33d89f26648a",
+    "scripts/integration/b16rc/isolate.sh": "525b0ae2965a1c72e618a6952d75ab0373795557ba05739e0b46c93c9f70ef11",
+    "scripts/integration/b16rc/reproduce.py": "830d62641244d695b35de197c63d1fbf99589052a98902bcf5b7bcda11ac8bcb",
+    "scripts/integration/b16rc/public_scan.py": "77c5a7071595e75c617d16a4b2ea9c6247c74e9b1d5800abdfbf366d09719a67",
+    "scripts/integration/b16rc/README.md": "7f5b8b64d24fd944843216e8a683b094c095a9d908d8f9366a16713ac85bf8d0",
+    "documents/deployment/B16-RC.md": "983c8de978394cbb5f83c99391b0b0082fa1ac00c263ccbb5d6fb55811015ebd",
+    "controller/internal/backup/recovery.go": "5bfd2211628bb7659ee1cc7dfebb68fafe9b0b2e860deccfbd5ddb8c4b1d0fe2"
+  }
+}

@@ -1,0 +1,869 @@
+{
+  "result": "pass",
+  "date": "2026-11-30 Asia/Shanghai",
+  "scope": "this second batch: two new UI-created nodes, exact UI-copied commands, real PTY approval, two distro formal services, UI report/apply/observe, newly published route/subscription, actual fixed client forwarding; no first-batch forwarding reused",
+  "ui_artifact": {
+    "controller_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016",
+    "index_html_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+    "frontend_manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8",
+    "backend_source_sha256": "8f914b79d4c22747d8758915229aaba7b619e9662569642fe7fecfabc97c11b3",
+    "build_fingerprint_sha256": "d3b9a0d38a1dd10860492dd3233b4e5c16c12f14a59fd634708b6867cb6afbf7"
+  },
+  "versions": {
+    "ui_controller": {
+      "component": "controller",
+      "version": "i04-b09-installer-hash",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.d3b9a0d38a1dd108",
+      "build_time": "2026-11-30T04:22:24Z"
+    },
+    "frozen_agent": {
+      "component": "agent",
+      "version": "i04-q1b-offline",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+      "build_time": "2026-11-29T15:24:15Z"
+    },
+    "frozen_controller": {
+      "component": "controller",
+      "version": "i04-q1b-offline",
+      "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+      "build_time": "2026-11-29T15:24:15Z"
+    }
+  },
+  "mihomo_version": "Mihomo Meta v1.19.33 linux amd64 with go1.26.10 Wed Oct 21 16:39:55 UTC 2026\nUse tags: with_gvisor",
+  "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+  "frozen_package": {
+    "archive_sha256": "5596cf243091f3529772020775c9ab07f4eff099243276a6451fd86ef9ce51f8",
+    "bootstrap_sha256": "9837e9f8b9ff772f808c8a00a3fd51f296ae58d8282c17957b3bb3bbb9514bb7",
+    "installer_sha256": "303ebb4fe1fb38d236d0540c9f9da8bf2bf0a9515cbb6cc7e109beb741be3a3d",
+    "approved_signer_key_sha256": "19b1d268fa2017621979f476748e920e37b4ef140fdddfa5d0a13bf612a77189",
+    "trust_source": "explicit independently approved fingerprints in .local/i04-batch2-installer-contract.md and coordinator handoff; package bytes do not self-authorize trust; local review key, not production release key"
+  },
+  "environments": {
+    "ubuntu": {
+      "os_release": "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.3 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+      "init_version": "systemd 255 (255.4-1ubuntu8.19)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n",
+      "pid": 852374,
+      "namespace_pid1_verified": true,
+      "clean_node_paths_and_account": true,
+      "openssl_present": true,
+      "network_namespace": "net:[4026532351]"
+    },
+    "alpine": {
+      "os_release": "NAME=\"Alpine Linux\"\nID=alpine\nVERSION_ID=3.22.2\nPRETTY_NAME=\"Alpine Linux v3.22\"\nHOME_URL=\"https://alpinelinux.org/\"\nBUG_REPORT_URL=\"https://gitlab.alpinelinux.org/alpine/aports/-/issues\"\n",
+      "init_version": "rc-service (OpenRC [DOCKER]) 0.62.6\n",
+      "pid": 852422,
+      "namespace_pid1_verified": true,
+      "clean_node_paths_and_account": true,
+      "openssl_present": false,
+      "network_namespace": "net:[4026532351]"
+    }
+  },
+  "environment_scope": "two clean distro roots, separate actual init/PID/mount/cgroup/UTS; one own shared loopback network; shared host kernel, no host services, no VM/NAT/OS TUN claim",
+  "ubuntu_sudo_prerequisite": {
+    "source": "https://archive.ubuntu.com/ubuntu/pool/main/s/sudo/sudo_1.9.15p5-3ubuntu5.24.04.4_amd64.deb",
+    "version": "1.9.15p5-3ubuntu5.24.04.4",
+    "sha256": "deaf622cdfa623d3efca7b797e38ceae461769b2ec427e8ecd8e6c0fcb745f3c",
+    "bytes": 948984,
+    "metadata_signature_verified": true,
+    "packages_sha256_verified": true,
+    "scope": "genuine Ubuntu24.04 sudo prerequisite; no host package installation"
+  },
+  "installations": {
+    "alpine": {
+      "pty_approval": true,
+      "command_executed_exactly": true,
+      "command_sha256": "f83c84b7eb2dbe7dfac4ce0612f7771ce4368d298dc39c885036b9d8d07ecbb1",
+      "input_sha256": "453609b86770eef274223487ba19b8450837008767df84778d91bc86106c2b35",
+      "input_transfer_permissions": "directory0700/file0600",
+      "consumed_input_files_deleted": true,
+      "installer_seconds": 49.249,
+      "openssl_present": false,
+      "installed_binary_sha256": {
+        "meshstrata-agent": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2",
+        "meshstrata-controller": "55c92c6bbe05e739adb70304dd1a5f97174ef4506614f1fdb0b98370a94a3bd3",
+        "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+      },
+      "service_state": " * status: started\n",
+      "machine_receipt": {
+        "installed": true,
+        "service_running": true,
+        "setup_reported": true,
+        "package_verified": true,
+        "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+        "service": "meshstrata-node",
+        "receipt": {
+          "contract": "meshstrata.setup.v1",
+          "plan": {
+            "id": "setup_bf791c589d3025af98254c8deb9f4130",
+            "revision": 2,
+            "digest": "97d3a65aaf6988fe7deeaa88caa9063215b81887114395845095cea71f598b72"
+          },
+          "report": {
+            "id": "report_c572aaf1ef39798e49a6e02e3093eb13",
+            "revision": 1,
+            "digest": "6952ce0ae1e167068bb979cc1a924cc3e14741969d229627d8379652891f8a14"
+          },
+          "state": "accepted"
+        }
+      },
+      "public_setup_choices": {
+        "protocol": "vless",
+        "listen_address": "127.0.0.1",
+        "requested_port": 0,
+        "pool_first": 29887,
+        "pool_last": 29890,
+        "advertise_host": "127.0.0.1",
+        "reality_destination": "127.0.0.1:33807",
+        "server_names": [
+          "test.local"
+        ],
+        "dns": {
+          "bootstrap": [
+            "127.0.0.1"
+          ],
+          "resolvers": [
+            "127.0.0.1"
+          ],
+          "ipv6": false
+        },
+        "canary": {
+          "host": "127.0.0.1",
+          "port": 40765
+        },
+        "allowed_next_nodes": []
+      },
+      "ca_source": "operator-approved export over independently trusted Controller management HTTPS; DER fingerprint locally recomputed; never unverified control endpoint or package CA",
+      "ca_fingerprint": "b76f36b8896114c0c70a55cac0bb1ae4d390171c782a18c926455d4e9f02af63"
+    },
+    "ubuntu": {
+      "pty_approval": true,
+      "command_executed_exactly": true,
+      "command_sha256": "28380319763e56048fb3bb3a62746ccf0fd096054cd831734c4fc73b06e8bf33",
+      "input_sha256": "eb4f5214385296ec589c4e5cc933588dbaeba41f757cfb78de7d2ae563e204af",
+      "input_transfer_permissions": "directory0700/file0600",
+      "consumed_input_files_deleted": true,
+      "installer_seconds": 8.848,
+      "openssl_present": true,
+      "installed_binary_sha256": {
+        "meshstrata-agent": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2",
+        "meshstrata-controller": "55c92c6bbe05e739adb70304dd1a5f97174ef4506614f1fdb0b98370a94a3bd3",
+        "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+      },
+      "service_state": "MainPID=176\nUser=meshstrata-node\nGroup=meshstrata-node\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/meshstrata-node.service\nDropInPaths=\n",
+      "machine_receipt": {
+        "installed": true,
+        "service_running": true,
+        "setup_reported": true,
+        "package_verified": true,
+        "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+        "service": "meshstrata-node",
+        "receipt": {
+          "contract": "meshstrata.setup.v1",
+          "plan": {
+            "id": "setup_caca804ae90209b44e5d63292efeb71d",
+            "revision": 2,
+            "digest": "97a4c01928b48779ef12a710f7504d71d196fc12ce40aea687b8586c3b4f114f"
+          },
+          "report": {
+            "id": "report_ee689a297728a9877abe2dcd4a81f5bf",
+            "revision": 1,
+            "digest": "6f2887e87c538418433ced724aca083d5e82487979cba58e2c392db3ff9410e8"
+          },
+          "state": "accepted"
+        }
+      },
+      "public_setup_choices": {
+        "protocol": "vless",
+        "listen_address": "127.0.0.1",
+        "requested_port": 0,
+        "pool_first": 14990,
+        "pool_last": 14993,
+        "advertise_host": "127.0.0.1",
+        "reality_destination": "127.0.0.1:33807",
+        "server_names": [
+          "test.local"
+        ],
+        "dns": {
+          "bootstrap": [
+            "127.0.0.1"
+          ],
+          "resolvers": [
+            "127.0.0.1"
+          ],
+          "ipv6": false
+        },
+        "canary": {
+          "host": "127.0.0.1",
+          "port": 40765
+        },
+        "allowed_next_nodes": [
+          "node_e1d17a60cdd72912812b89ec7e8bcb2c"
+        ]
+      },
+      "ca_source": "operator-approved export over independently trusted Controller management HTTPS; DER fingerprint locally recomputed; never unverified control endpoint or package CA",
+      "ca_fingerprint": "b76f36b8896114c0c70a55cac0bb1ae4d390171c782a18c926455d4e9f02af63"
+    }
+  },
+  "proof_correspondence": [
+    {
+      "step": "fresh Alpine UI create/plan/copy/download, no-OpenSSL exact command, actual PTY approval, formal service, report/apply/observe ready",
+      "source": "run1/journey1",
+      "overall_attempt_result": "fail",
+      "verified_prefix": [
+        "normal_embedded_ui_login",
+        "alpine_ui_created_plan_copied_exact_hash_pinned_command_and_downloaded_input",
+        "alpine_real_report_explicit_ui_apply_observe_current_ready",
+        "ubuntu_ui_created_plan_copied_exact_hash_pinned_command_and_downloaded_input"
+      ]
+    },
+    {
+      "step": "own fixture root0755 correction; exact original Ubuntu command/input directed retry; current UI report/apply/observe for both nodes",
+      "source": "run1/journey2",
+      "original_command_and_input_hash_equal": true
+    },
+    {
+      "step": "new route selected/reviewed/published from both currently-ready nodes, new confirmed subscription, real clipboard and anonymous complete HTTPS download, native two-service chain and causal stop/start",
+      "source": "run1/journey2",
+      "checks": [
+        "recovered_current_batch2_alpine_ui_install_apply_ready_prefix_ubuntu_fixture_root_fixed",
+        "final_b09_controller_binary_manifest_and_served_index_verified",
+        "ubuntu_page_command_exact_pty_approval_real_service_and_report",
+        "normal_embedded_ui_login",
+        "ubuntu_real_ui_report_apply_observe_after_own_fixture_recovery",
+        "alpine_real_ui_report_apply_observe_after_own_fixture_recovery",
+        "ui_two_current_ready_nodes_selected_ingress_then_exit_public_pins",
+        "ui_explicit_controlled_test_local_destination_confirmation",
+        "ui_node_default_target_and_exact_dns_match_policy",
+        "ui_route_draft_validation_publication_two_nodes_applied_verified",
+        "ui_confirmed_default_rule_profile_and_subscription_create_confirmed",
+        "ui_real_clipboard_https_url_matches_copy_response_no_page_or_storage_retention",
+        "fresh_two_node_ui_business_journey_all_assets_match",
+        "batch2_actual_ui_clipboard_anonymous_complete_https_subscription",
+        "pinned_mihomo_isolated_tcp_actual_request",
+        "new_installed_ubuntu_alpine_service_chain_expected_controlled_response",
+        "ubuntu_formal_service_stop_breaks_forwarding",
+        "ubuntu_formal_service_start_restores_expected_response",
+        "alpine_formal_service_stop_breaks_forwarding",
+        "alpine_formal_service_start_restores_expected_response"
+      ]
+    }
+  ],
+  "preserved_first_failure": {
+    "source": "run1/journey1",
+    "operation": "exact_copied_command_ubuntu",
+    "observed_code": "SETUP_UNAVAILABLE",
+    "underlying_read_only_probe": "fork/exec frozen Agent version: permission denied for dedicated uid, both direct and sudo",
+    "classification": "own Ubuntu rootfs fixture mode0700, not a product edit; corrected to normal root directory0755 inside outer private0700",
+    "before_probe": {
+      "scope": "same frozen Agent version only; no setup, stdin token, business API writes, or product edits",
+      "comparisons": {
+        "direct": {
+          "exit_code": 0,
+          "stdout": {
+            "child_error": "fork/exec /opt/meshstrata-node/meshstrata-agent: permission denied",
+            "child_stderr": "",
+            "child_stdout": "",
+            "parent_capabilities": [
+              "CapInh:\t0000000000000000",
+              "CapPrm:\t000001ffffffffff",
+              "CapEff:\t000001ffffffffff",
+              "CapBnd:\t000001ffffffffff",
+              "CapAmb:\t0000000000000000",
+              "NoNewPrivs:\t0"
+            ],
+            "parent_uid": 0
+          },
+          "stderr": ""
+        },
+        "sudo": {
+          "exit_code": 0,
+          "stdout": {
+            "child_error": "fork/exec /opt/meshstrata-node/meshstrata-agent: permission denied",
+            "child_stderr": "",
+            "child_stdout": "",
+            "parent_capabilities": [
+              "CapInh:\t0000000000000000",
+              "CapPrm:\t000001ffffffffff",
+              "CapEff:\t000001ffffffffff",
+              "CapBnd:\t000001ffffffffff",
+              "CapAmb:\t0000000000000000",
+              "NoNewPrivs:\t0"
+            ],
+            "parent_uid": 0
+          },
+          "stderr": "sudo: unable to resolve host ij-ubuntu: Temporary failure in name resolution\n"
+        }
+      }
+    },
+    "after_probe": {
+      "scope": "same frozen Agent version only; no setup, stdin token, business API writes, or product edits",
+      "comparisons": {
+        "direct": {
+          "exit_code": 0,
+          "stdout": {
+            "child_error": "",
+            "child_stderr": "",
+            "child_stdout": "{\"component\":\"agent\",\"version\":\"i04-q1b-offline\",\"commit\":\"5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c\",\"build_time\":\"2026-11-29T15:24:15Z\"}\n",
+            "parent_capabilities": [
+              "CapInh:\t0000000000000000",
+              "CapPrm:\t000001ffffffffff",
+              "CapEff:\t000001ffffffffff",
+              "CapBnd:\t000001ffffffffff",
+              "CapAmb:\t0000000000000000",
+              "NoNewPrivs:\t0"
+            ],
+            "parent_uid": 0
+          },
+          "stderr": ""
+        },
+        "sudo": {
+          "exit_code": 0,
+          "stdout": {
+            "child_error": "",
+            "child_stderr": "",
+            "child_stdout": "{\"component\":\"agent\",\"version\":\"i04-q1b-offline\",\"commit\":\"5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c\",\"build_time\":\"2026-11-29T15:24:15Z\"}\n",
+            "parent_capabilities": [
+              "CapInh:\t0000000000000000",
+              "CapPrm:\t000001ffffffffff",
+              "CapEff:\t000001ffffffffff",
+              "CapBnd:\t000001ffffffffff",
+              "CapAmb:\t0000000000000000",
+              "NoNewPrivs:\t0"
+            ],
+            "parent_uid": 0
+          },
+          "stderr": "sudo: unable to resolve host localhost.localdomain: Temporary failure in name resolution\n"
+        }
+      }
+    },
+    "unchanged_frozen_binaries": true
+  },
+  "timings": {
+    "alpine_first_add_to_current_ready_seconds": 60.18,
+    "alpine_command_to_installed_and_health_proof_seconds": 49.249,
+    "ubuntu_successful_exact_command_retry_seconds": 8.848,
+    "ubuntu_recovery_ui_to_current_ready_seconds": 12.32,
+    "initial_browser_attempt_seconds": 89.35,
+    "directed_retry_browser_seconds": 33.09,
+    "directed_retry_full_harness_seconds": 54.395,
+    "ubuntu_first_overall_add_to_ready_or_human_time": "not reliably measured across fixture diagnosis/restart; not reconstructed",
+    "definition": "automated actions; excludes root preparation, offline package transfer and approval waits; no human-speed/SLA claim"
+  },
+  "operations": {
+    "initial": {
+      "fill": 48,
+      "click": 17,
+      "selectOption": 3,
+      "check": 7
+    },
+    "directed_retry": {
+      "fill": 11,
+      "click": 33,
+      "check": 5,
+      "selectOption": 2
+    },
+    "aggregate_successful_top_level_ui_calls": {
+      "fill": 59,
+      "click": 50,
+      "selectOption": 5,
+      "check": 12
+    },
+    "aggregate_total": 126,
+    "real_terminal_APPROVE_entries": 3,
+    "definition": "successful top-level Playwright click/fill/check/selectOption calls, including explicit UI refreshes; no human-speed claim",
+    "actual_filled_field_occurrences": [
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Account",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Password",
+        "type": "password"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Node name",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Node control address (host:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Proxy access address",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "selectOption",
+        "label": "Target service platform",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Listen IPv4",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Advertised IPv4",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Port pool first",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Port pool last",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Requested port (0 = pool intent)",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "REALITY destination (IPv4:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Approved SNI names",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Bootstrap DNS IPv4 addresses",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Approved DNS resolvers",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Canary IPv4",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Canary port",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Controller control-channel HTTPS origin",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Trusted release public-key file on host",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Independently approved public-key file SHA256",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Independently approved installer binary SHA256",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Trusted Controller CA file on host",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Independently approved CA certificate DER SHA256",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Protected Controller API endpoint (IPv4:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Other protected mesh/local-service endpoints (IPv4:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Private input path on target host",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Node name",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Node control address (host:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Proxy access address",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "selectOption",
+        "label": "Target service platform",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Listen IPv4",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Advertised IPv4",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Port pool first",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Port pool last",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Requested port (0 = pool intent)",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "REALITY destination (IPv4:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Approved SNI names",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Bootstrap DNS IPv4 addresses",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Approved DNS resolvers",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Canary IPv4",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Canary port",
+        "type": "number"
+      },
+      {
+        "attempt": "initial",
+        "method": "selectOption",
+        "label": "Allowed next nodes (optional; select up to 8)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Controller control-channel HTTPS origin",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Trusted release public-key file on host",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Independently approved public-key file SHA256",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Independently approved installer binary SHA256",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Trusted Controller CA file on host",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Independently approved CA certificate DER SHA256",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Protected Controller API endpoint (IPv4:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Other protected mesh/local-service endpoints (IPv4:port)",
+        "type": null
+      },
+      {
+        "attempt": "initial",
+        "method": "fill",
+        "label": "Private input path on target host",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Account",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Password",
+        "type": "password"
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Name",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "selectOption",
+        "label": "Select node from this pageChoose a nodeInstall journey ubuntu · Online · Not checkedInstall journey alpine · Online · Not checked",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Advertised / proxy host",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "selectOption",
+        "label": "Select node from this pageChoose a nodeInstall journey ubuntu · Online · Not checkedInstall journey alpine · Online · Not checked",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Advertised / proxy host",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Name",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Name",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Expiry (local time)",
+        "type": "datetime-local"
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Bootstrap resolvers",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Proxy server resolvers",
+        "type": null
+      },
+      {
+        "attempt": "directed_retry",
+        "method": "fill",
+        "label": "Business resolvers",
+        "type": null
+      }
+    ],
+    "password_values_omitted": true,
+    "no_handwritten_JSON_or_postcopy_installer_hash_append": true
+  },
+  "frontend": {
+    "asset_requests": 64,
+    "all_status200_and_bytes_match_declared_manifest": true,
+    "page_errors": []
+  },
+  "download": {
+    "bytes": 1506,
+    "sha256": "b1b1e105afd7bd21abe3e302014acd1e479aa2be063646ec6dac7625ce079fcf",
+    "status": 200,
+    "anonymous_no_admin_cookie": true,
+    "ca_validated": true,
+    "default_tun_syntax_checked": true,
+    "actual_mode": "TUN off; explicit loopback HTTP proxy; controlled client-only test.local hosts mapping"
+  },
+  "causal_formal_service_checks": [
+    "ubuntu_formal_service_stop_breaks_forwarding",
+    "ubuntu_formal_service_start_restores_expected_response",
+    "alpine_formal_service_stop_breaks_forwarding",
+    "alpine_formal_service_start_restores_expected_response"
+  ],
+  "cleanup": {
+    "product_resources_stopped": true,
+    "namespace_teardown": {
+      "result": "pass",
+      "checks": [
+        {
+          "platform": "alpine",
+          "normal_product_stop": true,
+          "init_stopped": true
+        },
+        {
+          "platform": "ubuntu",
+          "normal_product_stop": true,
+          "init_stopped": true
+        }
+      ],
+      "only_owned_cgroups": true,
+      "old_roots_preserved": true
+    },
+    "own_cgroups_absent": true,
+    "all_consumed_target_inputs_removed": true,
+    "original_retained_retry_input_removed_after_hash_comparison": true,
+    "old_roots_and_results_preserved": true,
+    "no_business_cleanup_receipt_or_port_release_claim": true
+  },
+  "log_scan": {
+    "initial": {
+      "files": 5,
+      "patterns": 36,
+      "findings": []
+    },
+    "directed_retry": {
+      "files": 4,
+      "patterns": 48,
+      "findings": []
+    }
+  },
+  "evidence_sha256": {
+    ".local/i04installjourney/run1/journey1/result.json": "517e368b1fd4ac7a5f5af67a233e4857b126a9eb533cbc554717493aaf814aa7",
+    ".local/i04installjourney/run1/journey1/browser/browser-result.json": "85400a10b42ab31d2778d7aa8eed7ec4944d28a240a68b12c4375a5d34badb6f",
+    ".local/i04installjourney/run1/journey2/result.json": "8d7b5e7449b5cacd6d48b3027fe80a14e5401fd579bf0b9af6bac7f89c65701c",
+    ".local/i04installjourney/run1/journey2/browser/browser-result.json": "281d6832f5d47aac64900c189ace394aa041a2063d33810775f9995754a9f59f",
+    ".local/i04installjourney/run1/diagnosis1/result.json": "5cf156cb6bbd0e70b4e9cab317223dac473d954556b020e3d45ebec6a010e74b",
+    ".local/i04installjourney/run1/diagnosis2/result.json": "cba307756f9702aa31d74a43a16c8ba88b6cc50e87bbcaef0b381bb49a4907e9",
+    ".local/i04installjourney/run1/teardown.json": "3980e884f60f7472d0f1f25fdf502ad8261dd76d7c172cb32f7d83fa44ed398a",
+    ".local/i04-batch2-ui-handoff.json": "d4c363599692c448691d4b2c173d6510dcba510a18437d8afa357224e0ec4bc7",
+    ".local/i04-batch2-installer-contract.md": "24e14c82a3405db1f228262d5a825acad8c9a8d79284d9956f7b7494d17c9b64"
+  },
+  "private_evidence": ".local/i04installjourney/run1",
+  "no_product_edits": true,
+  "no_staging_commit_push": true,
+  "public_and_all_own_log_secret_scan": {
+    "public_files": 15,
+    "log_files": 27,
+    "sensitive_patterns": 93,
+    "findings": [],
+    "trailing_whitespace": []
+  },
+  "fixture_source_sha256": {
+    "scripts/integration/i04installjourney/launch.py": "76f893c1c4641e97683faeba8388b1476390574883afc49bdc47c81a33abf1cc",
+    "scripts/integration/i04installjourney/child_probe.go.in": "195f1d6db67256658499cf0b5522935a74d037272334bcf1579cd12e46ab60ec",
+    "scripts/integration/i04installjourney/local.py": "3b2a17dd4422f8fa0598aff0ba0c33a9ead2cfcb89d1fd61e73c7d18dd4fa71f",
+    "scripts/integration/i04installjourney/installer_pty.py": "866dcd1df9bd559d02f7abdba24b3fca4a00321dc59e54c4b7d2015b53700dd8",
+    "scripts/integration/i04installjourney/browser.mjs": "de089515f45bcf01311400ffb62a132cef27b1f0153dc7a61fd323af3b884a40",
+    "scripts/integration/i04installjourney/init.sh": "a3d9c163c19d1cc6f58a2905d0a8048ad058d33caec307169919a4698411f537",
+    "scripts/integration/i04installjourney/boot.sh": "1ee4ad790a83dc63271ee9c46b163add821a245e4f62378fe6559dc925779852",
+    "scripts/integration/i04installjourney/diagnose_child.py": "20d7d67ea8256908ae947d9253ef39b6965ae0be7e92336a4e707ce393670433",
+    "scripts/integration/i04installjourney/environment.py": "115d5cb453ef605be8c987de5177afad3b8d5eeb903879e3d53d894f56103a74",
+    "scripts/integration/i04installjourney/stage.py": "8c88f37f60e2fa8d36f3cfd13f254db71164400a7d14ef53d40dbd1aa7a3aea7",
+    "scripts/integration/i04installjourney/manage.py": "cb4ac61aa75650464bbf26d39b1ee4c450722df49221d802f7c9b9562b1446e2",
+    "scripts/integration/i04installjourney/prerequisite.py": "0699ecfc942dbc37db964c01937965873d1a8d3a6d836bc26a819b5b4db98e16"
+  },
+  "preflight_history": [
+    {
+      "event": "prior automatic approval could not complete due usage quota",
+      "action_executed": false
+    },
+    {
+      "event": "relative trust-key path in read-only bootstrap probe rejected; documented absolute trusted path succeeds",
+      "classification": "fixture invocation path, not product pass/fail"
+    },
+    {
+      "event": "normal sandbox denied prerequisite network socket; repeated with normal tool escalation after pinned metadata verification",
+      "classification": "preserved environment permission boundary"
+    }
+  ]
+}

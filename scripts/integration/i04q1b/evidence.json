@@ -1,0 +1,320 @@
+{
+  "result": "pass",
+  "at": "2026-11-29T23:33:28.178213+08:00",
+  "scope": "Q1-B offline installer/package/formal services; not complete frontend journey or T04",
+  "manifest": {
+    "architecture": "amd64",
+    "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+    "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+    "build_time": "2026-11-29T15:24:15Z",
+    "contract": "meshstrata.node-package.v1",
+    "dirty": true,
+    "files": {
+      "README.md": "307a6564f2cfbd86889477fca07607bc62bf92b84cb4f5810d0400fdd2f16aa9",
+      "install.sh": "9837e9f8b9ff772f808c8a00a3fd51f296ae58d8282c17957b3bb3bbb9514bb7",
+      "meshstrata-agent": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2",
+      "meshstrata-controller": "55c92c6bbe05e739adb70304dd1a5f97174ef4506614f1fdb0b98370a94a3bd3",
+      "meshstrata-installer": "303ebb4fe1fb38d236d0540c9f9da8bf2bf0a9515cbb6cc7e109beb741be3a3d",
+      "meshstrata-node.openrc": "35d56f4f635566428c10c94a8b575ed18580b0dde65f854acfd8c32a359d4dfa",
+      "meshstrata-node.service": "14bb5c26f8fb151a44a467eeddbde554debe9211978d15dcede1cb9d7ada80a9",
+      "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+      "source-files.json": "f871c6a30fe3ab1c1066434b50d85e925c143149b312339f5777d8f8fcbbdb09",
+      "source.tar.gz": "02640606b04a603effb439617f1c612ae1119dfadc8209f41a9734432d039ffa"
+    },
+    "go_version": "go version go1.27.3 linux/amd64",
+    "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+    "mihomo_version": "v1.19.33",
+    "os": "linux",
+    "source_digest": "f871c6a30fe3ab1c1066434b50d85e925c143149b312339f5777d8f8fcbbdb09",
+    "trust": "local Q1-B acceptance review key; independently pin before use; not production release trust",
+    "version": "i04-q1b-offline"
+  },
+  "artifact": {
+    "directory": ".local/i04-batch2-release/linux-amd64",
+    "archive": ".local/i04-batch2-release/meshstrata-node-linux-amd64.tar.gz",
+    "archive_bytes": 52556733,
+    "archive_sha256": "5596cf243091f3529772020775c9ab07f4eff099243276a6451fd86ef9ce51f8",
+    "sha256sums_sha256": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+    "bootstrap_sha256": "9837e9f8b9ff772f808c8a00a3fd51f296ae58d8282c17957b3bb3bbb9514bb7",
+    "installer_sha256": "303ebb4fe1fb38d236d0540c9f9da8bf2bf0a9515cbb6cc7e109beb741be3a3d",
+    "review_public_key_file_sha256": "19b1d268fa2017621979f476748e920e37b4ef140fdddfa5d0a13bf612a77189",
+    "trust": "local acceptance review key; independent approval required; no production release key claimed"
+  },
+  "source": {
+    "files": 835,
+    "all_current_inputs_match_signed_snapshot": true,
+    "dirty": true,
+    "embedded_ui": "existing bytes inventoried; no new frontend build claimed"
+  },
+  "package_checks": [
+    "trusted_bootstrap_and_go_verifier_accept_complete_signed_package",
+    "bad_signature_refused",
+    "payload_hash_refused",
+    "bootstrap_hash_refused",
+    "payload_symlink_refused",
+    "signed_path_escape_refused",
+    "signed_wrong_os_refused",
+    "signed_wrong_architecture_refused",
+    "signed_wrong_build_commit_refused",
+    "signed_wrong_dirty_refused",
+    "signed_wrong_mihomo_version_refused",
+    "independent_wrong_installer_pin_refused",
+    "independent_wrong_trust_pin_refused",
+    "every_archived_source_and_embedded_ui_byte_matches_signed_inventory",
+    "installer_rebuild_byte_identical_from_inventoried_source",
+    "agent_rebuild_byte_identical_from_inventoried_source",
+    "controller_rebuild_byte_identical_from_inventoried_source",
+    "three_static_linux_amd64_elf_binaries"
+  ],
+  "independent_without_private_key": [
+    "trusted_bootstrap_and_go_verifier_accept_complete_signed_package",
+    "bad_signature_refused",
+    "payload_hash_refused",
+    "bootstrap_hash_refused",
+    "payload_symlink_refused",
+    "independent_wrong_installer_pin_refused",
+    "independent_wrong_trust_pin_refused",
+    "every_archived_source_and_embedded_ui_byte_matches_signed_inventory",
+    "installer_rebuild_byte_identical_from_inventoried_source",
+    "agent_rebuild_byte_identical_from_inventoried_source",
+    "controller_rebuild_byte_identical_from_inventoried_source",
+    "three_static_linux_amd64_elf_binaries"
+  ],
+  "platforms": {
+    "ubuntu": {
+      "result": "pass",
+      "os_release": "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.3 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+      "checks": [
+        "ordinary_controller_https_login_csrf",
+        "foreign_service_collision_refused_without_overwrite",
+        "foreign_state_collision_refused_without_overwrite",
+        "interrupted_after_install_intent",
+        "interrupted_after_dedicated_account_and_binary",
+        "interrupted_after_private_ca",
+        "interrupted_after_local_policy",
+        "interrupted_after_service_template",
+        "interrupted_after_local_reality_material",
+        "interrupted_after_enrolled_identity",
+        "interrupted_after_runtime_checkpoint",
+        "interrupted_after_public_outbox",
+        "pending_public_outbox_ordinary_service_start_offline_controller_restart_exact_receipt",
+        "clean_or_interrupted_install_real_agent_setup_accepted_and_init_health",
+        "accepted_report_is_separate_from_apply_and_ready",
+        "identical_reinstall_consumed_token_identity_material_checkpoint_reuse",
+        "unrestricted_stdin_file_rejected",
+        "existing_valid_identity_accepts_empty_token",
+        "real_setup_apply_and_current_observation_ready",
+        "formal_service_stop_stops_owned_kernel_start_restores_ready_same_secrets",
+        "formal_service_restart_recovers_ready_same_identity_material",
+        "reinstall_running_applied_listener_no_reenroll_or_port_conflict",
+        "real_controller_revision_stale_withdraws_ready_no_auto_cas"
+      ],
+      "log_scan": {
+        "files": 36,
+        "patterns": 27,
+        "findings": []
+      },
+      "network": "owned isolated loopback network/PID/mount/cgroup; actual distro init; no host services",
+      "service_stopped": true,
+      "service_proof": {
+        "result": "pass",
+        "platform": "ubuntu",
+        "init_version": "systemd 255 (255.4-1ubuntu8.19)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n",
+        "status": "MainPID=1244\nExecStart={ path=/opt/meshstrata-node/meshstrata-agent ; argv[]=/opt/meshstrata-node/meshstrata-agent run -config /etc/meshstrata-node/agent.json ; ignore_errors=no ; start_time=[Sun 2026-11-29 15:28:43 UTC] ; stop_time=[n/a] ; pid=1244 ; code=(null) ; status=0/0 }\nCapabilityBoundingSet=cap_net_bind_service\nAmbientCapabilities=cap_net_bind_service\nUser=meshstrata-node\nGroup=meshstrata-node\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/system/meshstrata-node.service\nDropInPaths=\n",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-q1b-offline",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+          "build_time": "2026-11-29T15:24:15Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled"
+        },
+        "binary_sha256": {
+          "meshstrata-agent": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2",
+          "meshstrata-controller": "55c92c6bbe05e739adb70304dd1a5f97174ef4506614f1fdb0b98370a94a3bd3",
+          "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+        },
+        "mihomo_version": "Mihomo Meta v1.19.33 linux amd64 with go1.26.10 Wed Oct 21 16:39:55 UTC 2026\nUse tags: with_gvisor\n",
+        "permissions": {
+          "etc/meshstrata-node/agent.json": {
+            "mode": "0o644",
+            "uid": 0,
+            "gid": 0
+          },
+          "etc/meshstrata-node/trust": {
+            "mode": "0o700",
+            "uid": 997,
+            "gid": 997
+          },
+          "etc/meshstrata-node/trust/controller-ca.pem": {
+            "mode": "0o600",
+            "uid": 997,
+            "gid": 997
+          },
+          "var/lib/meshstrata-node": {
+            "mode": "0o700",
+            "uid": 997,
+            "gid": 997
+          }
+        },
+        "context": "ordinary offline service start and local health after acceptance Controller stopped; does not assert Controller ready",
+        "openssl_present": true,
+        "stopped_after_proof": true
+      },
+      "override_check": {
+        "result": "pass",
+        "platform": "ubuntu",
+        "check": "foreign_init_override_refused_without_changing_identity_material_policy_or_override"
+      }
+    },
+    "alpine": {
+      "result": "pass",
+      "os_release": "NAME=\"Alpine Linux\"\nID=alpine\nVERSION_ID=3.22.2\nPRETTY_NAME=\"Alpine Linux v3.22\"\nHOME_URL=\"https://alpinelinux.org/\"\nBUG_REPORT_URL=\"https://gitlab.alpinelinux.org/alpine/aports/-/issues\"\n",
+      "checks": [
+        "ordinary_controller_https_login_csrf",
+        "foreign_service_collision_refused_without_overwrite",
+        "foreign_state_collision_refused_without_overwrite",
+        "clean_or_interrupted_install_real_agent_setup_accepted_and_init_health",
+        "accepted_report_is_separate_from_apply_and_ready",
+        "identical_reinstall_consumed_token_identity_material_checkpoint_reuse",
+        "unrestricted_stdin_file_rejected",
+        "existing_valid_identity_accepts_empty_token",
+        "real_setup_apply_and_current_observation_ready",
+        "formal_service_stop_stops_owned_kernel_start_restores_ready_same_secrets",
+        "formal_service_restart_recovers_ready_same_identity_material",
+        "reinstall_running_applied_listener_no_reenroll_or_port_conflict",
+        "real_controller_revision_stale_withdraws_ready_no_auto_cas"
+      ],
+      "log_scan": {
+        "files": 8,
+        "patterns": 21,
+        "findings": []
+      },
+      "network": "owned isolated loopback network/PID/mount/cgroup; actual distro init; no host services",
+      "service_stopped": true,
+      "service_proof": {
+        "result": "pass",
+        "platform": "alpine",
+        "init_version": "rc-service (OpenRC [DOCKER]) 0.62.6\n",
+        "status": " * status: started\n",
+        "health": {
+          "status": "ok",
+          "component": "agent",
+          "version": "i04-q1b-offline",
+          "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+          "build_time": "2026-11-29T15:24:15Z",
+          "control_mode": "runtime",
+          "business_execution": "enabled"
+        },
+        "binary_sha256": {
+          "meshstrata-agent": "5c63723bab2d9fa8f639786711759314a9a1fe85ecd4a1803fc87dcac05ba6c2",
+          "meshstrata-controller": "55c92c6bbe05e739adb70304dd1a5f97174ef4506614f1fdb0b98370a94a3bd3",
+          "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+        },
+        "mihomo_version": "Mihomo Meta v1.19.33 linux amd64 with go1.26.10 Wed Oct 21 16:39:55 UTC 2026\nUse tags: with_gvisor\n",
+        "permissions": {
+          "etc/meshstrata-node/agent.json": {
+            "mode": "0o644",
+            "uid": 0,
+            "gid": 0
+          },
+          "etc/meshstrata-node/trust": {
+            "mode": "0o700",
+            "uid": 100,
+            "gid": 101
+          },
+          "etc/meshstrata-node/trust/controller-ca.pem": {
+            "mode": "0o600",
+            "uid": 100,
+            "gid": 101
+          },
+          "var/lib/meshstrata-node": {
+            "mode": "0o700",
+            "uid": 100,
+            "gid": 101
+          }
+        },
+        "context": "ordinary offline service start and local health after acceptance Controller stopped; does not assert Controller ready",
+        "openssl_present": false,
+        "stopped_after_proof": true
+      },
+      "override_check": {
+        "result": "pass",
+        "platform": "alpine",
+        "check": "foreign_init_override_refused_without_changing_identity_material_policy_or_override"
+      }
+    }
+  },
+  "component_checks": {
+    "command": "go test -p 2 ./installer/... ./agent/internal/agent ./agent/internal/control ./agent/internal/runtime ./internal/config",
+    "result": "pass",
+    "log": "?   \tgithub.com/nicccce/meshstrata/installer/cmd\t[no test files]\nok  \tgithub.com/nicccce/meshstrata/installer/node\t0.046s\nok  \tgithub.com/nicccce/meshstrata/agent/internal/agent\t0.105s\nok  \tgithub.com/nicccce/meshstrata/agent/internal/control\t0.866s\nok  \tgithub.com/nicccce/meshstrata/agent/internal/runtime\t49.276s\nok  \tgithub.com/nicccce/meshstrata/internal/config\t0.037s\n",
+    "vet": {
+      "command": "go vet -p 2 ./installer/...",
+      "exit_code": 0
+    }
+  },
+  "cleanup": {
+    "result": "pass",
+    "checks": [
+      {
+        "platform": "ubuntu",
+        "product_processes_stopped_before_init_exit": true,
+        "init_stopped": true,
+        "identities_and_files_preserved": true
+      },
+      {
+        "platform": "alpine",
+        "product_processes_stopped_before_init_exit": true,
+        "init_stopped": true,
+        "identities_and_files_preserved": true
+      }
+    ],
+    "scope": "only self-owned namespace init and empty test cgroups; no Controller business cleanup receipt claimed"
+  },
+  "historical_failures_preserved": [
+    "initial sandbox socket/netlink permission denial; later approved component tests pass",
+    "initial Ubuntu chroot root-mount/systemd bootstrap failure; disposable roots preserved",
+    "candidate2 manifest map rejected by setup-specific shape decoder; corrected package decoder",
+    "candidate3 A pristine state allowlist rejected installer marker/CA in state; moved CA and used state xattr",
+    "all earlier candidate packages, failed roots and original fail results preserved under .local/i04q1b"
+  ],
+  "boundaries": [
+    "Linux amd64 only; actual Ubuntu24.04.3/systemd255.4 and Alpine3.22.2/OpenRC0.62.6 userspaces share host Linux7.0 kernel; not VM/bare-metal/T04",
+    "Alpine low-port pools below1024 explicitly unsupported; Ubuntu grants CAP_NET_BIND_SERVICE only",
+    "state filesystem must support Linux user xattrs",
+    "private CA and bootstrap/key/installer trust must be independently approved offline",
+    "no public NAT/domestic-network/TUN/multiarchitecture/online distribution/upgrade claims",
+    "page input-download and setup/apply/current-ready integration remain separate; capability/journey gates unchanged"
+  ],
+  "files": {
+    "installer/README.md": "307a6564f2cfbd86889477fca07607bc62bf92b84cb4f5810d0400fdd2f16aa9",
+    "installer/cmd/main.go": "8ad816318ecf7eb0f66dd1df5d147a5dc7fc3dd25d2dbe897c4eaa47a7c88658",
+    "installer/install.sh": "9837e9f8b9ff772f808c8a00a3fd51f296ae58d8282c17957b3bb3bbb9514bb7",
+    "installer/node/install.go": "ce0b93e04c87a5bfa1e22852081080139b6b9bbaf8e168dfd3a7bc3298ea7294",
+    "installer/node/install_test.go": "c8aded5d913f7328fb9ee79aaf7dc23646ee28c8b4ed944e529f8a2e2987bc5b",
+    "installer/node/package.go": "81bfe384fdb8c768591ed7116871abc6cb8b8ced061a0c4a0ccdc5a86a234aa2",
+    "installer/templates/meshstrata-node.openrc": "35d56f4f635566428c10c94a8b575ed18580b0dde65f854acfd8c32a359d4dfa",
+    "installer/templates/meshstrata-node.service": "14bb5c26f8fb151a44a467eeddbde554debe9211978d15dcede1cb9d7ada80a9",
+    "scripts/package-node.py": "c23f31e9c75b93875b6b31fd9ee635444963cf93f1e0f41f876c0a83fe6f415d",
+    "scripts/integration/i04q1b/README.md": "6f7209ebed05ef333c32ef1b9e6636722547e23e223a03640c795bda941c5672",
+    "scripts/integration/i04q1b/boot-rootfs.sh": "ecb0d7ee46bc3707ffd0e5edb9fe5e901d010f345b7fced40a627b01d5c0c954",
+    "scripts/integration/i04q1b/init-rootfs.sh": "e429aa82b7a7adc8276cd6994720788c423f0065832b9cbe0912698b933ae0e2",
+    "scripts/integration/i04q1b/instance.py": "8f98fabfe4069abf8ca6a35fa4c1939bcb7dd1648b740190a62801a1066ea810",
+    "scripts/integration/i04q1b/local.py": "d3fa87c535e5f6c7c232e516a7ad81ae98b8d2fcb6cf7e483353583495d9d9ed",
+    "scripts/integration/i04q1b/override-check.py": "dfac2366da9e2051b388af8cdf53fa944002c244b95303efe712b357ddcd3647",
+    "scripts/integration/i04q1b/package_check.py": "999f2492d11d692f49daa5514c4f2119c86448333ff1da8f131305a60315477b",
+    "scripts/integration/i04q1b/reset-root.py": "b8bb03036d29cd2b52c2b5e686c5cdbdd6e88febbaebc6a07798d1fe0c076710",
+    "scripts/integration/i04q1b/rootfs-command.sh": "6f110056fd6eedb6d33ca0bff70b5215457bbda4709b24160cedba6f206b3152",
+    "scripts/integration/i04q1b/service-proof.py": "10d2cedb7276ebea8c0b50fd4c417c60c0927bd7b9143fc8dff3e73bf9a8ee85",
+    "scripts/integration/i04q1b/teardown.py": "9005c1615a40802e0caebab593c76c717327dea8d2852d783c2020fb524cc071"
+  },
+  "public_secret_scan": {
+    "result": "pass",
+    "files": 37,
+    "sensitive_patterns": 245,
+    "findings": [],
+    "scope": "public code/docs/evidence/contract, complete signed package and transfer archive; final per-run logs separately scanned in-process against actual tokens/session/passwords"
+  }
+}

@@ -12,15 +12,21 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
+	"github.com/nicccce/meshstrata/internal/logging"
 	"github.com/nicccce/meshstrata/internal/privatefile"
 )
 
 type Common struct {
-	StateDir string `json:"state_dir"`
-	LogLevel string `json:"log_level"`
+	StateDir            string `json:"state_dir"`
+	LogLevel            string `json:"log_level"`
+	LogFileBytes        int64  `json:"log_file_bytes,omitempty"`
+	LogFiles            int    `json:"log_files,omitempty"`
+	LogTotalBytes       int64  `json:"log_total_bytes,omitempty"`
+	LogRetentionSeconds int64  `json:"log_retention_seconds,omitempty"`
 }
 
 type Controller struct {
@@ -96,10 +102,31 @@ type AgentControl struct {
 	TokenFile     string `json:"token_file,omitempty"`
 }
 
-func (cfg Common) LoggingLevel() string { return cfg.LogLevel }
+func (cfg Common) LoggingLevel() string    { return cfg.LogLevel }
+func (cfg Common) LoggingStateDir() string { return cfg.StateDir }
+func (cfg Common) LoggingPolicy() logging.Policy {
+	p := logging.DefaultPolicy()
+	if cfg.LogFileBytes != 0 {
+		p.FileBytes = cfg.LogFileBytes
+	}
+	if cfg.LogFiles != 0 {
+		p.Files = cfg.LogFiles
+	}
+	if cfg.LogTotalBytes != 0 {
+		p.TotalBytes = cfg.LogTotalBytes
+	}
+	if cfg.LogRetentionSeconds != 0 {
+		p.Retention = time.Duration(cfg.LogRetentionSeconds) * time.Second
+	}
+	return p
+}
+func defaultCommon(state string) Common {
+	p := logging.DefaultPolicy()
+	return Common{StateDir: state, LogLevel: "warn", LogFileBytes: p.FileBytes, LogFiles: p.Files, LogTotalBytes: p.TotalBytes, LogRetentionSeconds: int64(p.Retention / time.Second)}
+}
 
 func LoadController(path string) (Controller, error) {
-	cfg := Controller{Common: Common{StateDir: ".local/controller", LogLevel: "warn"}, ListenAddress: "127.0.0.1:8443"}
+	cfg := Controller{Common: defaultCommon(".local/controller"), ListenAddress: "127.0.0.1:8443"}
 	if err := decode(path, &cfg); err != nil {
 		return cfg, err
 	}
@@ -142,7 +169,7 @@ func LoadController(path string) (Controller, error) {
 }
 
 func LoadAgent(path string) (Agent, error) {
-	cfg := Agent{Common: Common{StateDir: ".local/agent", LogLevel: "warn"}}
+	cfg := Agent{Common: defaultCommon(".local/agent")}
 	if err := decode(path, &cfg); err != nil {
 		return cfg, err
 	}
@@ -224,6 +251,12 @@ func (cfg *Common) validate() error {
 		return fmt.Errorf("resolve state_dir: %w", err)
 	}
 	cfg.StateDir = abs
+	if cfg.LogFileBytes <= 0 || cfg.LogFiles <= 0 || cfg.LogTotalBytes <= 0 || cfg.LogRetentionSeconds <= 0 || cfg.LogRetentionSeconds > int64(3650*24*time.Hour/time.Second) {
+		return errors.New("invalid local log limits")
+	}
+	if err := cfg.LoggingPolicy().Validate(); err != nil {
+		return err
+	}
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(cfg.LogLevel)); err != nil {
 		return fmt.Errorf("invalid log_level: %w", err)

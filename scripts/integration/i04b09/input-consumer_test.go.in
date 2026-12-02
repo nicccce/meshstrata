@@ -1,0 +1,16 @@
+package node
+
+import (
+ "os"
+ "testing"
+ "github.com/nicccce/meshstrata/internal/control"
+)
+// Test only the real entry's restricted stdin and typed input gate. No host
+// installation, process, account, network or service mutation occurs here.
+func TestB09GeneratedInputConsumption(t *testing.T) {
+ f, e := os.Open(os.Getenv("B09_INPUT_PATH")); if e != nil { t.Fatal("input unavailable") }; defer f.Close()
+ raw, e := readInput(f); if e != nil { t.Fatal("restricted stdin refused") }; defer clear(raw)
+ var in setupInput
+ if control.DecodeSetupJSON(raw, &in) != nil || in.Contract != control.SetupContract || !in.Plan.Valid() || len(in.EnrollmentToken) != 43 { t.Fatal("actual installer input contract refused") }
+ in.EnrollmentToken = ""
+}

@@ -1,0 +1,20 @@
+{
+  "state_dir": "/private/controller-state",
+  "log_level": "warn",
+  "listen_address": "127.0.0.1:18443",
+  "secure": {
+    "enable_v2": true,
+    "public_origin": "https://127.0.0.1:18443",
+    "allowed_origins": ["https://127.0.0.1:18443"],
+    "tls_cert_file": "/private/controller-keys/web-cert.pem",
+    "tls_key_file": "/private/controller-keys/web-key.pem",
+    "web_ca_file": "/private/controller-keys/web-ca.pem",
+    "current_key_id": "local-rc",
+    "key_files": {"local-rc": "/private/controller-keys/master.key"},
+    "bootstrap_file": "/private/controller-keys/bootstrap.json",
+    "control_listen_address": "127.0.0.1:18444",
+    "controller_url": "https://127.0.0.1:18444",
+    "server_names": ["127.0.0.1"],
+    "egress_probes": ["127.0.0.1:19000"]
+  }
+}

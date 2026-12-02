@@ -7,7 +7,7 @@ export async function loadDataModules() {
   await mkdir(base,{ recursive: true })
   const temp = await mkdtemp(resolve(base,'i04-data-'))
   const files = (await readdir(resolve(root,'src/data'))).filter(n => n.endsWith('.ts')).map(n => `data/${n}`)
-  files.push('app/query.ts','locale.ts','preferences.ts')
+  files.push('app/access.ts','app/live-session.ts','app/query.ts','locale.ts','preferences.ts')
   for (const file of files) {
     const source = await readFile(resolve(root,'src',file),'utf8')
     const js = ts.transpileModule(source,{ compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.replace(/(from\s+['"])(\.[^'"]+)(['"])/g,(_all,p,path,q) => `${p}${path}.mjs${q}`)

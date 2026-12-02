@@ -1,5 +1,5 @@
 export default {
-  live: { unavailable: 'Live page unavailable', boundary: 'Live shared services are ready for integration. Business pages and automatic node setup are not enabled in this build.' },
+  live: { unavailable: 'Live page unavailable', boundary: 'This page is not connected to the live API or its required capability is unavailable. Use the navigation to open a supported page.' },
   "app": {
     "name": "Meshstrata",
     "label": "Workspace",

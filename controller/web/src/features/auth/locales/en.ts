@@ -1,4 +1,23 @@
 export default {
+  live: {
+  "title": "Administrator sign in",
+  "goal": "Sign in to manage prepared nodes, routes and subscriptions.",
+  "credentials": "Use the administrator credentials from Controller initialization. Passwords and CSRF tokens are held only in memory.",
+  "account": "Account",
+  "password": "Password",
+  "signIn": "Sign in",
+  "signingIn": "Signing in…",
+  "error": "Request failed",
+  "restore": "Restore session and capabilities",
+  "demo": "Enter offline demo",
+  "returnLive": "Return to live sign in",
+  "logout": "Sign out",
+  "console": "Live console",
+  "sessionRequired": "Sign in to continue.",
+  "boundary": "Nodes, setup plans, reports, routes, rules, subscriptions and tasks use the live API. Offline installation requires independently trusted material; platform acceptance is separate. Settings remain unavailable.",
+  "language": "Language",
+  "continue": "Continue to console"
+},
   LoginPage: { title: 'Demo Login', goal: 'Explore the Meshstrata console with an offline demo workspace.' },
   brand: 'Meshstrata', eyebrow: 'Single administrator · Offline prototype',
   notice: 'Use demo values only. This page does not authenticate with a server or protect console routes. Real initialization and server sessions are not implemented.',

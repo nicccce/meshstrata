@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+name="Meshstrata dedicated node Agent"
+description="Meshstrata dedicated node Agent with private state and kernel"
+supervisor="supervise-daemon"
+command="/opt/meshstrata-node/meshstrata-agent"
+command_args="run -config /etc/meshstrata-node/agent.json"
+command_user="meshstrata-node:meshstrata-node"
+directory="/var/lib/meshstrata-node"
+pidfile="/run/meshstrata-node.pid"
+umask="0077"
+# The Agent owns bounded private JSON files; supervise-daemon must not duplicate them.
+output_log="/dev/null"
+error_log="/dev/null"
+respawn_delay=5
+respawn_max=5
+respawn_period=60
+
+depend() { need net; }
+stop_post() {
+    su -s /bin/sh meshstrata-node -c 'exec /opt/meshstrata-node/meshstrata-agent stop-runtime -config /etc/meshstrata-node/agent.json'
+}

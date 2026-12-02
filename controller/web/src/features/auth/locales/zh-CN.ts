@@ -1,4 +1,23 @@
 export default {
+  live: {
+  "title": "管理员登录",
+  "goal": "登录后管理已准备节点、线路和订阅。",
+  "credentials": "使用 Controller 初始化时设置的管理员凭据。密码和 CSRF 令牌仅保留在内存中。",
+  "account": "账号",
+  "password": "密码",
+  "signIn": "登录",
+  "signingIn": "正在登录…",
+  "error": "请求失败",
+  "restore": "恢复会话与能力",
+  "demo": "进入离线演示",
+  "returnLive": "返回正式登录",
+  "logout": "退出登录",
+  "console": "正式控制台",
+  "sessionRequired": "请登录后继续。",
+  "boundary": "节点、设置计划、报告、线路、规则、订阅及任务使用真实 API。离线安装需要独立受信材料，平台验收须另行完成。系统设置仍不可用。",
+  "language": "语言",
+  "continue": "进入控制台"
+},
   "LoginPage": {
     "title": "演示登录",
     "goal": "通过离线演示工作区探索 Meshstrata 控制台。"

@@ -1,0 +1,425 @@
+{
+  "result": "pass",
+  "at": "2026-11-30T18:45:23.902591+08:00",
+  "scope": "B18 core local cold backup and empty-target recovery; not full B18 upgrade/T07",
+  "tool_manifest": {
+    "architecture": "amd64",
+    "backup_contract": "meshstrata.recovery.v1",
+    "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+    "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.96c71e5157de80cd",
+    "build_time": "2026-11-30T10:36:00Z",
+    "cgo_enabled": false,
+    "contract": "meshstrata.recovery-tool.v1",
+    "dirty": true,
+    "encryption": "AES-256-GCM random nonce; separate 32-byte recovery key; archive AEAD is not third-party signature",
+    "files": {
+      "meshstrata-recovery": "4dc92429c8fb8bc88245bee2475bbe08ac1861f6fd4ccd661924315f5cab83df",
+      "recovery.md": "709bfab6bfb63cb3bef3f579b04dad9b2402bfd27d3314ae0d415ab0cff8b1c3",
+      "source-files.json": "96c71e5157de80cd147084aa1fb597ec46f1b844955330aecf0b125bf9a95bac",
+      "source.tar.gz": "659ac0b9e4da42278fe50d803831eb7121661ec668089b1d6d82f901329c577a"
+    },
+    "go_version": "go version go1.27.3 linux/amd64",
+    "os": "linux",
+    "source_digest": "96c71e5157de80cd147084aa1fb597ec46f1b844955330aecf0b125bf9a95bac",
+    "source_files": 79,
+    "supported_database_schema": 12,
+    "tested_input_release_sha256": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+    "trust": "independently approved local B18 review key; no production release trust claimed",
+    "version": "b18-recovery-v1"
+  },
+  "tool_package": {
+    "directory": ".local/b18-release/linux-amd64",
+    "archive": ".local/b18-release/meshstrata-recovery-linux-amd64.tar.gz",
+    "archive_bytes": 9467109,
+    "archive_sha256": "4bf1cf5a0f83adf023259c6c78e3ae54650113e6f659cc52a19fb45c0245306a",
+    "binary_sha256": "4dc92429c8fb8bc88245bee2475bbe08ac1861f6fd4ccd661924315f5cab83df",
+    "public_key_file_sha256": "2abe9c72c7ac5ff86396615530beb20e6026efa21acbb32e573ac06efd5176b8",
+    "trust": "new local B18 review key independently approved; no production trust claimed"
+  },
+  "product_input": {
+    "directory": ".local/i04-batch2-release/linux-amd64",
+    "sha256sums_sha256": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+    "original_archive_sha256": "5596cf243091f3529772020775c9ab07f4eff099243276a6451fd86ef9ce51f8",
+    "original_public_key_sha256": "19b1d268fa2017621979f476748e920e37b4ef140fdddfa5d0a13bf612a77189",
+    "frozen_package_unchanged": true
+  },
+  "independent_package_check": {
+    "result": "pass",
+    "checks": [
+      "approved_public_key_pin_and_ed25519_signature",
+      "fixed_path_complete_payload_hashes",
+      "working_tree_source_identity_and_schema_contract",
+      "version_from_private_copy_of_verified_executable",
+      "all_archived_compiler_inputs_and_recipe_match_source_inventory",
+      "byte_identical_rebuild_from_signed_source_with_existing_locks_no_network",
+      "static_linux_amd64_elf_without_dynamic_loader",
+      "backup_safety_tests_from_same_signed_source"
+    ],
+    "manifest": {
+      "architecture": "amd64",
+      "backup_contract": "meshstrata.recovery.v1",
+      "base_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa",
+      "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.96c71e5157de80cd",
+      "build_time": "2026-11-30T10:36:00Z",
+      "cgo_enabled": false,
+      "contract": "meshstrata.recovery-tool.v1",
+      "dirty": true,
+      "encryption": "AES-256-GCM random nonce; separate 32-byte recovery key; archive AEAD is not third-party signature",
+      "files": {
+        "meshstrata-recovery": "4dc92429c8fb8bc88245bee2475bbe08ac1861f6fd4ccd661924315f5cab83df",
+        "recovery.md": "709bfab6bfb63cb3bef3f579b04dad9b2402bfd27d3314ae0d415ab0cff8b1c3",
+        "source-files.json": "96c71e5157de80cd147084aa1fb597ec46f1b844955330aecf0b125bf9a95bac",
+        "source.tar.gz": "659ac0b9e4da42278fe50d803831eb7121661ec668089b1d6d82f901329c577a"
+      },
+      "go_version": "go version go1.27.3 linux/amd64",
+      "os": "linux",
+      "source_digest": "96c71e5157de80cd147084aa1fb597ec46f1b844955330aecf0b125bf9a95bac",
+      "source_files": 79,
+      "supported_database_schema": 12,
+      "tested_input_release_sha256": "4e67a96dcff1982981bc3a56052bc87b0b6695e4587fc569a5a3ebcd34dd6918",
+      "trust": "independently approved local B18 review key; no production release trust claimed",
+      "version": "b18-recovery-v1"
+    },
+    "public_key_file_sha256": "2abe9c72c7ac5ff86396615530beb20e6026efa21acbb32e573ac06efd5176b8",
+    "sha256sums_sha256": "c6d64884b992f7a7f82a0bd36b61032089be3177bdabdb256a0ffb01e9ef9b64",
+    "tool_sha256": "4dc92429c8fb8bc88245bee2475bbe08ac1861f6fd4ccd661924315f5cab83df"
+  },
+  "unit_tests": {
+    "command": "go test -p 2 ./controller/internal/backup ./controller/cmd/recovery ./agent/backup",
+    "log": "ok  \tgithub.com/nicccce/meshstrata/controller/internal/backup\t0.072s\n?   \tgithub.com/nicccce/meshstrata/controller/cmd/recovery\t[no test files]\n?   \tgithub.com/nicccce/meshstrata/agent/backup\t[no test files]\n",
+    "result": "pass"
+  },
+  "vet": {
+    "command": "go vet -p 2 ./controller/internal/backup ./controller/cmd/recovery ./agent/backup",
+    "exit_code": 0
+  },
+  "platforms": {
+    "ubuntu": {
+      "result": "pass",
+      "checks": [
+        "new_sqlite_mtls_two_reality_nodes_published_route_two_subscriptions_real_tcp",
+        "running_controller_agent_lifecycle_locks_refuse_backup",
+        "stopped_agents_with_live_owned_kernel_refuse_cold_backup",
+        "cold_backup_includes_crash_committed_wal_without_mutating_source",
+        "ordinary_api_revocation_cleanup_token_reset_and_admin_password_change",
+        "coordinated_post_revocation_backup_with_matching_identity_material_checkpoint_tombstones",
+        "wrong_recovery_key_and_corrupt_archive_rejected_before_target_publication",
+        "existing_healthy_target_refused_without_overwrite",
+        "mismatched_database_master_key_refused_no_rekey_or_partial_archive",
+        "newer_gapped_schema_copy_refused_without_migration",
+        "different_authenticated_release_manifest_refused_before_restore",
+        "native_node_checkpoint_wrong_key_refused_without_mutating_source_or_creating_archive",
+        "controller_only_and_per_node_local_archives_restore_separately_in_same_cold_window",
+        "b_old_admin_session_rejected_ordinary_login_valid",
+        "b_same_node_identity_reconnected_current_observation_published_pin_readback",
+        "restored_post_revocation_admin_node_route_subscription_readable_keep_tcp_valid_revoked_url_and_old_client_denied",
+        "bi_old_admin_session_rejected_ordinary_login_valid",
+        "bi_same_node_identity_reconnected_current_observation_published_pin_readback",
+        "interrupted_staged_restore_published_no_partial_target_fresh_retry_native_api_and_tcp_recover",
+        "old_old_admin_session_rejected_ordinary_login_valid",
+        "old_same_node_identity_reconnected_current_observation_published_pin_readback",
+        "isolated_old_snapshot_proves_post_snapshot_revocation_token_reset_and_password_change_are_not_known_no_freshness_claim"
+      ],
+      "timings_seconds": {
+        "keygen": [
+          0.053,
+          0.031
+        ],
+        "backup": [
+          4.759,
+          4.242,
+          2.554,
+          2.792,
+          3.586
+        ],
+        "restore": [
+          2.667,
+          2.559,
+          2.417,
+          2.936,
+          2.465
+        ]
+      },
+      "elapsed_seconds": 181.127,
+      "snapshot_a": {
+        "action": "backup",
+        "backup_id": "661a438515af7819fafe1433cb0144ec",
+        "snapshot_at": "2026-11-30T10:38:27.228730787Z",
+        "archive_sha256": "d5abc88d4ffc6903780b288463e8e0dc9ac8c37f8702810796fc9f3d263f4fb6",
+        "components": 3,
+        "elapsed_ms": 4621,
+        "admin_sessions_invalidated": false
+      },
+      "snapshot_b": {
+        "action": "backup",
+        "backup_id": "fd1e0c74f0e00352a8f5a7d126bc6ef5",
+        "snapshot_at": "2026-11-30T10:38:54.444590295Z",
+        "archive_sha256": "0d10dde3b446724fea7d863d3cd6b3501a54aa54df98b912f5aabd6770858692",
+        "components": 3,
+        "elapsed_ms": 4107,
+        "admin_sessions_invalidated": false
+      },
+      "restore_b": {
+        "action": "restore",
+        "backup_id": "ac77d65bdbb5a0c9b8537f78b2d233ff",
+        "snapshot_at": "2026-11-30T10:39:22.004853181Z",
+        "archive_sha256": "bf491f7b04cd66c65f892b78de43f67329a9b4dc3efc089fda1f3fb38d0e5e83",
+        "components": 1,
+        "target": "/root/meshstrata/.local/b18/work/ufinal2/rb",
+        "elapsed_ms": 2340,
+        "admin_sessions_invalidated": true
+      },
+      "os_release": "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.3 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+      "kernel": "7.0.0-38-generic",
+      "mode": "own fresh distro root; isolated mount/PID/network; actual Controller/Agent/recovery CLIs chroot; shared host kernel; controlled TCP, client TUN off",
+      "log_scan": {
+        "files": 47,
+        "patterns": 201,
+        "findings": []
+      },
+      "all_owned_product_processes_stopped": true,
+      "per_node_restore_receipts": [
+        {
+          "action": "restore",
+          "backup_id": "183f4566741ac5aa768a16357399c727",
+          "snapshot_at": "2026-11-30T10:39:24.81901285Z",
+          "archive_sha256": "ef21f659fea5b752c253233228a11e1e91f59d4db5c311c2f2ba67e91378f846",
+          "components": 1,
+          "target": "/root/meshstrata/.local/b18/work/ufinal2/rn0",
+          "elapsed_ms": 0,
+          "node_views": [
+            {
+              "node_id": "node_a695df88cc03a8b17f7223d116cf08c5",
+              "image": "/root/meshstrata/.local/b18/work/ufinal2/rn0/agent-000/state",
+              "required_state_path": "/state/ufinal2/a0"
+            }
+          ],
+          "admin_sessions_invalidated": false
+        },
+        {
+          "action": "restore",
+          "backup_id": "c9fea1db7a0ab21f8c023a98adeebd0f",
+          "snapshot_at": "2026-11-30T10:39:30.830388044Z",
+          "archive_sha256": "7fd85f67a24a32125173ce97bc03d0d9ac2e8b2c10e28dccf26541f3ab89e1c7",
+          "components": 1,
+          "target": "/root/meshstrata/.local/b18/work/ufinal2/rn1",
+          "elapsed_ms": 0,
+          "node_views": [
+            {
+              "node_id": "node_6e2b3bd7427e62480e5fd43afb1939b2",
+              "image": "/root/meshstrata/.local/b18/work/ufinal2/rn1/agent-000/state",
+              "required_state_path": "/state/ufinal2/a1"
+            }
+          ],
+          "admin_sessions_invalidated": false
+        }
+      ],
+      "private_result": ".local/b18/work/ufinal2/result.json"
+    },
+    "alpine": {
+      "result": "pass",
+      "checks": [
+        "new_sqlite_mtls_two_reality_nodes_published_route_two_subscriptions_real_tcp",
+        "running_controller_agent_lifecycle_locks_refuse_backup",
+        "stopped_agents_with_live_owned_kernel_refuse_cold_backup",
+        "cold_backup_includes_crash_committed_wal_without_mutating_source",
+        "ordinary_api_revocation_cleanup_token_reset_and_admin_password_change",
+        "coordinated_post_revocation_backup_with_matching_identity_material_checkpoint_tombstones",
+        "wrong_recovery_key_and_corrupt_archive_rejected_before_target_publication",
+        "existing_healthy_target_refused_without_overwrite",
+        "mismatched_database_master_key_refused_no_rekey_or_partial_archive",
+        "newer_gapped_schema_copy_refused_without_migration",
+        "different_authenticated_release_manifest_refused_before_restore",
+        "native_node_checkpoint_wrong_key_refused_without_mutating_source_or_creating_archive",
+        "controller_only_and_per_node_local_archives_restore_separately_in_same_cold_window",
+        "b_old_admin_session_rejected_ordinary_login_valid",
+        "b_same_node_identity_reconnected_current_observation_published_pin_readback",
+        "restored_post_revocation_admin_node_route_subscription_readable_keep_tcp_valid_revoked_url_and_old_client_denied",
+        "bi_old_admin_session_rejected_ordinary_login_valid",
+        "bi_same_node_identity_reconnected_current_observation_published_pin_readback",
+        "interrupted_staged_restore_published_no_partial_target_fresh_retry_native_api_and_tcp_recover",
+        "old_old_admin_session_rejected_ordinary_login_valid",
+        "old_same_node_identity_reconnected_current_observation_published_pin_readback",
+        "isolated_old_snapshot_proves_post_snapshot_revocation_token_reset_and_password_change_are_not_known_no_freshness_claim"
+      ],
+      "timings_seconds": {
+        "keygen": [
+          0.045,
+          0.035
+        ],
+        "backup": [
+          8.233,
+          3.634,
+          2.309,
+          2.931,
+          3.525
+        ],
+        "restore": [
+          2.615,
+          2.237,
+          2.35,
+          3.292,
+          2.072
+        ]
+      },
+      "elapsed_seconds": 181.091,
+      "snapshot_a": {
+        "action": "backup",
+        "backup_id": "ebc39c2daedd54940f6d16ac86c8b2d0",
+        "snapshot_at": "2026-11-30T10:38:35.608758417Z",
+        "archive_sha256": "3c274ad5501d7e69d171928501e7ed75f8b71f013005d0439c3cd173cad302bf",
+        "components": 3,
+        "elapsed_ms": 7665,
+        "admin_sessions_invalidated": false
+      },
+      "snapshot_b": {
+        "action": "backup",
+        "backup_id": "60969a5926c1c90dce248145ce47baa7",
+        "snapshot_at": "2026-11-30T10:38:56.562015717Z",
+        "archive_sha256": "bf46b729330051423fdea69f820c86cdc95b0b68e65e3be3a6c023d781ecaf51",
+        "components": 3,
+        "elapsed_ms": 3498,
+        "admin_sessions_invalidated": false
+      },
+      "restore_b": {
+        "action": "restore",
+        "backup_id": "919f131a8abb9dfda3d02822c12f4d5a",
+        "snapshot_at": "2026-11-30T10:39:22.234029162Z",
+        "archive_sha256": "1a94f307b9486c9af17a72c405ed76dfa311e98a74e08e870af26243b2328b71",
+        "components": 1,
+        "target": "/root/meshstrata/.local/b18/work/afinal2/rb",
+        "elapsed_ms": 2278,
+        "admin_sessions_invalidated": true
+      },
+      "os_release": "NAME=\"Alpine Linux\"\nID=alpine\nVERSION_ID=3.22.2\nPRETTY_NAME=\"Alpine Linux v3.22\"\nHOME_URL=\"https://alpinelinux.org/\"\nBUG_REPORT_URL=\"https://gitlab.alpinelinux.org/alpine/aports/-/issues\"\n",
+      "kernel": "7.0.0-38-generic",
+      "mode": "own fresh distro root; isolated mount/PID/network; actual Controller/Agent/recovery CLIs chroot; shared host kernel; controlled TCP, client TUN off",
+      "log_scan": {
+        "files": 47,
+        "patterns": 201,
+        "findings": []
+      },
+      "all_owned_product_processes_stopped": true,
+      "per_node_restore_receipts": [
+        {
+          "action": "restore",
+          "backup_id": "3e1f2df65647c70da74f94fee5bb2377",
+          "snapshot_at": "2026-11-30T10:39:25.210995148Z",
+          "archive_sha256": "b1fd7b8d2cb7104f064df3b4871b50f5ad02e2060c11af12a5dd3e998e50d1f7",
+          "components": 1,
+          "target": "/root/meshstrata/.local/b18/work/afinal2/rn0",
+          "elapsed_ms": 0,
+          "node_views": [
+            {
+              "node_id": "node_88dcedfcf494db0b9ed2349f39b84a10",
+              "image": "/root/meshstrata/.local/b18/work/afinal2/rn0/agent-000/state",
+              "required_state_path": "/state/afinal2/a0"
+            }
+          ],
+          "admin_sessions_invalidated": false
+        },
+        {
+          "action": "restore",
+          "backup_id": "19bcda3644e86406259e4e2bfa00b072",
+          "snapshot_at": "2026-11-30T10:39:31.321605701Z",
+          "archive_sha256": "61b6d368eb5d5febd6e26e205a08e05d478c03f044a5dbf78e8aa847e6268227",
+          "components": 1,
+          "target": "/root/meshstrata/.local/b18/work/afinal2/rn1",
+          "elapsed_ms": 0,
+          "node_views": [
+            {
+              "node_id": "node_1d6491b166b48958073bc97ff1e49273",
+              "image": "/root/meshstrata/.local/b18/work/afinal2/rn1/agent-000/state",
+              "required_state_path": "/state/afinal2/a1"
+            }
+          ],
+          "admin_sessions_invalidated": false
+        }
+      ],
+      "private_result": ".local/b18/work/afinal2/result.json"
+    }
+  },
+  "cleanup": {
+    "result": "pass",
+    "checks": [
+      {
+        "run": "ufinal2",
+        "result": "pass",
+        "product_processes_stopped": true
+      },
+      {
+        "run": "afinal2",
+        "result": "pass",
+        "product_processes_stopped": true
+      }
+    ],
+    "batch_process_survivors": [],
+    "scope": "all own server/client/runtime processes stopped; isolated PID/mount/network namespaces exited; original and restored data retained; no host service operations"
+  },
+  "historical_failures_preserved": [
+    {
+      "run": "u01",
+      "reason": "own harness private PID namespace /proc mount missing; fixed harness"
+    },
+    {
+      "run": "u02",
+      "reason": "own corrupt-archive fixture passed bytearray to bytes writer; fixed harness"
+    },
+    {
+      "run": "u03/a03",
+      "reason": "node state relocation changed frozen Agent V2 Unix API/effective digest; preserve original logical state paths, never rewrite checkpoint"
+    },
+    {
+      "run": "u04/a04",
+      "reason": "own harness wrongly required old setup plan ready after ordinary business node revision changes; verify actual current preparation observation, retain stale setup projection"
+    },
+    {
+      "run": "ufinal/afinal",
+      "result": "pass",
+      "tool_build": "ddde3b21028d2cd3",
+      "note": "earlier immutable tool candidate; final 96c71e5157de80cd separately verified with fresh data"
+    }
+  ],
+  "release_impact": {
+    "additional_binary": "meshstrata-recovery",
+    "documentation": "documents/deployment/B18-recovery.md",
+    "requires_new_final_manifest_and_signature": true,
+    "old_controller_agent_entrypoints_unchanged": true,
+    "no_frontend_edits": true,
+    "no_schema_migration": true,
+    "no_push": true
+  },
+  "boundaries": [
+    "actual Ubuntu24.04.3 and Alpine3.22.2 distro roots/PID/network/mount isolation share host kernel; not bare-metal/VM/T07",
+    "only local cold archives; cross-host nodes collect locally in a coordinated stopped window; no remote/online/incremental orchestration",
+    "restore only a nonexistent new root; original service UID/GID and traversal permissions required; no account creation or UID remapping; application matrix uses own root CLI",
+    "node V2 Unix API path is digest-bound: original logical state path retained and explicit image mapping only onto an independent empty target",
+    "post-snapshot revocations/password/token changes cannot be inferred; old full snapshot may restore old authorization; reconcile independent change records before data-plane exposure",
+    "current schema012 and native checkpoint formats only; exact product release must match; no automatic upgrade or migrations",
+    "backup key separate from archive; AEAD authenticity is not independent public signature; code artifact trust separately approved",
+    "Web TLS needs ordinary approved renewal when expired; management CA must remain valid; no implicit CA rotation or identity reset",
+    "no public NAT/domestic network/TUN/multiarchitecture proof; no service unit modifications"
+  ],
+  "files": {
+    "agent/backup/validate.go": "2b6924b86422eb544527cfa764cdf6304c3fb43ebcde49c061131f19e2fe890b",
+    "controller/cmd/recovery/main.go": "4c4f6f6239c355bf1a4f0dd8f7bbc48b93847850ce926ec30b7d548f77375dc6",
+    "controller/internal/backup/archive.go": "6a2b59da044163c637c34830af0f9239ec6781d968ad755ad02afea7266d28aa",
+    "controller/internal/backup/backup_test.go": "acb8828b6640d029904401b016a98e96f443211c76e861e3a8bf82eaf856fe6b",
+    "controller/internal/backup/database.go": "d308537e56b5438d5fa365daadf0bd73ec1decb7e13fca5457f8c8f54369ed40",
+    "controller/internal/backup/files.go": "dfbce1aec3e9f4aac93f1af52eae8b0e59dabd1c4d586c3d6d97beea7d30e85c",
+    "controller/internal/backup/recovery.go": "f5a21aedf2831334120586b67533f1653508511af356f1235b315f0da08f6741",
+    "scripts/integration/b18/README.md": "dcbe80aa791d3a59cb877d09ce840a541bd191beca03ace69186429dd3e252e2",
+    "scripts/integration/b18/isolate.sh": "d16a560168d1ef8248972b2bd35da0b616969915b614e3a1ad95130f9f5ab283",
+    "scripts/integration/b18/local.py": "8be47de66080677d88072c688e1673531457ca6203910d0cbea4ca74c630467e",
+    "scripts/integration/b18/package_check.py": "8fa94220076941bde6920e5b8ae7d058b7c60f68a60f62f19323e6ac7907d4cf",
+    "scripts/release/package-recovery.py": "88231cbcd9951f6b8161e20a7d891300d75861649e0148c98326b10e65fce006",
+    "documents/deployment/B18-recovery.md": "709bfab6bfb63cb3bef3f579b04dad9b2402bfd27d3314ae0d415ab0cff8b1c3"
+  },
+  "public_secret_scan": {
+    "result": "pass",
+    "public_files": 25,
+    "sensitive_patterns": 1094,
+    "findings": [],
+    "scope": "all new public code/docs/evidence/contract, complete signed tool package/source archive and transfer archive; per-run logs additionally scanned in-process with actual sessions/tokens/passwords"
+  }
+}

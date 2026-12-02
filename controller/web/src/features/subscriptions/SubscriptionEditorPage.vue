@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
-import { resetEpoch } from '../../demo/workspace'
-import SubscriptionEditor from './SubscriptionEditor.vue'
-const route = useRoute()
+import { defineAsyncComponent } from 'vue'
+import { useAppContext } from '../../app/context'
+const context = useAppContext()
+const Page = defineAsyncComponent(() => context.mode === 'live' ? import('./LiveSubscriptionEditorPage.vue') : import('./DemoSubscriptionEditorPage.vue'))
 </script>
-<template><SubscriptionEditor :key="`${String(route.params.subscriptionId ?? 'new')}:${String(route.query.draftId ?? 'unsaved')}:${resetEpoch}`" /></template>
+<template><Page :key="context.mode === 'live' ? String($route.name) + JSON.stringify($route.params) : undefined" /></template>

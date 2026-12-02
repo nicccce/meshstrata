@@ -2,7 +2,9 @@ package controller
 
 import (
 	"context"
+	"github.com/nicccce/meshstrata/internal/logging"
 	"io/fs"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -32,7 +34,10 @@ func Handler(store Readiness, info buildinfo.Info, instanceID string, files fs.F
 			httpx.Error(w, http.StatusServiceUnavailable, "STORAGE_NOT_READY")
 			return
 		}
-		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ready"})
+		httpx.JSON(w, http.StatusOK, struct {
+			Status  string          `json:"status"`
+			Logging *logging.Status `json:"logging,omitempty"`
+		}{"ready", logging.StatusOf(slog.Default())})
 	}))
 	mux.HandleFunc("/api/v1/system", httpx.Endpoint(func(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, http.StatusOK, struct {

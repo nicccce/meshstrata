@@ -1,0 +1,37 @@
+{
+  "status": "fixture_prepared_waiting_for_executable_handoff",
+  "product_result": null,
+  "controller_only": "not_run",
+  "both": "not_run",
+  "current_handoff_status": "contract_ready_implementation_in_progress_not_executable_candidate",
+  "addon_digest": null,
+  "private_evidence_root": "/root/meshstrata/.local/b17service/run1",
+  "root_free_bytes": 509554688,
+  "own_resources_stopped": true,
+  "space_plan": {
+    "old_source_hashes_unchanged": true,
+    "root_available_bytes": 510009344,
+    "minimum_reserve_bytes": 134217728,
+    "controller_copy_bytes": 35355457,
+    "node_binary_copies_bytes": 111426765,
+    "addon_upper_bound_from_contract_bytes": 20971520,
+    "state_log_margin_bytes": 16777216,
+    "two_both_instances_projection_bytes": 331313180,
+    "projected_free_after_two_both_bytes": 178696164,
+    "separate_controller_only_extra_copies_bytes": 70710914,
+    "separate_case_deficit_to_reserve_bytes": 26232478,
+    "strategy": "serial platforms; immutable OS read-only mounts; no new full RC/root copies; first use supported controller-only→both continuation if contract permits; otherwise reserve separate case binary storage in own bounded tmpfs or report exact deficit, preserve state"
+  },
+  "private_evidence_sha256": {
+    "environment-prepared.json": "07d1a63ae1cba26dafec1bd2fb593da094c82c299d8d9c5aaea96df75069fc2e",
+    "ubuntu-environment.json": "fdffef0f1917a125d1de02b9c81d81bb77bca8685d7b9c989c83ea62bd6651b7",
+    "alpine-environment.json": "ec4df6870d6f98d4c9396acf927cbbba26b19ec0ffbfceff9f3da099ff016c60",
+    "ubuntu-teardown.json": "5496e1a4e5bd39411b64c08675a3a5845082eef8b68543566db73fb4b13843d3",
+    "alpine-teardown.json": "d25b7e0da560d6679d386e1e1fb7d2e18b9d1cb4759f5839837665714e396788",
+    "fixed-product-preflight.json": "20c8145070e1c2f9be26d539b0edce8f6909f7fca8134157a5214389559264e6",
+    "space-plan.json": "ba48081d2c7817719aa91f76351c583322307fb36d549365c0858c42533b581e",
+    "executable-handoff-wait.json": "3c242f8847fb798da12467c174dd0a5e5e35fa1cab5bee012cc0106527fc2931"
+  },
+  "report": "/root/meshstrata/scripts/integration/b17service/RESULT.md",
+  "next_step": "consume frozen executable addon, verify independent pins/signature and final CLI input contract, run Ubuntu then Alpine role cases"
+}

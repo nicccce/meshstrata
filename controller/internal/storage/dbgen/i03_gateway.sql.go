@@ -13,7 +13,30 @@ import (
 const i03BaseUsable = `-- name: I03BaseUsable :one
 SELECT NOT EXISTS(SELECT 1 FROM b04_targets b JOIN tasks t ON t.id=b.task_id JOIN task_nodes tn ON tn.task_id=b.task_id AND tn.node_id=b.node_id
 WHERE b.node_id=?1 AND tn.target_revision>?2
-AND (t.state IN ('queued','running') OR (b.fetched=1 AND tn.rollback_state!='confirmed'))) AS usable
+AND (t.state IN ('queued','running') OR (b.fetched=1 AND tn.rollback_state!='confirmed'
+AND NOT EXISTS(
+ -- A later authenticated restriction plus matching Hello can prove recovery of
+ -- the known base after a failed B08 cleanup. Keep the failed task immutable.
+ SELECT 1 FROM b04_node_state s
+ JOIN b04_results proof ON proof.node_id=s.node_id AND proof.task_id=s.evidence_task_id AND proof.sequence=s.evidence_sequence
+ JOIN i03_v2_tasks meta ON meta.task_id=b.task_id
+ JOIN b08_intents i ON i.cleanup_id=meta.entry_operation_id
+ JOIN b04_grants g ON g.identity_id=i.identity_key
+ WHERE s.node_id=b.node_id AND s.applied_revision=?2 AND s.reconciliation='matched'
+ AND t.kind='cleanup' AND t.state='failed' AND b.phase='failed'
+ AND tn.applied=1 AND tn.verification='failed' AND tn.rollback_state='failed' AND tn.cleanup_state='pending'
+ AND i.revoked_at IS NOT NULL AND g.node_id=b.node_id AND g.entry_id=i.entry_key
+ AND g.listener_id=i.listener_id AND g.generation=i.generation AND g.confirmed_at IS NOT NULL
+ AND proof.cleanup_state='confirmed' AND proof.error_code IS NULL AND proof.confirmed_at IS NOT NULL
+ AND EXISTS(SELECT 1 FROM b04_restrictions x WHERE x.node_id=s.node_id AND x.task_id=proof.task_id AND x.sequence=proof.sequence AND x.effective_digest=s.effective_digest)
+ AND EXISTS(SELECT 1 FROM b04_restrictions x JOIN b04_results r USING(task_id,node_id,sequence)
+ WHERE x.node_id=g.node_id AND x.task_id=g.origin_task_id AND x.identity_id=g.identity_id
+ AND x.listener_id=g.listener_id AND x.generation=g.generation AND r.cleanup_state='confirmed'
+ AND r.error_code IS NULL AND r.confirmed_at IS NOT NULL AND r.received_at<=proof.received_at)
+ AND EXISTS(SELECT 1 FROM b04_results failure WHERE failure.task_id=b.task_id AND failure.node_id=b.node_id)
+ AND NOT EXISTS(SELECT 1 FROM b04_results failure WHERE failure.task_id=b.task_id AND failure.node_id=b.node_id
+ AND failure.received_at>=proof.received_at)
+)))) AS usable
 `
 
 type I03BaseUsableParams struct {

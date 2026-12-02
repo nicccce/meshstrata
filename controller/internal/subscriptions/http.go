@@ -35,7 +35,9 @@ func SensitiveTemplate(r *http.Request) (string, bool) {
 	for _, raw := range []string{p, r.URL.RawPath, r.RequestURI} {
 		for range 4 {
 			normalizedRaw := strings.ToLower(strings.ReplaceAll(raw, "\\", "/"))
-			if strings.Contains(normalizedRaw, "subscriptions") && (strings.Contains(normalizedRaw, "/subscriptions/v1") || strings.Contains(normalizedRaw, copySuffix) || !strings.Contains(normalizedRaw, "/api/v1/")) {
+			// Match the namespace as a path segment. Frontend assets such as
+			// /assets/SubscriptionsPage-<hash>.js are ordinary static files.
+			if hasSubscriptionSegment(normalizedRaw) && (strings.Contains(normalizedRaw, "/subscriptions/v1") || strings.Contains(normalizedRaw, copySuffix) || !strings.Contains(normalizedRaw, "/api/v1/")) {
 				return configPath + "{token}", true
 			}
 			next, err := url.PathUnescape(raw)
@@ -55,6 +57,11 @@ func SensitiveTemplate(r *http.Request) (string, bool) {
 		return managementPrefix + "{subscription_id}" + copySuffix, true
 	}
 	return "", false
+}
+
+func hasSubscriptionSegment(raw string) bool {
+	return strings.Contains(raw, "/subscriptions/") || strings.HasSuffix(raw, "/subscriptions") ||
+		strings.Contains(raw, "/subscriptions?") || strings.Contains(raw, "/subscriptions#")
 }
 
 // HTTPHandler is dispatched directly by the secure composition. Route requests from

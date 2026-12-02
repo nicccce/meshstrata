@@ -1,0 +1,199 @@
+{
+  "result": "pass_local_increment_only",
+  "release_signoff": "local increment accepted; full cross-host/platform release remains pending",
+  "date": "2026-11-30 Asia/Shanghai",
+  "first_product_breakpoint": null,
+  "candidate": {
+    "controller_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016",
+    "served_index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+    "frontend_manifest_sha256": "654ba4fae93120c0c984ceae0df940b4b6196de391c8a391fa99c5f7ba3919a8",
+    "versions": {
+      "final_controller": {
+        "component": "controller",
+        "version": "i04-b09-installer-hash",
+        "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.d3b9a0d38a1dd108",
+        "build_time": "2026-11-30T04:22:24Z"
+      },
+      "frozen_agent": {
+        "component": "agent",
+        "version": "i04-q1b-offline",
+        "commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.f871c6a30fe3ab1c",
+        "build_time": "2026-11-29T15:24:15Z"
+      }
+    },
+    "mihomo_version": "Mihomo Meta v1.19.33 linux amd64 with go1.26.10 Wed Oct 21 16:39:55 UTC 2026\nUse tags: with_gvisor",
+    "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+    "actual_mode": "TUN off, explicit HTTP mixed-port, client-only test.local hosts mapping; default full TUN config syntax checked"
+  },
+  "version_reconciliation": {
+    "prior_human_report_and_delegation_controller_sha256": "32ebcf93b89f61c06c341492480fdeb81086d2e522469b25a1ed8329f28274a0",
+    "prior_preserved_raw_result_controller_sha256": "6c0d9f2a0224e869ac4c5c4b91e8804bfaf58542732267bd8ae76e9537d9f016",
+    "prior_preserved_raw_result_served_index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+    "prior_raw_result_sha256": "8d7b5e7449b5cacd6d48b3027fe80a14e5401fd579bf0b9af6bac7f89c65701c",
+    "prior_raw_browser_loaded_setup_chunk": "/assets/LiveNodeSetupPage-Dzu9igjH.js",
+    "resolution": "conflict explicitly retained; old report/raw files untouched; current executable /proc/PID/exe and served assets independently bind 6c0d candidate; previous chain reused as prior behavior evidence only, not relabeled as a fresh installation run"
+  },
+  "scope": "same frozen final candidate; two own installed distro recovery copies; actual HTTPS/UI input delta and new two-subscription native forwarding/revocation/last-reference cleanup/restart",
+  "package": {
+    "archive_sha256": "5596cf243091f3529772020775c9ab07f4eff099243276a6451fd86ef9ce51f8",
+    "signature_verified": true,
+    "all_signed_payloads_verified": true,
+    "frozen_source_members": 835,
+    "source_digest": "f871c6a30fe3ab1c1066434b50d85e925c143149b312339f5777d8f8fcbbdb09",
+    "trust": "independently approved local review key; not production-release trust"
+  },
+  "evidence_map": {
+    "ui_invalid_range_plan_and_copy_both_platforms": "journey2/browser/browser-result.json checks, consume-{ubuntu,alpine}/result.json",
+    "new_A_B_creation_actual_clipboard_full_HTTPS_and_both_positive_native_requests": "journey2 browser and native-evidence; full-A/B configs kept private",
+    "A_UI_revocation": "journey2 browser DELETE and audit-after-A",
+    "A_after_revocation_B_survival": "journey3 resumed current A denial/download404 and three positive B requests",
+    "B_UI_revocation_and_both_denied": "journey3 browser/native-evidence",
+    "last_reference_UI_archive_worker_receipt_and_release": "journey3 audit-after-archive + native-evidence",
+    "normal_restart_no_resurrection": "journey3 audit-after-restart + native-evidence",
+    "full_original_installs_report_apply_observe": "accepted batch2 evidence retained outside this task, no reinstall in batch3"
+  },
+  "checks": [
+    "actual executable hash, real CA-validated HTTPS index, every loaded JS/CSS matches final candidate",
+    "Ubuntu and Alpine invalid pool first>last retains form; legal recovery permits approved plan and copied hash-pinned command",
+    "unchanged downloaded input consumed by signed frozen-source production restricted-input/type/Plan.Valid gates",
+    "actual frozen installer accepts copied flag sets in verify-only mode; explicit trust-key path mapping only for verification; no stdin/install",
+    "two fresh valid two-hour subscriptions with distinct identities/ports and one shared internal link, both native positive",
+    "UI revoke A:404 and three denied native connections; B full HTTPS/native forwarding remains positive; shared link active/bound",
+    "UI revoke B:both404 and denied; both entry cleanup receipts confirmed and entry ports released",
+    "publication reference remains after subscriptions; explicit UI archive then actual worker internal-link Applied/confirmed cleanup",
+    "all publication/entry refs released; 4 reservation records, 3 unique TCP bind points released and bindable before fixture teardown",
+    "ordinary same-candidate Controller and both actual init-managed service restart does not resurrect download, native forwarding, route head or business ports",
+    "own resources stopped, owned cgroups removed, old source product bytes preserved, private log secret scan clear"
+  ],
+  "fixture_breakpoints": [
+    {
+      "run": "journey1",
+      "first_browser_step": "ui_invalid_range_recovery_ubuntu",
+      "cause": "own assertion expected unquoted option name; UI shell-quotes each argument, per installerCommand source; exact parsed argument verified later",
+      "resolution": "accept correct shell quoting; preserve failed result"
+    },
+    {
+      "run": "journey2",
+      "first_native_step": "revoke_A",
+      "cause": "own bind probe lacked SO_REUSEADDR, conflating TIME_WAIT with listener presence",
+      "resolution": "save reusable/nonreusable binds and TCP state; B reproduction has state06 TIME_WAIT, no0A LISTEN, reusable bind succeeds; A resumes original actual UI delete"
+    }
+  ],
+  "timings": {
+    "attempts": [
+      {
+        "run": "journey1",
+        "harness_seconds": 33.958,
+        "browser_seconds": 18.82,
+        "operation_counts": {
+          "fill": 29,
+          "click": 6,
+          "selectOption": 1,
+          "check": 2
+        },
+        "raw_result": "fail"
+      },
+      {
+        "run": "journey2",
+        "harness_seconds": 111.878,
+        "browser_seconds": 97.9,
+        "operation_counts": {
+          "fill": 66,
+          "click": 52,
+          "selectOption": 2,
+          "check": 10
+        },
+        "raw_result": "fail"
+      },
+      {
+        "run": "journey3",
+        "harness_seconds": 109.257,
+        "browser_seconds": 98.44,
+        "operation_counts": {
+          "fill": 2,
+          "click": 10,
+          "check": 2
+        },
+        "raw_result": "pass"
+      }
+    ],
+    "successful_operation_calls_total": 182,
+    "operation_counts_total": {
+      "fill": 97,
+      "click": 68,
+      "selectOption": 3,
+      "check": 14
+    },
+    "definition": "successful top-level automated click/fill/check/selectOption calls across all attempts incl fixture failures; not minimal human interactions",
+    "full_wall_time_to_first_complete_success": "not reliably measured across preparation/approval/recovery pauses; no SLA claim"
+  },
+  "environment": {
+    "ubuntu": "24.04.3/systemd255.4",
+    "alpine": "3.22.2/OpenRC0.62.6, no OpenSSL",
+    "isolation": "separate genuine init/PID/mount/cgroup/UTS roots, one own loopback network, same host kernel; recovery copies of prior actual installs",
+    "external_T04": "not run: user explicitly has no current authorized test targets",
+    "not_covered": [
+      "independent host normal DNS/TCP/NAT",
+      "OS TUN/DNS integration",
+      "historical T03-R06 Unix peer incident and continuous egress failure applied-intent recovery; normal shared retirement proof is not those fault injections"
+    ]
+  },
+  "release_conditions": [
+    "current explicit authorization for two independent Ubuntu/systemd and Alpine/OpenRC targets or separate-kernel VMs",
+    "target identities and host-key/console trust, connection method, allowed directories/accounts/services and teardown permission",
+    "normal DNS names/records/resolver control and mutually allowed numeric canary/data/control/HTTPS TCP port ranges",
+    "locked candidate/package/key approval, resources/time/snapshots and controlled target expected response; specify TUN/NAT scope separately",
+    "release owner must separately resolve retained historical Unix-peer and egress-failure gates if still required by current release scope"
+  ],
+  "cleanup": {
+    "result": "pass",
+    "checks": [
+      {
+        "platform": "alpine",
+        "normal_product_stop": true,
+        "init_stopped": true
+      },
+      {
+        "platform": "ubuntu",
+        "normal_product_stop": true,
+        "init_stopped": true
+      }
+    ],
+    "only_owned_cgroups": true,
+    "old_roots_preserved": true
+  },
+  "postcheck": {
+    "result": "pass",
+    "private_log_files": 27,
+    "patterns": 102,
+    "findings": [],
+    "old_source_product_bytes_unchanged": true,
+    "owned_cgroups_absent": true,
+    "owned_root_processes_absent": true
+  },
+  "private_evidence_root": "/root/meshstrata/.local/i04release/run1",
+  "private_evidence_sha256": {
+    "package-proof.json": "8941987146896f2ccb87126650ba8a11257709784044ec9ada5e98b356ebc5e3",
+    "copied-command-arguments.json": "0fbd935bc926b2fa9f0101ee9170fb8db175b9e6a3f9e064b36b877d06945361",
+    "recovery-copy.json": "d3e12ba58865bfb667898b6bf77583f63f2cf74c8ebf0165bcd3844daaab1df2",
+    "postcheck.json": "ff99100718a9e8c5bb24b3cc1ce1a5c9ad4f860eca0c24a5159d9332533298a9",
+    "teardown.json": "3980e884f60f7472d0f1f25fdf502ad8261dd76d7c172cb32f7d83fa44ed398a",
+    "journey1/result.json": "60ec54c26c09d89692d7f99054dec863a6266fe7341ff341f52d39dbc8c26b20",
+    "journey1/browser/browser-result.json": "a09f2818647535d788dcd4abe9ae39c5f9e0ee203a9f270c90cfe495f29826ac",
+    "journey2/result.json": "bc26f6f584389d88e9294bed90fe117de95b9ad21365b4208e4537ce9341d9f6",
+    "journey2/browser/browser-result.json": "981ae257f9b6249bb1723e700edee0f1686eefff547e0bb242fd016fb21d3cdc",
+    "journey3/result.json": "4b06eb837f5236583b481b648040c563d03569c99cd40d665f9195c8c7fb3edd",
+    "journey3/browser/browser-result.json": "49591848849838343fb347ea44787ae8dd1b620c1ba5d51853bc76f3a3904480",
+    "journey2/native-evidence.json": "72721d422a509bb50aa6562c09b0d2f7ce3424708d4338dc00f50b9dc515e60a",
+    "journey2/consume-ubuntu/result.json": "7412c3752a77f3febdda57c969260317640c8f1515b935f45c75ac08fdd32872",
+    "journey2/consume-alpine/result.json": "ef5ee4bfb5d81e842c18f818c12447c13b7f2d86e18c6a8259e908aaa3cdc983",
+    "journey2/audit-baseline.json": "425cd9998aac885d08f429f44a717b19efcdea4f752bddfbede9cc852ad1119f",
+    "journey2/audit-after-A.json": "b730deb24b84831ee5072d89a1a4e5e3658b4b6823247afcb80343a8f7247097",
+    "journey3/native-evidence.json": "72ca717cf5851848b1541a54a52bd7d1ba10fec898a8161cb29f2d62376f508e",
+    "journey3/audit-after-A.json": "b730deb24b84831ee5072d89a1a4e5e3658b4b6823247afcb80343a8f7247097",
+    "journey3/audit-after-B.json": "f2b326c44c9d3a84ba590933ef77059d30da836c9de93ab7131a00fa22b72ec5",
+    "journey3/audit-after-archive.json": "1dff06ae94550fa59146680218189ba6983a52da3e7a0f36aa021ecae5a65513",
+    "journey3/audit-after-restart.json": "1dff06ae94550fa59146680218189ba6983a52da3e7a0f36aa021ecae5a65513",
+    "journey3/port-diagnostics-after-B.json": "aa0ef79dbf36e9dfd67912d288b3a1312a36e53313f1034f0b022f96336fd026"
+  }
+}
