@@ -1,0 +1,151 @@
+{
+  "result": "pass_local_readonly_relocated_media_and_wrong_archive_existing_output_refusal",
+  "date_local": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "profile": "b16-egress-controller-v1",
+  "entry_sha256": "baffa2123172e3804853721d5945e4e652dd2c9fd21cfb0a461efe954c684dc1",
+  "maintenance_entry_sha256": "ab4266385dc8272c15c70f5c18e5ccbe4deaf79bf30da4f9e2c63c720e47a833",
+  "contract_sha256": "e9517090c947716edcbb6afff5e845b2bcfa0f85296b0648a2db8ac0f83538ee",
+  "independent_approval": {
+    "profile": "b16-egress-controller-v1",
+    "archives": {
+      "b16": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+      "controller": "79fdd6db07eac7d7c8283cea786605239dea3f5b84b028394addd4a480e352ee",
+      "service": "454f93338d81da904fde0ff345752c45873ab2723948348fdb7ec277f16fd9fb"
+    },
+    "keys": {
+      "b16": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+      "controller": "d3c3ca788f1da85dfbf1c15eca6f136527c78a2ae948f076310464acfb1f0781",
+      "service": "f81c8216fc051173ff492e8c513dc7e8cfce883730e6332417f13c6cebdb4a14"
+    },
+    "original": {
+      "controller": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+      "agent": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+      "mihomo": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+      "service_bootstrap": "9e507c13a1ac9f7dce3d76943611e0f1b65f2c71fe4ccbbf680b832d81efd543",
+      "service_tool": "83a82e2eff609dadb61858557081997512460145a6905fb85e0a813adbe6ac4b",
+      "base_bootstrap": "d46d52d449ec2036b2a97fcf8cf66f81cb20f63a66820617b75319c426b98efc",
+      "base_verifier": "01c71833067fc3e2953be82460600c0e3e01bedf81d81bde2ac7ee16a0bbbcf2"
+    },
+    "reviewed_media_entry_sha256": "baffa2123172e3804853721d5945e4e652dd2c9fd21cfb0a461efe954c684dc1",
+    "sources": [
+      "scripts/integration/b16service/RESULT.md",
+      "scripts/integration/coreopenrc/evidence.json",
+      "independent review of media.sh source against previously approved pins",
+      "ready handoff entry pin independently checked against reviewed final media.sh source"
+    ]
+  },
+  "independently_derived_transport": {
+    "media_json_sha256": "3b9d13651169d02919268773c38d82642b282cdf58c36f17c6c90e2179d42c8e",
+    "checksums_sha256": "921744e7f21a4ab4050f1fe6135039f2df63034abd6ec4e6b0770dd7ea1ed149",
+    "guide_sha256": "e4a8aa43b037516e362938123817cb4084a4f89dccb83987b3acc0167531d192"
+  },
+  "medium": {
+    "files": 778,
+    "bytes": 208220978,
+    "inventory_sha256": "1b01e59d69ea446faaabeda1b819651e6b6b2c3b059851186d5d6a850d9ccf30",
+    "source_corpus": "three previously approved exact archives plus reviewed entry/guide and independently reconstructed transport metadata",
+    "outer_archives_not_duplicated": true,
+    "original_content_modes_ownership_unchanged": true,
+    "single_link_files": true,
+    "readonly_bind_reused_without_copy": true
+  },
+  "target": {
+    "system": "Alpine Linux 3.22.2 amd64 runtime in private PID/mount/net/UTS/IPC namespaces",
+    "entry_command": "cd /media/qa-relocated-volume && sh ./media.sh verify",
+    "has_python_go_node_openssl_CLI": false,
+    "original_repository_cache_and_signing_directories_not_mounted": true,
+    "only_public_pins_provided_outside_medium": true,
+    "environment": [
+      "PATH",
+      "LANG"
+    ],
+    "exit": 0,
+    "seconds": 23.424001507926732,
+    "success_marker": true,
+    "net_namespace_distinct": true,
+    "error_codes": [],
+    "network_connect_calls": 0,
+    "network_trace_files": 64,
+    "capabilities_zero": true,
+    "original_inputs_hidden": true,
+    "media_mount_readonly": true,
+    "route_entries": 0
+  },
+  "formal_verify": {
+    "original_B16": {
+      "controller_sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa",
+      "node_sha256sums_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+      "status": "local_rc_verified",
+      "reported_file_field_type": "int",
+      "role_field_type": "list"
+    },
+    "fixed_service_profile": {
+      "addon_verified": true,
+      "controller_delta_verified": true,
+      "controller_sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+      "product_digest": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+      "product_verified": true,
+      "profile": "b16-egress-controller-v1",
+      "recovery_verified": true
+    },
+    "marker": "OFFLINE_MEDIA_VERIFIED profile=b16-egress-controller-v1",
+    "stderr_bytes": 0
+  },
+  "negative": {
+    "maintenance_system": "Linux amd64",
+    "maintenance_Python": "3.14.4",
+    "case": "provide the authentic B16 archive in the Controller archive slot, targeting the existing healthy medium",
+    "exit": 1,
+    "code": "INPUT_ARCHIVE_UNTRUSTED",
+    "signed_wrong_role_archive_reused_without_copy": true,
+    "existing_healthy_destination": true,
+    "original_medium_unchanged": true,
+    "no_stage_created": true,
+    "seconds": 3.52314086118713,
+    "reused_private_run": "run2"
+  },
+  "timing": {
+    "target_setup_trace_and_verify_seconds": 23.424001507926732,
+    "passing_runner_seconds": 32.56216245191172,
+    "negative_executed_in_prior_same_candidate_run": true
+  },
+  "cleanup": {
+    "result": "pass",
+    "own_target_namespace_processes": 0,
+    "all_verify_processes_exited": true,
+    "private_stage_leftovers": 0,
+    "source_media_file_count": 778,
+    "all_source_media_files_single_link": true,
+    "media_reused_by_readonly_bind": true,
+    "large_payload_copies_created": 0,
+    "host_services_changed": false
+  },
+  "preserved_fixture_issues": [
+    "run1: filename-extension duplicate predicate included legitimate original inner archives; corrected to exact outer archive hashes before any target execution",
+    "run2: Python ctypes lazy layout import after chroot; fixed before product verify, actual negative passed",
+    "run3: dev/null inherited nodev from outer RAM filesystem; private dev tmpfs and preflight restored normal runtime; no medium change"
+  ],
+  "limits": [
+    "Only readonly verification on this actual local Linux amd64 Alpine runtime",
+    "No installation, restoration, traffic or platform matrix rerun",
+    "Relocation simulated by readonly bind to a different mount name; not physical transport or cross-architecture compatibility",
+    "Original signed releases/public trust anchors retained; transport MEDIA.json and SHA256SUMS are not new signatures"
+  ],
+  "source_sha256": {
+    "README.md": "6a6fa72d3632b8a260c2abee87ba3e556b81c6120551ebe3490e1175bd8f71bc",
+    "approved-pins.json": "26a840272f6ccf8f7070a4241612ffd3553d9f8e8d0170dc272936acdd15fade",
+    "isolate.py": "9f4ec3181772dad7b048633c110ff651c29433fb1301c3e059c1d6565dd1bfae",
+    "run.py": "b57875bde5526bf51ee572188bceec1e4142998fda394b05bb23b93c11d31105",
+    "RESULT.md": "53f8c27a8f01ee0cb920f2df381480f56e6e314ef5ea710c69f58e065ce9f5cd"
+  },
+  "private_receipt_sha256": {
+    "result.json": "cf817e2ef62b33ee85060fe95aa1398c5a21685cf14daa7e2bd44f3bdbef4b08",
+    "cleanup.json": "9c866e8dd54ab98789a3bad64dc3d3b99150c90338c9280703cb30fe017b8f2e",
+    "media-before.json": "1b01e59d69ea446faaabeda1b819651e6b6b2c3b059851186d5d6a850d9ccf30",
+    "target-output/formal.stdout": "d9a9d327ec6cbedf771c2d00252fa3461119cd6ab5e2737b1657c0640d032227",
+    "target-output/formal.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target-output/pid1-status": "7f2cf34ce229f06eb5e629917fe307313dcbf1f597cff6723f9493780d4273c3"
+  },
+  "negative_receipt_sha256": "6e2bde9242e9f829ea8f6bafb37afda7ec398f7d1999375b61afbcd3adea4ed2"
+}
