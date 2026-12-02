@@ -6,13 +6,11 @@
 索引，不重编 Controller、Agent、Mihomo 或 Recovery。当前是本地候选；正式服务
 安装与该恢复 profile 的独立验收另列，不能用业务专项通过替代部署签收。
 
-**当前部署验证状态（2026-12-02）：** [独立交付结果](../../scripts/integration/coredeploy/RESULT.md)
-已通过 Ubuntu/systemd 的正式 both 安装、有效/撤销业务、新 profile 综合冷备与空目标
-恢复。Alpine/OpenRC 的 Controller 首装与 Controller-only 恢复有阳性；同输入 both
-续试实际退出0，report/apply/ready 通过，但后置服务状态采样有34次中24次返回3，
-HTTPS 均200，监督/服务状态分歧尚未唯一归因，因此 Alpine/both 综合签收仍阻塞。
-首次续装的 `B17_HTTPS_OR_SERVICE_UNAVAILABLE` 与随后退出0后的采样异常分列。
-恢复后的数据按原 UID 运行普通 CLI，没有接线或领养为恢复后的系统服务。
+**已验证的部署与恢复范围（2026-12-02）**
+
+- Ubuntu/systemd 已通过正式 both 安装、有效及已撤销订阅检查、综合冷备与空目标恢复。[首次独立交付报告](../../scripts/integration/coredeploy/RESULT.md)
+- Alpine/OpenRC 在已安装的 both 实例上通过了 Controller 与 Node 独立启停、综合冷备与空目标恢复。恢复后以原 UID 运行普通 CLI，原节点重连，有效订阅可以转发，已撤销订阅被拒绝。[Alpine 增量验收报告](../../scripts/integration/coreopenrc/RESULT.md)
+- Alpine 旧夹具中，执行会话结束时监督进程被终止。隔离管理命令的会话后，21 次采样的 OpenRC 状态均正常，HTTPS 均返回 200。首次 both 续装超时和旧计划续认返回 `SETUP_LOCAL_MISMATCH` 仍待单独核验。[对照结果及待验项](../../scripts/integration/coreopenrc/RESULT.md)
 
 ## 取得三个完整输入并建立信任
 
