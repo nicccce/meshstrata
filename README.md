@@ -16,7 +16,7 @@ Go、Node.js、Python 或 OpenSSL CLI。
 | --- | --- | --- |
 | 新装独立节点 | B16 `meshstrata-b16-local-rc1` | [Node 安装、独立信任、页面 setup 输入与恢复](documents/deployment/B16-RC.md)；[两平台正式 Node 服务结果](scripts/integration/b16service/RESULT.md) |
 | 新装 Controller-only / both | B17 `controller-service-v1` 增量 + 固定 B16 RC1 | [Controller/both 正式服务安装与独立生命周期](documents/deployment/B17-controller-service.md)；[两平台最终结果](scripts/integration/b17service/FINAL.md)。both 须完成 Controller 与 Node 两步，缺节点输入的退出3尚未完成 |
-| 新装含持续出口恢复修复的 Controller / both（本批候选） | `egress-service-profile-v1` + 已验补丁 Controller + 原 B16 Node/Recovery | [固定组合安装、冷备与空目标恢复](documents/deployment/CORE-EGRESS-DEPLOY.md)；[独立交付结果](scripts/integration/coredeploy/RESULT.md)。Ubuntu 安装/综合恢复通过，Alpine OpenRC 状态分歧阻塞整体签收；不支持旧 B17 原位升级 |
+| 新装含持续出口恢复修复的 Controller / both | `egress-service-profile-v1` + 补丁 Controller + 原 B16 Node/Recovery | Ubuntu/systemd 与 Alpine/OpenRC 均已验证 both 分步安装、冷备和空目标恢复。旧 B17 原位升级仍超出此入口范围。[安装与恢复指南](documents/deployment/CORE-EGRESS-DEPLOY.md) |
 | 原安装器受管的独立 RC4/Q1B Node 升级至 B16、按事务回退 | `node-rc4-b16-static-v6-r1` + 原 RC4 与 B16 完整目录 | [离线升级、冷备、resume/rollback 与信任指纹](documents/deployment/CORE-UPGRADE.md)；[独立最终结果](scripts/integration/coreupgrade/STATIC-V6-R1-RESULT.md) |
 | 加密冷备与空目标恢复 | B18 工具按归档的原版本/profile 使用 | [恢复范围与密钥分管](documents/deployment/B18-recovery.md)、[B16 与 RC4 两条恢复路径](documents/deployment/B16-RC.md)、[RC4 组合说明](documents/deployment/LOCAL-RC.md)。不能换清单/工具把旧快照当新版本恢复 |
 
@@ -63,8 +63,7 @@ sh "$B16/rc.sh" --trust-key "$B16/review-key.pub" \
 本批小增量在本机 `/tmp/meshstrata-egress-deploy-delivery/egress-service-profile-v1.tar.gz`，
 SHA256 为 `454f93338d81da904fde0ff345752c45873ab2723948348fdb7ec277f16fd9fb`；
 实际公开 argv、三方签名与恢复 profile 在 `.local/core-egress-deploy-handoff.json`。
-它引用原包和补丁 Controller，不把它们复制进小包；Ubuntu 部署/综合恢复已过，
-Alpine OpenRC 服务状态分歧仍待定位，恢复后使用同 UID 普通 CLI。
+使用时须同时提供原 B16 包和补丁 Controller。空目标恢复后，以原服务 UID 运行普通 CLI。
 
 ### 已验范围与外部待验
 
@@ -84,9 +83,10 @@ Node 升级回退与最新撤销保留通过，也不代替持续出口故障后
 门槛；本轮 B16 定向实测确认已 applied 失败后仅恢复出口仍有 cleanup 卡点，
 [Controller 最小修复候选](documents/backend-delivery/CORE-EGRESS-RECOVERY.md)已完成组件回归及
 [独立连续恢复专项](scripts/integration/coreegress/RETEST-RESULT.md)：仅恢复原出口后
-22.826580 秒内原意向确认并实际释放端口。[管理员部署/按版本恢复入口](documents/deployment/CORE-EGRESS-DEPLOY.md)
-已形成小型签名候选：Ubuntu 部署/综合恢复已过，Alpine 状态分歧阻塞整体签收，
-不把业务专项写成全平台已部署签收。
+22.826580 秒内原意向确认并实际释放端口。该修复候选的部署证据分别见
+[Ubuntu 安装与恢复](scripts/integration/coredeploy/RESULT.md)、
+[Alpine 干净首装](scripts/integration/coreopenrc/FIRST-INSTALL-RESULT.md)和
+[Alpine 服务与恢复](scripts/integration/coreopenrc/RESULT.md)。
 历史未闭合项继续按 [D07](documents/backend-delivery/D07.md)、
 [T03-R06](documents/backend-delivery/T03-R06.md)及
 [范围与历史待验项](documents/backend-delivery/v1-core范围建议.md)保留，旧 fail 不追认 pass。

@@ -10,7 +10,8 @@
 
 - Ubuntu/systemd 已通过正式 both 安装、有效及已撤销订阅检查、综合冷备与空目标恢复。[首次独立交付报告](../../scripts/integration/coredeploy/RESULT.md)
 - Alpine/OpenRC 在已安装的 both 实例上通过了 Controller 与 Node 独立启停、综合冷备与空目标恢复。恢复后以原 UID 运行普通 CLI，原节点重连，有效订阅可以转发，已撤销订阅被拒绝。[Alpine 增量验收报告](../../scripts/integration/coreopenrc/RESULT.md)
-- Alpine 旧夹具中，执行会话结束时监督进程被终止。隔离管理命令的会话后，21 次采样的 OpenRC 状态均正常，HTTPS 均返回 200。首次 both 续装超时和旧计划续认返回 `SETUP_LOCAL_MISMATCH` 仍待单独核验。[对照结果及待验项](../../scripts/integration/coreopenrc/RESULT.md)
+- Alpine/OpenRC 干净实例直接安装 both，首段按设计退出 3 并返回 `node_setup_required`。从正式页面取得节点输入后，续装退出 0，两服务健康，HTTPS 返回 200，页面显示 current ready。旧续装超时在这次运行中未重现。[干净首装报告](../../scripts/integration/coreopenrc/FIRST-INSTALL-RESULT.md)
+- 已有节点更换计划时，先前的 `SETUP_LOCAL_MISMATCH` 已定位到验收工具丢失标准输入。冻结 Agent 在新建的本地节点上用原身份完成续认，过期计划和错误输入仍被拒绝。受管节点的操作步骤见[续认与分诊说明](NODE-SETUP-RENEW.md)。
 
 ## 取得三个完整输入并建立信任
 
