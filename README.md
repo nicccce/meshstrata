@@ -33,12 +33,25 @@ SIGKILL 后的正式 `resume --finish new`；没有把它写成 Ubuntu 也跑过
 
 要把带有持续出口恢复修复的固定组合交给另一台 Linux amd64 机器，请在维护机上用
 `scripts/release/prepare-offline-media.py` 将三份已审核归档准备到一个新目录。
-复制整个目录后，在目标机的介质目录执行以下命令。请从独立认可的仓库版本取得本候选的入口指纹。准备命令、原包信任指纹和空间要求见[离线介质指南](documents/deployment/OFFLINE-MEDIA.md)。
+复制整个目录后，在目标机的介质根目录执行以下命令。请从独立认可的仓库版本取得本候选的入口和文件清单指纹。准备命令、原包信任指纹和空间要求见[离线介质指南](documents/deployment/OFFLINE-MEDIA.md)。
 
 ```sh
-printf '%s  media.sh\n' baffa2123172e3804853721d5945e4e652dd2c9fd21cfb0a461efe954c684dc1 | sha256sum -c - &&
+printf '%s  %s\n' \
+  baffa2123172e3804853721d5945e4e652dd2c9fd21cfb0a461efe954c684dc1 media.sh \
+  921744e7f21a4ab4050f1fe6135039f2df63034abd6ec4e6b0770dd7ea1ed149 SHA256SUMS | sha256sum -c - &&
   sh ./media.sh verify
 ```
+
+**从节点页面复制命令安装独立 Node。** 上一步通过后，在节点机器上从介质根目录运行：
+
+```sh
+cd releases/meshstrata-b16-local-rc1/roles/node
+pwd -P
+```
+
+在页面的安装公钥路径中填写上面输出的绝对目录加 `/review-key.pub`。本候选的公钥文件 SHA256 为 `9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678`，安装器二进制 `meshstrata-installer` 的 SHA256 为 `dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad`。控制端 CA 的路径和指纹由本次部署提供。
+
+将页面下载的节点输入放到节点机器上填写的私有输入路径，在上述目录直接运行页面复制的 `./install.sh` 命令。回到页面认可报告、执行 apply，并确认当前观察为 ready。[独立节点安装说明](documents/deployment/B16-RC.md)
 
 以下 `.local/` 位置是本工作机的离线交付缓存，Git 忽略这些产物；不是公开下载链接。
 通过批准的离线介质取得相同归档，先从独立审核渠道认可摘要、公钥和入口，再在管理员
