@@ -1,0 +1,18 @@
+{
+  "b16_archive": {
+    "archive_sha256": "48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e",
+    "directory": "meshstrata-b16-local-rc1"
+  },
+  "controller_archive": {
+    "archive_sha256": "2229b83ecff15bfa7104fbcc16c1c57fd75ecef2c9e7fcfc992a0f52324c88e1",
+    "directory": "controller-observe-fix-v1"
+  },
+  "controller_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+  "entry_sha256": "fdf6d265006d5ccb1d0a91ea715b56469881bade7e767d577de52f3566047eb5",
+  "profile": "b16-egress-observe-fix-v1",
+  "service_archive": {
+    "archive_sha256": "bb10444f231e6e1547e05d61c85a110a8f34c28dd54df768afb33789b8bed30f",
+    "directory": "egress-service-observe-fix-v1"
+  },
+  "service_tool_sha256": "3fc27ae240f273ef6bffc616b28c4b62832f12818a515ad0e9d943783bda1a42"
+}

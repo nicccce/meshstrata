@@ -17,6 +17,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = 'b16-egress-controller-v1'
+ENTRY = ROOT / 'scripts/release/offline-media/media.sh'
+GUIDE = ROOT / 'documents/deployment/OFFLINE-MEDIA.md'
 INPUTS = [
     ('b16_archive', 'meshstrata-b16-local-rc1', '48b58d2eb40d4cc5d5d14f0b33e6e0aded47084f67bad17b6baf10d3b462615e'),
     ('controller_archive', 'controller-egress-recovery-v1', '79fdd6db07eac7d7c8283cea786605239dea3f5b84b028394addd4a480e352ee'),
@@ -117,12 +119,12 @@ def expected_metadata():
     return {'contract': 'meshstrata.offline-media.v1', 'profile': PROFILE, 'status': 'local_rc',
             'os': 'linux', 'architecture': 'amd64', 'new_signature': False,
             'archives': [{'directory': 'releases/' + top, 'source_archive_sha256': pin} for _, top, pin in INPUTS],
-            'roles': {'controller': 'releases/controller-egress-recovery-v1/meshstrata-controller',
+            'roles': {'controller': 'releases/' + INPUTS[1][1] + '/meshstrata-controller',
                       'agent': 'releases/meshstrata-b16-local-rc1/roles/node/meshstrata-agent',
                       'installer': 'releases/meshstrata-b16-local-rc1/roles/node/meshstrata-installer',
                       'recovery': 'releases/meshstrata-b16-local-rc1/roles/recovery/meshstrata-recovery'},
-            'entry_sha256': sha(ROOT / 'scripts/release/offline-media/media.sh'),
-            'guide_sha256': sha(ROOT / 'documents/deployment/OFFLINE-MEDIA.md')}
+            'entry_sha256': sha(ENTRY),
+            'guide_sha256': sha(GUIDE)}
 
 
 def metadata_bytes(metadata):
@@ -230,9 +232,9 @@ def main():
         for entry in opened:
             if isinstance(entry, tuple):
                 extract(entry[0], entry[1], stage / 'releases')
-        shutil.copyfile(ROOT / 'scripts/release/offline-media/media.sh', stage / 'media.sh')
+        shutil.copyfile(ENTRY, stage / 'media.sh')
         (stage / 'media.sh').chmod(0o755)
-        shutil.copyfile(ROOT / 'documents/deployment/OFFLINE-MEDIA.md', stage / '开始使用.md')
+        shutil.copyfile(GUIDE, stage / '开始使用.md')
         (stage / '开始使用.md').chmod(0o644)
         (stage / 'MEDIA.json').write_bytes(metadata_bytes(metadata))
         (stage / 'MEDIA.json').chmod(0o644)
