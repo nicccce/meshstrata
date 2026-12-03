@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fresh Ubuntu/systemd BOTH installation through the signed medium top-level svc."""
+"""Fresh native Linux BOTH installation through the signed medium top-level svc."""
 import argparse
 import contextlib
 import hashlib
@@ -36,7 +36,7 @@ def mount_opt(root):
     """Called only inside the owned private mount namespace before native init."""
     metadata = json.loads((root / '.media-opt.json').read_text())
     run, ram = c.owned(pathlib.Path(metadata['run']))
-    assert metadata['case'].startswith('ubuntu-media-first')
+    assert metadata['case'].startswith(('ubuntu-media-first', 'alpine-media-first'))
     assert root == ram / (metadata['case'] + '-root')
     storage = pathlib.Path(metadata['storage'])
     assert storage == run / (metadata['case'] + '-opt')
@@ -78,15 +78,18 @@ def main():
     parser.add_argument('--suffix', required=True)
     parser.add_argument('--handoff', type=pathlib.Path,
                         default=ROOT / '.local/offline-media-observe-fix-handoff.json')
+    parser.add_argument('--platform', choices=('ubuntu', 'alpine'), default='ubuntu')
     args = parser.parse_args()
+    platform = args.platform
+    manager = 'systemd' if platform == 'ubuntu' else 'openrc'
     assert args.suffix.isalnum() and len(args.suffix) < 5
     index = args.run.resolve()
     assert index.parent == ROOT / '.local/coremedia' and not index.exists()
     assert json.loads(args.handoff.read_text())['status'] == 'ready_for_QA'
     run, ram = c.owned(ROOT / '.local/coredeploy/run1')
-    name = 'ubuntu-media-first' + args.suffix
+    name = platform + '-media-first' + args.suffix
     root, storage = ram / (name + '-root'), run / (name + '-opt')
-    out = ram / ('media-both-' + args.suffix)
+    out = ram / ('media-both-' + ('' if platform == 'ubuntu' else platform + '-') + args.suffix)
     assert not any(path.exists() for path in (root, storage, out))
     os.umask(0o077)
     index.mkdir(mode=0o700)
@@ -217,8 +220,8 @@ def main():
             (node_role / binary).stat().st_size
             for binary in ('meshstrata-controller', 'meshstrata-agent', 'mihomo')
         )
-        source = ROOT / '.local/b16service/run1/ubuntu-root'
-        assert (source / '.meshstrata-b16service').read_text() == 'ubuntu\n'
+        source = ROOT / '.local/b16service/run1' / (platform + '-root')
+        assert (source / '.meshstrata-b16service').read_text() == platform + '\n'
         assert not pathlib.Path((source / '.b16s-cgroup').read_text().strip()).exists()
         banned = (
             'etc/meshstrata-controller', 'etc/meshstrata-node',
@@ -227,6 +230,8 @@ def main():
             'etc/systemd/system/multi-user.target.wants/meshstrata-controller.service',
             'etc/systemd/system/multi-user.target.wants/meshstrata-node.service',
             'var/lib/meshstrata-controller', 'var/lib/meshstrata-node',
+            'etc/init.d/meshstrata-controller', 'etc/init.d/meshstrata-node',
+            'etc/runlevels/default/meshstrata-controller', 'etc/runlevels/default/meshstrata-node',
             'var/lib/apt', 'var/cache', 'var/log',
         )
 
@@ -276,9 +281,9 @@ def main():
             (root / part).mkdir(mode=0o755, parents=True, exist_ok=True)
             (root / part).chmod(0o755)
         (root / 'tmp').chmod(0o1777)
-        metadata = dict(run=str(run), case=name, platform='ubuntu')
+        metadata = dict(run=str(run), case=name, platform=platform)
         write(root / '.meshstrata-coredeploy', metadata)
-        write(run / 'cases' / (name + '.json'), dict(root=str(root), platform='ubuntu'))
+        write(run / 'cases' / (name + '.json'), dict(root=str(root), platform=platform))
         opt_metadata = dict(run=str(run), case=name, storage=str(storage))
         write(root / '.media-opt.json', opt_metadata)
         write(storage / '.media-opt-owner.json', opt_metadata)
@@ -287,6 +292,7 @@ def main():
         assert all(not (root / item).exists() for item in absent)
         assert not any((root / 'etc/systemd/system' / (unit + '.service')).exists()
                        for unit in ('meshstrata-controller', 'meshstrata-node'))
+        assert not any((root / 'etc/init.d' / unit).exists() for unit in ('meshstrata-controller', 'meshstrata-node'))
         assert not any('meshstrata-' in line for line in (root / 'etc/passwd').read_text().splitlines())
         proof['clean'] = dict(product_config_state_and_units_absent=True,
                               product_accounts_absent=True, preinstalled_program_bytes=0)
@@ -309,25 +315,35 @@ def main():
         with (out / 'boot.log').open('wb') as log:
             boot = subprocess.Popen(
                 ['unshare', '--mount', '--pid', '--fork', '--uts', '--ipc', '--net', '--cgroup',
-                 '--kill-child=KILL', '/bin/bash', str(init), str(root), 'ubuntu'],
+                 '--kill-child=KILL', '/bin/bash', str(init), str(root), platform],
                 stdout=log, stderr=log, start_new_session=True, preexec_fn=join,
             )
-        phase = 'native_empty_Ubuntu_systemd_boot'
+        phase = 'native_empty_' + manager + '_boot'
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
             try:
-                instance = Ubuntu(run, name, out)
-                state = instance.cli('systemctl', 'show', 'q1b-test.target',
-                                     '--property=ActiveState', '--value', timeout=3, check=False)
-                if state.returncode == 0 and state.stdout.strip() == b'active':
-                    break
+                if platform == 'ubuntu':
+                    instance = Ubuntu(run, name, out)
+                    state = instance.cli('systemctl', 'show', 'q1b-test.target',
+                                         '--property=ActiveState', '--value', timeout=3, check=False)
+                    if state.returncode == 0 and state.stdout.strip() == b'active':
+                        break
+                else:
+                    instance = Instance(run, name, out)
+                    runtime = pathlib.Path('/proc') / str(instance.pid) / 'root/run/openrc'
+                    if (runtime / 'softlevel').read_text().strip() == 'default':
+                        starting = runtime / 'starting'
+                        if not starting.exists() or not any(starting.iterdir()):
+                            break
             except (FileNotFoundError, RuntimeError, subprocess.TimeoutExpired):
                 pass
             assert boot.poll() is None
             time.sleep(0.2)
         else:
-            raise RuntimeError('own Ubuntu manager did not reach isolated target')
-        proof['manager'] = instance.cli('systemctl', '--version').stdout.decode().splitlines()[0]
+            raise RuntimeError('own native manager did not reach the isolated runlevel')
+        manager_command = 'systemctl' if platform == 'ubuntu' else 'rc-service'
+        proof['manager'] = instance.cli(manager_command, '--version').stdout.decode().splitlines()[0]
+        proof['os_release'] = instance.cli('cat', '/etc/os-release').stdout.decode()
         descriptor = os.open('/proc/' + str(instance.pid) + '/ns/net', os.O_RDONLY)
         assert os.readlink('/proc/self/ns/net') != os.readlink('/proc/' + str(instance.pid) + '/ns/net')
         os.setns(descriptor)
@@ -344,7 +360,7 @@ def main():
         sampler = threading.Thread(target=monitor, daemon=True)
         sampler.start()
         instance.secrets.append(password)
-        event('new_clean_Ubuntu_native_systemd_and_readonly_medium_ready')
+        event('new_clean_' + platform + '_native_' + manager + '_and_readonly_medium_ready')
 
         phase = 'formal_media_svc_install_both_first'
         tls = out / 'test-tls'
@@ -377,7 +393,8 @@ def main():
         assert initial['controller_initialized'] and not initial['node_installed']
         proof['first_install'] = initial
         proof['controller'] = instance.service_snapshot('controller', candidate['controller_sha256'])
-        assert proof['controller']['template_sha256'] == json.loads(args.handoff.read_text())['service']['templates']['meshstrata-controller.service']
+        assert proof['controller']['template_sha256'] == json.loads(args.handoff.read_text())['service']['templates'][
+            'meshstrata-controller.service' if platform == 'ubuntu' else 'meshstrata-controller.openrc']
         assert http.raw('GET', '/readyz', status=(200,), authenticated=False)[2] == 200
         body, _, _ = http.raw('GET', '/', status=(200,), authenticated=False)
         assert hashlib.sha256(body).hexdigest() == candidate['index_sha256']
@@ -410,7 +427,7 @@ def main():
             installer_sha256='dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad',
             release_key_file='/media/approved-release/releases/meshstrata-b16-local-rc1/review-key.pub',
             web_cert_file=str(tls / 'web.pem'), candidate_assets=candidate['assets'],
-            system='systemd', node_name='Fresh Ubuntu media BOTH Node', media_both=True,
+            system=manager, node_name='Fresh ' + platform.title() + ' media BOTH Node', media_both=True,
             observe_mode='real',
         )
         write(out / 'browser-input.json', browser_input)
@@ -522,7 +539,8 @@ def main():
                       seconds=time.monotonic() - started, case_name=name)
         write(out / 'result.json', record)
         write(index / 'result.json', record)
-        write(ROOT / '.local/offline-media-both-qa.json',
+        summary = 'offline-media-both-qa.json' if platform == 'ubuntu' else 'offline-media-alpine-both-qa.json'
+        write(ROOT / '.local' / summary,
               dict(status=result, failure=failure, private_index=str(index.relative_to(ROOT))))
         print(json.dumps(dict(result=result, failure=failure)), flush=True)
     return 0 if result == 'pass' else 1

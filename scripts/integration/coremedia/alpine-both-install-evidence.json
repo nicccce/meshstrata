@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "profile": "b16-egress-observe-fix-v1",
+  "result": "pass",
+  "run": ".local/coremedia/alpine-both-d4a",
+  "os": "Alpine Linux 3.22.2 amd64",
+  "manager": "rc-service (OpenRC [DOCKER]) 0.62.6",
+  "clean": {
+    "product_config_state_and_units_absent": true,
+    "product_accounts_absent": true,
+    "preinstalled_program_bytes": 0
+  },
+  "readonly_medium": true,
+  "candidate": {
+    "version": "i04-observe-fix-controller-v1",
+    "controller_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+    "media_entry_sha256": "fdf6d265006d5ccb1d0a91ea715b56469881bade7e767d577de52f3566047eb5",
+    "media_checksums_sha256": "edf13637dae24487ec75baf89f8d54e78172a75a97bdc237c804371def0c3c12",
+    "formal_medium_verify_exit": 0
+  },
+  "index_sha256": "9e81550c8bdc9eac5e6445697c96fc1e14d3fdf7a5005418e81dd95c55de5d94",
+  "installed_controller_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+  "roles": {
+    "agent": {
+      "account": "meshstrata-node",
+      "uid": 101,
+      "gid": 102,
+      "started": true,
+      "exe_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+      "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111"
+    },
+    "controller": {
+      "account": "meshstrata-controller",
+      "uid": 100,
+      "gid": 101,
+      "started": true,
+      "exe_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+      "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed"
+    }
+  },
+  "steps": [
+    {
+      "step": "formal_both_first",
+      "exit": 3,
+      "seconds_in_step": 15.415281489025801
+    },
+    {
+      "step": "formal_both_continuation",
+      "exit": 0,
+      "seconds_in_step": 40.225388386752456
+    },
+    {
+      "step": "formal_final_status",
+      "exit": 0,
+      "seconds_in_step": 15.75344491796568
+    },
+    {
+      "step": "formal_controller_health",
+      "exit": 0,
+      "seconds_in_step": 14.27467256784439
+    },
+    {
+      "step": "formal_node_health",
+      "exit": 0,
+      "seconds_in_step": 14.901666525285691
+    }
+  ],
+  "initial_state": "node_setup_required",
+  "continuation_state": "both_installed",
+  "input_unchanged": true,
+  "report_matches_original_input": true,
+  "formal_status": {
+    "controller_active": true,
+    "node_active": true,
+    "controller_https_ready": true
+  },
+  "ui": {
+    "mode": "real",
+    "backendBusyObserved": false,
+    "controlledBusyResponse": false,
+    "controlledPendingSetupReads": 0,
+    "observePosts": 1,
+    "observeAdmission": {
+      "status": 202
+    },
+    "automaticSetupReads": 2,
+    "applyPostsAfterObserve": 0,
+    "applyPostsTotalInThisBrowser": 1,
+    "nodeDetailReadsAfterObserve": 0,
+    "samePage": true,
+    "sameOriginalNode": true,
+    "sameAppliedRevision": 2,
+    "sameOriginalPlan": true,
+    "currentReadyFromRealBackend": true,
+    "readyHelpVisible": true,
+    "routeEntryVisible": true
+  },
+  "resources": {
+    "samples": 476,
+    "root_min": 95973376,
+    "tmp_min": 188080128,
+    "budget_abort": false
+  },
+  "total_seconds": 134.33987607993186,
+  "cleanup": {
+    "exit": 0,
+    "cgroup_removed": true,
+    "verified_program_copy_bytes_reclaimed": 148265254
+  }
+}
