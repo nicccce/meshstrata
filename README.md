@@ -17,6 +17,7 @@ Go、Node.js、Python 或 OpenSSL CLI。
 | 新装独立节点 | B16 `meshstrata-b16-local-rc1` | [Node 安装、独立信任、页面 setup 输入与恢复](documents/deployment/B16-RC.md)；[两平台正式 Node 服务结果](scripts/integration/b16service/RESULT.md) |
 | 新装 Controller-only / both | B17 `controller-service-v1` 增量 + 固定 B16 RC1 | [Controller/both 正式服务安装与独立生命周期](documents/deployment/B17-controller-service.md)；[两平台最终结果](scripts/integration/b17service/FINAL.md)。both 须完成 Controller 与 Node 两步，缺节点输入的退出3尚未完成 |
 | 新装含持续出口恢复修复的 Controller / both | `egress-service-profile-v1` + 补丁 Controller + 原 B16 Node/Recovery | Ubuntu/systemd 与 Alpine/OpenRC 均已验证 both 分步安装、冷备和空目标恢复。旧 B17 原位升级仍超出此入口范围。[安装与恢复指南](documents/deployment/CORE-EGRESS-DEPLOY.md) |
+| 使用能在同页等待节点 ready 的 Controller | `b16-egress-observe-fix-v1` + 原 B16 Node/Recovery | Alpine/OpenRC 已验证安装独立 Node、应用报告和同页自动观测。备份恢复时使用该版本的介质。[新版介质指南](documents/deployment/OFFLINE-MEDIA-OBSERVE-FIX.md) · [页面验收记录](scripts/integration/coremedia/OBSERVE-FIX.md) |
 | 原安装器受管的独立 RC4/Q1B Node 升级至 B16、按事务回退 | `node-rc4-b16-static-v6-r1` + 原 RC4 与 B16 完整目录 | [离线升级、冷备、resume/rollback 与信任指纹](documents/deployment/CORE-UPGRADE.md)；[独立最终结果](scripts/integration/coreupgrade/STATIC-V6-R1-RESULT.md) |
 | 加密冷备与空目标恢复 | B18 工具按归档的原版本/profile 使用 | [恢复范围与密钥分管](documents/deployment/B18-recovery.md)、[B16 与 RC4 两条恢复路径](documents/deployment/B16-RC.md)、[RC4 组合说明](documents/deployment/LOCAL-RC.md)。不能换清单/工具把旧快照当新版本恢复 |
 
@@ -31,7 +32,16 @@ SIGKILL 后的正式 `resume --finish new`；没有把它写成 Ubuntu 也跑过
 
 ### 本机离线产物与核验
 
-要把带有持续出口恢复修复的固定组合交给另一台 Linux amd64 机器，请在维护机上用
+**节点观测修复版 `b16-egress-observe-fix-v1`。** 维护机使用 `scripts/release/prepare-observe-fix-media.py` 准备介质，本机已准备的目录是 `.local/offline-media/linux-amd64-observe-fix-v1`。将整个目录复制到目标机，从独立认可的仓库版本取得以下指纹，在介质根目录核验。[准备命令和三个归档的版本要求](documents/deployment/OFFLINE-MEDIA-OBSERVE-FIX.md)
+
+```sh
+printf '%s  %s\n' \
+  fdf6d265006d5ccb1d0a91ea715b56469881bade7e767d577de52f3566047eb5 media.sh \
+  edf13637dae24487ec75baf89f8d54e78172a75a97bdc237c804371def0c3c12 SHA256SUMS | sha256sum -c - &&
+  sh ./media.sh verify
+```
+
+**上一版 `b16-egress-controller-v1`。** 要把带有持续出口恢复修复的固定组合交给另一台 Linux amd64 机器，请在维护机上用
 `scripts/release/prepare-offline-media.py` 将三份已审核归档准备到一个新目录。
 复制整个目录后，在目标机的介质根目录执行以下命令。请从独立认可的仓库版本取得本候选的入口和文件清单指纹。准备命令、原包信任指纹和空间要求见[离线介质指南](documents/deployment/OFFLINE-MEDIA.md)。
 
@@ -53,7 +63,7 @@ pwd -P
 
 将页面下载的节点输入放到节点机器上填写的私有输入路径，在上述目录直接运行页面复制的 `./install.sh` 命令。安装器退出 0 后，回到同一节点页面，点击「从 Controller 刷新」，核对并认可报告，再点击「应用已检查的报告」。进入 observing 后，点击「观察当前节点（最多 60 秒）」，确认该节点显示 ready 且观测仍在有效期内。[独立节点安装说明](documents/deployment/B16-RC.md)
 
-此固定介质的页面若返回 `409 OBSERVATION_BUSY`，表示该节点已有观测正在处理。等待片刻，从节点列表重新进入同一节点，点击「从 Controller 刷新」，核对当前修订号和观测有效期；看到「当前 ready」后再继续。整个过程只需安装一次、应用一次。[Alpine 节点安装与 ready 验收记录](scripts/integration/coremedia/NODE-HANDOFF-RESULT.md)
+若返回 `409 OBSERVATION_BUSY`，表示该节点已有观测正在处理。修复版页面会继续自动读取同一计划的状态，看到有效的「当前 ready」后即可继续。上一版请等待片刻，从节点列表重新进入同一节点，点击「从 Controller 刷新」，核对当前修订号和观测有效期。[修复版验收记录](scripts/integration/coremedia/OBSERVE-FIX.md) · [上一版验收记录](scripts/integration/coremedia/NODE-HANDOFF-RESULT.md)
 
 以下 `.local/` 位置是本工作机的离线交付缓存，Git 忽略这些产物；不是公开下载链接。
 通过批准的离线介质取得相同归档，先从独立审核渠道认可摘要、公钥和入口，再在管理员
