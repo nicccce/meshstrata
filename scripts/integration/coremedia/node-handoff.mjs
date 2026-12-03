@@ -158,14 +158,14 @@ try {
             name: labels.add,
             exact: true
         }).click();
-        await field('name').fill('Offline medium independent Node');
+        await field('name').fill(input.node_name || 'Offline medium independent Node');
         await field('controlAddress').fill('127.0.0.1');
         await field('address').fill('127.0.0.1');
         const material = await action(labels.create, '/api/v1/nodes');
         secrets.push(material.token);
         const path = '/api/v1/nodes/' + material.node_id;
         await button('generate').waitFor();
-        await field('system').selectOption('openrc');
+        await field('system').selectOption(input.system || 'openrc');
         for (const [key, value] of Object.entries({
             listen: '127.0.0.1',
             advertised: '127.0.0.1',
@@ -229,7 +229,7 @@ try {
             ca_fingerprint: fingerprint
         });
         checks.push('new_identity_plan_and_restricted_input_generated_by_actual_UI');
-        phase = 'exact_copied_command_in_media_node_directory';
+        phase = input.media_both ? 'documented_media_svc_both_continuation' : 'exact_copied_command_in_media_node_directory';
         let installed;
         const deadline = performance.now() + 180000;
         while (performance.now() < deadline) {
@@ -243,8 +243,8 @@ try {
             }
             await page.waitForTimeout(200);
         }
-        assert.equal(installed?.result, 'pass', 'exact page command installation failed');
-        checks.push('exact_page_command_installer_exit0');
+        assert.equal(installed?.result, 'pass', 'formal installation handoff failed');
+        checks.push(input.media_both ? 'formal_media_svc_both_continuation_exit0' : 'exact_page_command_installer_exit0');
         phase = 'explicit_UI_report_apply_current_observation';
         await button('refresh').click();
         await page.getByRole('heading', {
