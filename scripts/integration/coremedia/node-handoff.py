@@ -44,7 +44,14 @@ a.add_argument('--run', type=pathlib.Path, required=True)
 a.add_argument('--suffix', required=True)
 a.add_argument('--resume-prepared', type=pathlib.Path)
 a.add_argument('--resume-installed', type=pathlib.Path)
+a.add_argument('--candidate-handoff', type=pathlib.Path)
+a.add_argument('--automatic-observe', action='store_true')
 args = a.parse_args()
+if args.candidate_handoff:
+    readiness = json.loads(args.candidate_handoff.read_text())
+    if readiness['status'] != 'ready_for_QA':
+        print(json.dumps(dict(status='waiting_for_ready_handoff', stage=readiness.get('stage'))))
+        raise SystemExit(3)
 index = args.run.resolve()
 assert index.parent == ROOT / '.local/coremedia' and (not index.exists())
 assert args.suffix.isalnum() and len(args.suffix) < 5
@@ -87,6 +94,13 @@ servers = []
 browser = None
 tokens = [session['password']]
 start = time.monotonic()
+candidate = None
+controller_binary = media / 'releases/controller-egress-recovery-v1/meshstrata-controller'
+qa_file = ROOT / '.local/offline-media-node-qa.json'
+if args.candidate_handoff:
+    qa_file = ROOT / '.local/offline-media-observe-fix-qa.json'
+    assert args.automatic_observe and not previous_arg, 'new candidate needs a fresh scoped Node case'
+
 
 def event(step, **v):
     events.append(dict(step=step, at=c.lib.stamp(), seconds=round(time.monotonic() - start, 6), **v))
@@ -221,10 +235,21 @@ def install_exact(inst, request):
         cwd=node_dir
     )
 try:
+    if args.candidate_handoff:
+        checker = c.module('observe_candidate', pathlib.Path(__file__).with_name('candidate-check.py'))
+        candidate = checker.check(args.candidate_handoff)
+        assert candidate['status'] == 'verified', 'candidate not ready_for_QA; no instances started'
+        proof['candidate'] = {k: v for k, v in candidate.items() if k != 'assets'}
+        pins['original']['controller'] = candidate['controller_sha256']
+        controller_binary = pathlib.Path(candidate['binary'])
+        media = pathlib.Path(candidate['media_directory'])
+        pins['reviewed_media_entry_sha256'] = candidate['media_entry_sha256']
+        assert free(ROOT) >= 220 << 20 and free(ram) >= 160 << 20
     assert c.sha(media / 'media.sh') == pins['reviewed_media_entry_sha256']
-    assert c.sha(media / 'SHA256SUMS') == json.loads(
+    expected_checksums = candidate['media_checksums_sha256'] if candidate else json.loads(
         (ROOT / 'scripts/integration/coremedia/evidence.json').read_text()
     )['independently_derived_transport']['checksums_sha256']
+    assert c.sha(media / 'SHA256SUMS') == expected_checksums
     proof['medium_entry_sha256'] = c.sha(media / 'media.sh')
     proof['topology'] = dict(
         top_media_sh=(media / 'media.sh').is_file(),
@@ -263,9 +288,21 @@ try:
         old_storage = run / 'alpine-openrc-first3-opt/meshstrata-controller'
         helper.copy(old_storage, storage / 'meshstrata-controller')
         binary = storage / 'meshstrata-controller/meshstrata-controller'
-        shutil.copyfile(media / 'releases/controller-egress-recovery-v1/meshstrata-controller', binary)
+        shutil.copyfile(controller_binary, binary)
         binary.chmod(0o755)
         assert c.sha(binary) == pins['original']['controller']
+    if candidate:
+        # Renew expired test web trust only in this new clone. Never change source state/time.
+        from prefix import old as fixture_tools
+        ca_pin = fixture_tools.tls(out / 'fresh-web-tls')
+        config = json.loads((ctrlroot / 'etc/meshstrata-controller/controller.json').read_text())
+        for filename, field in (
+            ('ca.pem', 'web_ca_file'), ('web.pem', 'tls_cert_file'), ('web.key', 'tls_key_file')
+        ):
+            target = ctrlroot / config['secure'][field].lstrip('/')
+            target.write_bytes((out / 'fresh-web-tls' / filename).read_bytes())
+        proof['fresh_test_web_CA_on_owned_clone'] = True
+        proof['test_web_CA_fingerprint'] = ca_pin
     instances['c'] = boot('c')
     instances['n'] = boot('n', instances['c'].pid)
     host_net = os.readlink('/proc/self/ns/net')
@@ -283,7 +320,7 @@ try:
     servers.append(echo)
     fixture = c.q.Run(
         out,
-        media / 'releases/controller-egress-recovery-v1/meshstrata-controller',
+        controller_binary,
         media / 'releases/meshstrata-b16-local-rc1/roles/node/meshstrata-agent',
         media / 'releases/meshstrata-b16-local-rc1/roles/node/mihomo'
     )
@@ -310,9 +347,10 @@ try:
     proof['controller'] = instances['c'].service_snapshot('controller', pins['original']['controller'])
     raw, _, _ = http.raw('GET', '/', status=(200,), authenticated=False)
     proof['served_index_sha256'] = hashlib.sha256(raw).hexdigest()
-    assert proof['served_index_sha256'] == json.loads(
+    expected_index = candidate['index_sha256'] if candidate else json.loads(
         (ROOT / 'scripts/integration/coreopenrc/first-install-evidence.json').read_text()
     )['browser']['served_index_sha256']
+    assert proof['served_index_sha256'] == expected_index
     node = instances['n']
     destination = node.root / mount_name.lstrip('/')
     destination.mkdir(mode=0o755, parents=True, exist_ok=True)
@@ -345,6 +383,10 @@ try:
         release_key_file=key_file,
         web_cert_file=str(ctrlroot / cfg['secure']['tls_cert_file'].lstrip('/'))
     )
+    if args.automatic_observe:
+        metadata['observe_mode'] = 'real'
+    if candidate:
+        metadata['candidate_assets'] = candidate['assets']
     if args.resume_installed:
         metadata.update(resume_node=original['plan']['node_id'])
     write(out / 'browser-input.json', metadata)
@@ -353,6 +395,9 @@ try:
         LD_LIBRARY_PATH=str(ROOT / '.local/browser-check/libs/usr/lib/x86_64-linux-gnu'),
         FONTCONFIG_FILE=str(ROOT / '.local/browser-check/fonts.conf')
     )
+    if candidate:
+        # route.fetch uses Node TLS, so give only this browser process the owned test CA.
+        env['NODE_EXTRA_CA_CERTS'] = str(ctrlroot / cfg['secure']['web_ca_file'].lstrip('/'))
     with (out / 'browser.log').open('wb') as log:
         browser = subprocess.Popen(
             ['node', str(pathlib.Path(__file__).with_name('node-handoff.mjs')), str(out / 'browser-input.json')],
@@ -412,6 +457,35 @@ try:
     assert proof['browser']['result'] == 'pass'
     ready = http.api('GET', '/api/v1/nodes/' + request['node_id'] + '/setup')
     assert ready['node_id'] == original['plan']['node_id'] and ready['state'] == 'ready' and ready['prepared']['preparation']['observation']['current']
+    if args.automatic_observe:
+        proof['real_automatic_observation'] = json.loads((ui / 'automatic-observation.json').read_text())
+        assert proof['real_automatic_observation']['mode'] == 'real'
+        if not proof['real_automatic_observation']['backendBusyObserved']:
+            # Separate, explicitly synthetic response check against the SAME served bundle.
+            phase = 'separate_controlled_BUSY_on_same_candidate_HTTPS_page'
+            controlled_ui = out / 'controlled-busy-browser'
+            controlled_ui.mkdir(mode=0o700)
+            controlled_metadata = dict(
+                metadata,
+                output=str(controlled_ui),
+                observe_mode='controlled-busy',
+                resume_node=request['node_id'],
+                expected_plan=original['plan']['plan'],
+                expected_revision=ready['node_revision'],
+            )
+            write(out / 'controlled-browser-input.json', controlled_metadata)
+            with (out / 'controlled-browser.log').open('wb') as log:
+                browser = subprocess.Popen(
+                    ['node', str(pathlib.Path(__file__).with_name('node-handoff.mjs')),
+                     str(out / 'controlled-browser-input.json')],
+                    stdout=log, stderr=log, env=env, start_new_session=True,
+                    preexec_fn=instances['c'].join_owned_cgroup,
+                )
+            assert browser.wait(timeout=100) == 0, 'controlled BUSY page check failed'
+            proof['controlled_BUSY_observation'] = json.loads(
+                (controlled_ui / 'automatic-observation.json').read_text()
+            )
+            proof['controlled_browser'] = json.loads((controlled_ui / 'result.json').read_text())
     proof['original_requested_Node_current_ready'] = True
     proof['node_health'] = json.loads(node.cli(
         '/opt/meshstrata-node/meshstrata-agent',
@@ -435,7 +509,7 @@ except BaseException as e:
     if (out / 'browser').exists():
         write(out / 'browser/install-result.json', dict(result='fail', failure=failure))
     write(
-        ROOT / '.local/offline-media-node-qa.json',
+        qa_file,
         dict(status='first_breakpoint', failure=failure, private_output=str(out))
     )
 # Stop only this run's browser, fixtures, native services, and private init processes.
@@ -473,7 +547,7 @@ finally:
     write(out / 'result.json', data)
     write(index / 'result.json', data)
     write(
-        ROOT / '.local/offline-media-node-qa.json',
+        qa_file,
         dict(status=result, failure=failure, private_output=str(out), proof=proof)
     )
     print(json.dumps(dict(result=result, failure=failure)), flush=True)

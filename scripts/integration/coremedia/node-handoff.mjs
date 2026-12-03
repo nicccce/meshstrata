@@ -16,7 +16,7 @@ const spki = createHash('sha256').update(cert.publicKey.export({
     type: 'spki',
     format: 'der'
 })).digest('base64');
-let browser, context, page, phase = 'launch', failure;
+let browser, context, page, observer, phase = 'launch', failure;
 const checks = [], assets = [], pending = [], errors = [], secrets = [input.password], start = performance.now();
 // Private browser/driver rendezvous, written atomically.
 async function atomic(file, value) {
@@ -99,6 +99,10 @@ try {
     });
     page = await context.newPage();
     page.setDefaultTimeout(30000);
+    if (input.observe_mode) {
+        const { observationCheck } = await import('./observe-check.mjs');
+        observer = observationCheck({ page, labels, mode: input.observe_mode, atomic, output, resolve });
+    }
     page.on('dialog', d => d.accept());
     page.on('pageerror', () => errors.push('pageerror'));
     page.on('response', r => {
@@ -130,8 +134,18 @@ try {
         }).first().click();
         await page.locator('a[href*="' + input.resume_node + '"]').click();
         await button('refresh').waitFor();
-        await button('refresh').click();
-        await waitReady('/api/v1/nodes/' + input.resume_node);
+        if (observer) {
+            await page.getByText(labels.readyHelp, { exact: false }).waitFor();
+            await observer({
+                nodeId: input.resume_node,
+                plan: input.expected_plan,
+                revision: input.expected_revision,
+                click: () => button('observe').click(),
+            });
+        } else {
+            await button('refresh').click();
+            await waitReady('/api/v1/nodes/' + input.resume_node);
+        }
         checks.push('same_original_Node_UI_current_ready_without_reapply_or_reinstall');
     }
     else {
@@ -240,8 +254,17 @@ try {
         await field('approveReport').check();
         const applied = await action(labels.apply, path + '/setup-apply');
         assert.equal(applied.state, 'observing');
-        await button('observe').click();
-        await waitReady(path);
+        if (observer) {
+            await observer({
+                nodeId: material.node_id,
+                plan: plan.plan,
+                revision: applied.node_revision,
+                click: () => button('observe').click(),
+            });
+        } else {
+            await button('observe').click();
+            await waitReady(path);
+        }
     }
     checks.push('explicit_UI_report_apply_current_ready');
     await page.screenshot({
@@ -249,6 +272,15 @@ try {
         fullPage: true
     });
     assert.equal(errors.length, 0);
+    await Promise.all(pending);
+    if (input.candidate_assets) {
+        assert.ok(assets.some(asset => /\/LiveNodeSetupPage-.*\.js$/.test(asset.path)));
+        for (const asset of assets) {
+            assert.equal(asset.status, 200);
+            assert.equal(asset.sha256, input.candidate_assets[asset.path.slice(1)]);
+        }
+        checks.push('actual_HTTPS_assets_match_independently_verified_signed_candidate_inventory');
+    }
 }
 catch (e) {
     failure = {

@@ -1,0 +1,121 @@
+{
+  "result": "local_scoped_pass_real_202_and_separate_controlled_BUSY",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "platform": "Alpine Linux 3.22.2 amd64 / OpenRC 0.62.6; separate PID/mount/state/service roots, own shared private network, shared host kernel",
+  "candidate": {
+    "controller_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+    "archive_sha256": "2229b83ecff15bfa7104fbcc16c1c57fd75ecef2c9e7fcfc992a0f52324c88e1",
+    "signed_index_sha256": "85c9949952bc1b1de7ee62dff21959541d096012b6fe428f5ec561a1e01a2445",
+    "manifest_sha256": "1386e3d8aec1f295b0ac710ba27966b09ef407358096d286174966970a2dae11",
+    "key_sha256": "d3c3ca788f1da85dfbf1c15eca6f136527c78a2ae948f076310464acfb1f0781",
+    "index_sha256": "9e81550c8bdc9eac5e6445697c96fc1e14d3fdf7a5005418e81dd95c55de5d94",
+    "frontend_manifest_sha256": "6559eb16fbf401c0627d0fa92610dfce2bcf4802e2be85c273fa19d231315ebd",
+    "version": "i04-observe-fix-controller-v1",
+    "build_commit": "5017722fda7b5f7b6623829da21b4ca62a2570aa+working-tree.fd2dcd1f519dce6c",
+    "media_entry_sha256": "fdf6d265006d5ccb1d0a91ea715b56469881bade7e767d577de52f3566047eb5",
+    "media_checksums_sha256": "edf13637dae24487ec75baf89f8d54e78172a75a97bdc237c804371def0c3c12",
+    "formal_medium_verify_exit": 0
+  },
+  "actual": {
+    "controller_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+    "controller_UID": 100,
+    "controller_template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+    "Agent_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+    "Agent_UID": 100,
+    "Agent_template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+    "served_index_sha256": "9e81550c8bdc9eac5e6445697c96fc1e14d3fdf7a5005418e81dd95c55de5d94",
+    "served_setup_chunk": {
+      "path": "/assets/LiveNodeSetupPage-DzfmM2PI.js",
+      "status": 200,
+      "sha256": "bac82d5720e1c3be96eb2c412cc6f776e00ce38f8a391277fdf41ca395f4b0cc"
+    },
+    "all_served_assets_match_signed_inventory": true,
+    "controlled_branch_same_signed_setup_chunk": true,
+    "Node_OpenSSL_CLI": false,
+    "fresh_owned_web_test_CA": true
+  },
+  "installation": {
+    "exit": 0,
+    "seconds": 7.728204673156142,
+    "command_sha256": "f3a7a1b62c7a340b760866ae25622cf7d2e2033d593aa6abb8f75c4b2ec6bde8",
+    "unmodified_clipboard_command": true,
+    "unmodified_downloaded_input": true,
+    "input_sha256": "ea6085097e19ead958bff695b2f087a6ca030bb0b0b27ccfbd70c2554797f0c1",
+    "PTY_approved": true,
+    "cwd": "/media/ui-node-release/releases/meshstrata-b16-local-rc1/roles/node"
+  },
+  "report_matches_original_downloaded_plan_and_Node": true,
+  "real": {
+    "mode": "real",
+    "backendBusyObserved": false,
+    "controlledBusyResponse": false,
+    "controlledPendingSetupReads": 0,
+    "observePosts": 1,
+    "observeAdmission": {
+      "status": 202
+    },
+    "automaticSetupReads": 2,
+    "applyPostsAfterObserve": 0,
+    "applyPostsTotalInThisBrowser": 1,
+    "nodeDetailReadsAfterObserve": 0,
+    "samePage": true,
+    "sameOriginalNode": true,
+    "sameAppliedRevision": 2,
+    "sameOriginalPlan": true,
+    "currentReadyFromRealBackend": true,
+    "readyHelpVisible": true,
+    "routeEntryVisible": true
+  },
+  "controlled": {
+    "mode": "controlled-busy",
+    "backendBusyObserved": false,
+    "controlledBusyResponse": true,
+    "controlledPendingSetupReads": 2,
+    "observePosts": 1,
+    "observeAdmission": {
+      "status": 409,
+      "code": "OBSERVATION_BUSY"
+    },
+    "automaticSetupReads": 3,
+    "applyPostsAfterObserve": 0,
+    "applyPostsTotalInThisBrowser": 0,
+    "nodeDetailReadsAfterObserve": 0,
+    "samePage": true,
+    "sameOriginalNode": true,
+    "sameAppliedRevision": 2,
+    "sameOriginalPlan": true,
+    "currentReadyFromRealBackend": true,
+    "readyHelpVisible": true,
+    "routeEntryVisible": true
+  },
+  "seconds": {
+    "total": 43.275935233104974,
+    "real_browser": 16.638618928,
+    "controlled_browser": 6.327298848
+  },
+  "preflight": {
+    "wrong_controller_hash_refused_before_instance": true,
+    "not_ready_gate_exit": 3,
+    "not_ready_gate_created_no_run_directory": true
+  },
+  "cleanup": {
+    "native_services_and_init_stopped": true,
+    "owned_cgroups_gone": true,
+    "original_cold_Controller_unchanged": true,
+    "config_identity_state_and_old_evidence_retained": true,
+    "reconstructible_program_bytes_reclaimed": 148265254
+  },
+  "limits": [
+    "real backend BUSY was not observed in this run",
+    "controlled branch injects one BUSY and two pending setup responses; its final ready response is real",
+    "no repeated forwarding/recovery/install-role/platform/T04 matrix"
+  ],
+  "private_index": ".local/coremedia/observe-run1",
+  "harness_sha256": {
+    "node-handoff.py": "95285379dc96a8cb119aaa6e1be30085c9d41dc1f801d266e70fddaa9696f7e0",
+    "node-handoff.mjs": "b4bb154e6b3209b647d11f0d3b38c56d20ee8196bbb0135724fea2354af16443",
+    "candidate-check.py": "77c18408b30fca1b90c4c7116f5524e856ccd9409eb9dd3cdc067d984fff088b",
+    "observe-check.mjs": "bb36def5bd25101acffdd6ccf371bde92ca7127cc6fae2952e4d38fc4af8c1bc"
+  }
+}
