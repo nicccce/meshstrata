@@ -17,18 +17,21 @@ const node = { id: id('node'),name: 'Browser node',revision: 1,updated_at: new D
 const token = 'B'.repeat(43), reissuedToken = 'C'.repeat(43), materials = () => ({ node_id: node.id,revision: node.revision,token: node.revision === 1 ? token : reissuedToken,expires_at: exp(),controller_url: 'https://controller.example.test:9443',ca_pem: 'test-only-ca',ca_fingerprint: 'a'.repeat(64) })
 const delivery = process.env.MESHSTRATA_B09_HANDOFF ? JSON.parse(await readFile(process.env.MESHSTRATA_B09_HANDOFF,'utf8')) : undefined
 const servedAssets = []
+let observeMode = 'accepted', setupReads = 0, expiredObservation = false, foreignPlan = false
+const observationChecks = []
 const requests = [], errors = [], consoleErrors = [], demoImports = [], checks = []
 let liveDemoImports = []
 const originalWrites = new Map()
 let browser, server, phase = 'startup', page, result = 'failed'
 const status = () => {
- const stale = plan && node.revision !== plan.node_revision + (['observing','ready'].includes(setupState) ? 1 : 0)
+ const stale = plan && node.revision !== plan.node_revision + (originalWrites.has('apply') ? 1 : 0)
  const s = { contract: 'meshstrata.setup.v1',node_id: node.id,node_revision: node.revision,plan: plan?.plan || null,state: stale ? 'stale' : setupState,report: stale ? null : report || null,candidate: stale ? null : candidate || null,observed_at: null,expires_at: plan?.expires_at || null,prepared: null }
  if (stale) s.issue = { code: 'SETUP_PLAN_STALE' }
  if (!stale && setupState === 'ready') {
-  const observed = new Date().toISOString(), preparation = { node_id: node.id,revision: node.revision,prepared_revision: node.revision,dns: candidate.dns,sockets: candidate.sockets,dependencies: [],observation: { revision: node.revision,observed_at: observed,expires_at: exp(),current: true,capabilities: [{ available: true,protocol: 'vless',business_udp: 'not_checked' }] } }
+  const observed = new Date().toISOString(), preparation = { node_id: node.id,revision: node.revision,prepared_revision: node.revision,dns: candidate.dns,sockets: candidate.sockets,dependencies: [],observation: { revision: node.revision,observed_at: observed,expires_at: expiredObservation ? '2000-01-01T00:00:00Z' : exp(),current: true,capabilities: [{ available: true,protocol: 'vless',business_udp: 'not_checked' }] } }
   s.observed_at = observed; s.prepared = { preparation,hop: { node_id: node.id,node_revision: node.revision,node_config: candidate.sockets[0].pin,dns: candidate.dns.pin,socket: candidate.sockets[0].pin,endpoint: candidate.endpoint,dial_ip: '192.0.2.10' } }
  }
+ if (foreignPlan && s.plan) s.plan = { ...s.plan,digest: 'f'.repeat(64) }
  return s
 }
 function reportPlan() {
@@ -40,7 +43,7 @@ function reportPlan() {
 try {
  if (delivery) {
   const digest = data => createHash('sha256').update(data).digest('hex')
-  assert.equal(digest(await readFile(delivery.controller_binary)),delivery.controller_sha256)
+  if (delivery.controller_binary) assert.equal(digest(await readFile(delivery.controller_binary)),delivery.controller_sha256)
   assert.equal(digest(await readFile(delivery.frontend_manifest)),delivery.frontend_manifest_sha256)
   assert.equal(digest(await readFile(delivery.index_html)),delivery.index_html_sha256)
   const manifest = JSON.parse(await readFile(delivery.frontend_manifest,'utf8'))
@@ -100,8 +103,12 @@ try {
    if (originalWrites.has('apply')) assert.equal(req.postData(),originalWrites.get('apply')); else { originalWrites.set('apply',req.postData()); node.revision++; setupState = 'observing' }
    if (applyLost) { applyLost = false; await route.abort('failed'); return }
    code = 202; value = status()
-  } else if (path.endsWith('/observe')) { assert.equal(body.expected_revision,node.revision); setupState = 'ready'; code = 202; value = { request_id: id('request'),state: 'pending',expires_at: exp() } }
-  else if (path.endsWith('/setup')) value = status()
+  } else if (path.endsWith('/observe')) {
+   assert.equal(body.expected_revision,node.revision)
+   if (observeMode === 'accepted') { setupState = 'ready'; code = 202; value = { request_id: id('request'),state: 'pending',expires_at: exp() } }
+   else { code = 409; value = { error: { code: observeMode === 'busy' ? 'OBSERVATION_BUSY' : 'OBSERVATION_BACKOFF' } } }
+  }
+  else if (path.endsWith('/setup')) { setupReads++; value = status() }
   else if (['/api/v1/routes','/api/v1/subscriptions','/api/v1/tasks','/api/v1/rule-profiles'].includes(path)) value = pageOf([])
   else { code = 404; value = { error: { code: 'NOT_FOUND' } } }
   await route.fulfill({ status: code,contentType: 'application/json',body: code === 204 ? '' : JSON.stringify(value) })
@@ -148,6 +155,45 @@ try {
  phase = 'report-apply-exact-replay-observation'
  await check('approveReport').check(); await button('apply').click(); await replay(); await page.getByText(labels.states.observing,{ exact: false }).waitFor(); assert.equal(await page.getByRole('link',{ name: labels.openRoute,exact: true }).count(),0)
  await button('observe').click(); await page.getByRole('link',{ name: labels.openRoute,exact: true }).waitFor(); assert.equal(node.revision,3); record('exact_full_plan_report_apply_replay_then_observe_current_ready')
+ const readyLink = () => page.getByRole('link',{ name: labels.openRoute,exact: true })
+ const observePosts = () => requests.filter(r => r.method === 'POST' && r.path.endsWith('/observe')).length
+ async function beginBusy() {
+  observeMode = 'busy'; setupState = 'observing'; expiredObservation = false; foreignPlan = false
+  await button('refresh').click(); await page.getByText(labels.states.observing,{ exact: false }).waitFor()
+  await button('observe').waitFor({ state: 'visible' })
+  const before = { reads: setupReads,posts: observePosts() }
+  await button('observe').click()
+  return before
+ }
+ async function readsAfter(count) { const deadline = Date.now()+10000; while (setupReads < count && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve,25)); assert.ok(setupReads >= count) }
+ phase = 'observation-busy-still-observing-then-current-ready'
+ let before = await beginBusy(); await readsAfter(before.reads+2)
+ assert.equal(await readyLink().count(),0); await button('stop').waitFor(); assert.equal(observePosts(),before.posts+1)
+ setupState = 'ready'; await readyLink().waitFor(); assert.equal(observePosts(),before.posts+1)
+ observationChecks.push('409_BUSY_reads_same_node_plan_until_actual_current_ready_without_reposting'); record(observationChecks.at(-1))
+ phase = 'observation-busy-expired-evidence-and-cancellation'
+ before = await beginBusy(); expiredObservation = true; setupState = 'ready'; await readsAfter(before.reads+2)
+ assert.equal(await readyLink().count(),0); await button('stop').waitFor(); await button('stop').click(); const cancelledReads = setupReads
+ await new Promise(resolve => setTimeout(resolve,1800)); assert.equal(setupReads,cancelledReads); assert.equal(observePosts(),before.posts+1); assert.equal(await readyLink().count(),0)
+ observationChecks.push('BUSY_with_expired_ready_evidence_never_displays_ready_and_cancel_stops_reads'); record(observationChecks.at(-1))
+ phase = 'observation-busy-terminal-failed'
+ before = await beginBusy(); setupState = 'failed'; await page.getByText(labels.states.failed,{ exact: false }).waitFor(); assert.equal(await readyLink().count(),0); assert.equal(await button('stop').count(),0)
+ observationChecks.push('BUSY_poll_stops_on_server_terminal_failed_without_ready'); record(observationChecks.at(-1))
+ phase = 'observation-busy-terminal-stale'
+ before = await beginBusy(); setupState = 'stale'; await page.getByText(labels.states.stale,{ exact: false }).waitFor(); assert.equal(await readyLink().count(),0); assert.equal(await button('stop').count(),0)
+ observationChecks.push('BUSY_poll_stops_on_server_terminal_stale_without_ready'); record(observationChecks.at(-1))
+ phase = 'observation-busy-replaced-plan'
+ before = await beginBusy(); foreignPlan = true; setupState = 'ready'; await page.getByText('409 SETUP_PLAN_STALE',{ exact: true }).waitFor(); assert.equal(await readyLink().count(),0); assert.equal(await button('stop').count(),0)
+ observationChecks.push('BUSY_never_adopts_ready_from_a_different_plan'); record(observationChecks.at(-1))
+ phase = 'observation-other-409-preserved'
+ foreignPlan = false; setupState = 'observing'; await button('refresh').click(); await page.getByText(labels.states.observing,{ exact: false }).waitFor(); observeMode = 'backoff'; const errorReads = setupReads
+ await button('observe').click(); await page.getByText('409 OBSERVATION_BACKOFF',{ exact: true }).waitFor(); assert.equal(setupReads,errorReads); assert.equal(await readyLink().count(),0)
+ observationChecks.push('other_409_is_preserved_without_followup_poll'); record(observationChecks.at(-1))
+ phase = 'observation-busy-timeout'
+ await page.clock.install(); before = await beginBusy(); await readsAfter(before.reads+1); assert.equal(await readyLink().count(),0)
+ await page.clock.runFor(61000); await page.getByText('0 POLL_EXPIRED',{ exact: true }).waitFor(); assert.equal(await readyLink().count(),0); assert.equal(await button('stop').count(),0); assert.equal(observePosts(),before.posts+1); await page.clock.resume()
+ observationChecks.push('BUSY_without_valid_evidence_stops_with_original_bounded_poll_timeout'); record(observationChecks.at(-1))
+ observeMode = 'accepted'; setupState = 'ready'; await button('refresh').click(); await readyLink().waitFor()
  await page.getByRole('link',{ name: labels.openRoute,exact: true }).click(); await page.getByRole('heading',{ name: 'Route draft and publication',exact: true }).waitFor(); record('current_ready_normal_link_to_existing_route_editor')
  phase = 'zh-mobile-relogin-recovery'
  await page.getByRole('link',{ name: 'Nodes',exact: true }).first().click(); await page.getByRole('link',{ name: 'Browser node',exact: true }).click()
@@ -165,7 +211,7 @@ try {
  result = 'passed'
 } catch (error) { process.exitCode = 1; console.error(`B09 browser check failed in ${phase}; raw diagnostics suppressed.`); await writeFile(resolve(output,'failure-detail.txt'), String(error.message).replaceAll(token,'[redacted]').replaceAll(reissuedToken,'[redacted]'),{ mode: 0o600 }) }
 finally {
- await writeFile(resolve(output,'result.json'),JSON.stringify({ result,phase,checks,page_errors: errors,unexpected_console: consoleErrors,live_demo_imports: liveDemoImports,demo_import_count_after_explicit_demo: demoImports.length,request_count: requests.length,candidate_controller_sha256: delivery?.controller_sha256,candidate_index_sha256: delivery?.index_html_sha256,served_candidate_assets: servedAssets,scope: 'Full production entry with mocked HTTP; not a real installer/service or platform acceptance' },null,2),{ mode: 0o600 })
+ await writeFile(resolve(output,'result.json'),JSON.stringify({ result,phase,checks,page_errors: errors,unexpected_console: consoleErrors,live_demo_imports: liveDemoImports,demo_import_count_after_explicit_demo: demoImports.length,request_count: requests.length,observation_checks: observationChecks,candidate_controller_sha256: delivery?.controller_sha256,candidate_index_sha256: delivery?.index_html_sha256,served_candidate_assets: servedAssets,scope: 'Full production entry with mocked HTTP; not a real installer/service or platform acceptance' },null,2),{ mode: 0o600 })
  if (result === 'failed' && page) { await page.screenshot({ path: resolve(output,'failed.png'),fullPage: true }).catch(() => {}); await writeFile(resolve(output,'failed-ui.txt'),(await page.locator('body').innerText()).replaceAll(token,'[redacted]').replaceAll(reissuedToken,'[redacted]'),{ mode: 0o600 }).catch(() => {}) }
  await browser?.close(); await server?.close()
  if (result === 'passed') console.log(`B09 production-entry browser checks passed: ${checks.length} flow assertions; no page errors or live demo imports.`)

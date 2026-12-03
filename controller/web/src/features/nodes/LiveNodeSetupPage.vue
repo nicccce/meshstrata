@@ -11,6 +11,7 @@ import { installerCommand, installerInput, installerPlatformSupported, splitEntr
 import { newMutation } from '../../data/mutation'
 import { samePin } from '../../data/task-references'
 import { pollUntil } from '../../data/operations'
+import { readyPublicHop } from '../../data/prepared-route'
 import { APIError } from '../../data/errors'
 import { useB10Action, useB10Mutation } from '../routes/live'
 import LiveFeedback from '../routes/LiveFeedback.vue'
@@ -94,8 +95,30 @@ function waitForReport() {
   void a.run(signal => pollUntil({ signal, budgetMs: 60000, intervalMs: 1500, maxAttempts: 40, query: s => quick.status(id,s), done: s => !['awaiting_install','awaiting_report'].includes(s.state) }),value => { status.value = value; load() })
 }
 function observe() {
-  const n = node.value; if (!n || locked.value || !canObserve.value) return
-  void a.run(async signal => { await nodesAPI.observe(n,signal); return pollUntil({ signal, budgetMs: 60000, intervalMs: 1500, maxAttempts: 40, query: s => quick.status(n.id,s), done: s => ['ready','stale','failed'].includes(s.state) }) },value => { status.value = value })
+  const n = node.value, currentPlan = status.value?.plan
+  if (!n || !currentPlan || locked.value || !canObserve.value) return
+  void a.run(async signal => {
+    try { await nodesAPI.observe(n,signal) }
+    catch (error) {
+      // BUSY means an observation is already pending. Follow its server status;
+      // do not repeat the write or treat admission as readiness.
+      if (!(error instanceof APIError && error.status === 409 && error.problem.code === 'OBSERVATION_BUSY')) throw error
+    }
+    return pollUntil({ signal, budgetMs: 60000, intervalMs: 1500, maxAttempts: 40,
+      query: async s => {
+        const value = await quick.status(n.id,s)
+        if (value.state !== 'stale' && (value.node_revision !== n.revision || !value.plan || !samePin(value.plan,currentPlan))) {
+          status.value = undefined
+          throw new APIError({ code: 'SETUP_PLAN_STALE' },409)
+        }
+        return value
+      },
+      done: value => {
+        if (value.state === 'stale' || value.state === 'failed') return true
+        try { readyPublicHop(value,n.id); return true } catch { return false }
+      },
+    })
+  },value => { status.value = value })
 }
 function loadNext() { void a.run(signal => services.read.nodes({ limit: 200 },signal),v => { knownNodes.value = v }) }
 async function copyCommand() { notice.value = ''; try { await navigator.clipboard.writeText(command.value); notice.value = l('copied') } catch { notice.value = l('copyFailed') } }
