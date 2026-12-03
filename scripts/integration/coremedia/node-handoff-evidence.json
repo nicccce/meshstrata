@@ -1,0 +1,104 @@
+{
+  "result": "pass_with_preserved_first_observe_busy_window",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "scope": "normal UI clipboard and setup download -> relocated readonly roles/node -> independent native OpenRC Node -> report, explicit apply, original identity current ready",
+  "platform": {
+    "system": "Alpine Linux 3.22.2 amd64",
+    "manager": "OpenRC 0.62.6",
+    "isolation": "separate PID/mount/state/service roots; shared controlled private net namespace; shared host kernel; not a VM",
+    "target_OpenSSL_CLI": false
+  },
+  "pins": {
+    "media_entry_sha256": "baffa2123172e3804853721d5945e4e652dd2c9fd21cfb0a461efe954c684dc1",
+    "media_SHA256SUMS_sha256": "921744e7f21a4ab4050f1fe6135039f2df63034abd6ec4e6b0770dd7ea1ed149",
+    "installer_sha256": "dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad",
+    "release_key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+    "Controller_sha256": "ec73363b491a4d4817489138148d147e4a5ca6ffad6de617d9e5168fca56d4d0",
+    "Agent_sha256": "18e89436d9576c73edd49615532cd08f3fc3073028d28e3ee8a2b88606981e87",
+    "served_index_sha256": "da236a5f4d1f0b210649e83f3a0c93d0968a9400f2c2f22e55d318d18ba23779",
+    "served_setup_chunk": {
+      "path": "/assets/LiveNodeSetupPage-Dzu9igjH.js",
+      "status": 200,
+      "sha256": "fed43545f876a1351f14e2692f8c124c3f9f412496a2389e431d4f20f31a10ac"
+    }
+  },
+  "trust": {
+    "release_key_and_installer": "previous independent approved role pins, checked against actual medium before execution",
+    "web": "existing trusted fixture web CA and exact leaf SPKI",
+    "control_CA": "transferred public CA and command fingerprint independently cross-checked after run against pre-existing trusted cold Controller/Node CA; no private key copied to new Node",
+    "independent_control_CA_match": true
+  },
+  "installation": {
+    "exit": 0,
+    "seconds": 10.514164107386023,
+    "command_sha256": "f3a7a1b62c7a340b760866ae25622cf7d2e2033d593aa6abb8f75c4b2ec6bde8",
+    "unmodified_clipboard_command": true,
+    "unmodified_downloaded_input": true,
+    "input_sha256": "c794e89194f426a51903029598dc7c7e7b9e54352fcae248e970fbacf2a67ec1",
+    "PTY_approved": true,
+    "cwd": "/media/ui-node-release/releases/meshstrata-b16-local-rc1/roles/node"
+  },
+  "report": {
+    "receipt": "accepted",
+    "matches_original_downloaded_plan": true,
+    "matches_original_downloaded_Node_ID": true,
+    "trigger": "native Agent after exact page command"
+  },
+  "apply": {
+    "trigger": "explicit normal UI approval and Apply reviewed report",
+    "returned_state": "observing",
+    "node_revision": 2
+  },
+  "first_window": {
+    "private_index": ".local/coremedia/node-run4",
+    "preserved": true,
+    "observation_HTTP": 409,
+    "observation_code": "OBSERVATION_BUSY",
+    "UI_state": "observing",
+    "ready_link_wait_seconds": 70,
+    "meaning": "first Observe attempt collided; retained as a real UI error window, not silently counted as ready"
+  },
+  "continuation": {
+    "private_index": ".local/coremedia/node-run5",
+    "same_installed_identity": true,
+    "reinstalled": false,
+    "reapplied": false,
+    "controller_and_node_restarted_after_prior_runner_cleanup": true,
+    "route": "normal HTTPS login -> Nodes sidebar -> same existing Node -> Refresh from Controller",
+    "browser_seconds": 9.959045783,
+    "run_seconds": 18.873019722290337,
+    "ready_observation": {
+      "state": "ready",
+      "node_revision": 2,
+      "current": true,
+      "observation_unexpired": true,
+      "plan_unexpired": true
+    },
+    "ready_UI": {
+      "ready_help_visible": true,
+      "status_heading_visible": true,
+      "route_entry_visible": true,
+      "node_revision": 2
+    },
+    "node_health": "ok",
+    "controller_health": true
+  },
+  "cleanup": {
+    "native_services_stopped": true,
+    "owned_cgroups_gone": true,
+    "original_cold_Controller_unchanged": true,
+    "prior_failures_retained": true,
+    "reconstructible_program_bytes_reclaimed": 182146431
+  },
+  "limits": [
+    "not an uninterrupted first-attempt ready success",
+    "initial OBSERVATION_BUSY UX was not fixed or proven absent",
+    "no forwarding, recovery, both, second platform, external T04, or fresh signature matrix"
+  ],
+  "provenance": {
+    "initial_installation": ".local/coremedia/node-run4",
+    "same_identity_ready": ".local/coremedia/node-run5",
+    "raw_private_data_committed": false
+  }
+}
