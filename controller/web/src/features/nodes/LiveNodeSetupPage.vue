@@ -16,6 +16,7 @@ import { APIError } from '../../data/errors'
 import { useB10Action, useB10Mutation } from '../routes/live'
 import LiveFeedback from '../routes/LiveFeedback.vue'
 import LiveNodeMetadata from './LiveNodeMetadata.vue'
+import LiveNodeResources from './LiveNodeResources.vue'
 const route = useRoute(), router = useRouter(), { t } = useI18n(), a = useB10Action()
 const services = { api: a.context.api!, read: a.context.read!, session: a.context.session!, get capabilities() { return a.context.capabilities } }
 const quick = createQuickSetup(services), nodesAPI = createNodeSetup(services)
@@ -165,6 +166,7 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 </fieldset>
 </form>
 <template v-else>
+<LiveNodeResources :key="nodeId+'-resources'" :node-id="nodeId" />
 <LiveNodeMetadata :key="nodeId" :node-id="nodeId" />
 <div class="actions">
 <button :disabled="locked" @click="load">{{ l('refresh') }}</button>

@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-05",
+  "frontend_ready": true,
+  "artifacts": {
+    "frontend_dist": "/root/meshstrata/controller/internal/webui/dist",
+    "index_html": "/root/meshstrata/controller/internal/webui/dist/index.html",
+    "index_html_sha256": "69ffd31c3d390324ae3f5b462dedb4a66f9f082f61a916114de51e097d0cfa69",
+    "frontend_manifest": "/root/meshstrata/.local/b16-ui/frontend-manifest.json",
+    "frontend_manifest_sha256": "90afb54aea51695305a89de8fce75ff9695c1bd72eab901177fed052a4cbe1f5"
+  },
+  "contract_file": "/root/meshstrata/.local/b16-resource-api-contract.md",
+  "contract_sha256": "e14ce5c2d03b70ff4fb4af43d1f2d7b79e06b8240c7ab2400d77c3b0611b7717",
+  "summary": "Explicit Query Status only; preserve last successful snapshot; exact-ID cancellation/exit/late-result guards; uint64/null/zero/scope; bilingual resources and B13/ready isolation.",
+  "compiled_resource_fixture": {
+    "passed": true,
+    "phase": "Chinese-mobile",
+    "checks": [
+      "opening details only reads state; no automatic resource sampling",
+      "one explicit sample, exact uint64 strings, valid zero and tiny rates; idle page does not poll",
+      "unknown POST outcome reads the same request ID instead of retrying sampling",
+      "partial metrics retain available fields; null is unavailable while measured zero stays zero",
+      "offline is distinct from previous successful snapshot",
+      "unsupported is distinct from previous successful snapshot",
+      "busy is distinct from previous successful snapshot",
+      "terminal timed_out does not erase last success",
+      "terminal disconnected does not erase last success",
+      "terminal failed does not erase last success",
+      "explicit cancel deletes only the exact query ID and keeps prior success",
+      "bounded pending poll times out and cancels exact remote request without another POST",
+      "foreign-node response rejected without replacing successful snapshot",
+      "leaving/switching nodes cancels owned query and ignores late old-node response",
+      "server-read offline and unsupported capabilities gate Query Status until an explicit status refresh",
+      "Controller without resource API shows unavailable and never attempts to sample",
+      "Chinese narrow page keeps resource units/scope and existing B13 manual metadata",
+      "resource workflow sends no ready/identity mutations or external provider requests"
+    ],
+    "page_errors": [],
+    "external_requests": [],
+    "resource_posts": 14,
+    "resource_cancels": 4,
+    "index_sha256": "69ffd31c3d390324ae3f5b462dedb4a66f9f082f61a916114de51e097d0cfa69",
+    "scope": "Compiled production entry with synthetic HTTP contract fixtures. Not a real Controller/connected Agent or platform acceptance."
+  },
+  "existing_b09_fixture": {
+    "result": "passed",
+    "assertions": 20,
+    "index_sha256": "69ffd31c3d390324ae3f5b462dedb4a66f9f082f61a916114de51e097d0cfa69"
+  },
+  "verification_scope": "Synthetic HTTP fixtures on compiled production pages. Real Controller/connected Agent combination remains for QA; no external IPinfo or install rerun.",
+  "logs": {
+    "/root/meshstrata/.local/b16-ui/pages-release.log": "334e4b8e7ed54896be7264e5c64552398d2446f6caae679782aa9d507a2b202f",
+    "/root/meshstrata/.local/b16-ui/vite-format.log": "d01f68412a130cd0f0c343c0e54aa53a318dc00cc6cbac1fdefb1c7bc5c72975",
+    "/root/meshstrata/.local/b16-ui/data-final.log": "ccf2562a42258feaaaefd40a7d25ac35110df9779712690f3392921f95be31be",
+    "/root/meshstrata/.local/b16-ui/format.log": "52297764b422b94b6b6b966c7d7b4c84acbb5aeb8ef20f1c32fafbb864517b03",
+    "/root/meshstrata/.local/b16-ui/browser-final.log": "05f250f6f1fa046bcfbf45f16634fa5396f069b1783761e1845af5ea9a448a57",
+    "/root/meshstrata/.local/b16-ui/b09-final.log": "4f935b37dbc3934526bfab7a6a55590386135a8df027cd7f04eee8961c4b426e"
+  },
+  "commands": {
+    "data": "node controller/web/scripts/check-resource-query.mjs",
+    "compiled_fixture": "LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf node controller/web/scripts/check-resource-pages.mjs /root/meshstrata /tmp/b16-ui-qa-new",
+    "existing_b09": "LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf MESHSTRATA_B09_HANDOFF=/root/meshstrata/.local/b16-ui/page.json node scripts/integration/i04b09/browser.mjs /root/meshstrata /tmp/b16-ui-b09-new",
+    "real_combination": "LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf node controller/web/scripts/check-resource-live.mjs /path/to/private-owned-fixture-input.json",
+    "rebuild_only_if_sources_change": "bash controller/web/scripts/check-pages.sh"
+  },
+  "real_combination": {
+    "executed": false,
+    "next": "Embed this exact frontend, verify served index SHA256, then use existing connected Agent with isolated HTTPS credentials and IPinfo disabled."
+  },
+  "contract_snapshot": "/root/meshstrata/.local/b16-ui/resource-api-contract.snapshot.md"
+}
