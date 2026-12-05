@@ -1,0 +1,37 @@
+# B16：正式页面的一次真实 Agent 资源查询
+
+本目录是独立组合验收夹具，不修改产品或已有服务。目标为正常 HTTPS 登录 → Nodes 侧栏 → 同一真实 Agent 的节点详情 → **Query Status 一次** → 真实 Controller/mTLS 控制连接 → Agent 短窗口采样 → 页面显示真实数据。
+
+## 当前阶段
+
+2026-12-05 已完成夹具准备和语法检查。正式 UI 交接 `.local/b16-ui/ready.json` 已出现，其 index 和前端清单已独立重算；后端交接仍在构建/运行验证阶段。本目录此时**没有真实组合通过记录**，也未启动本轮 Controller、Agent、浏览器或采样。产物暂缺不计为产品失败。
+
+原有 UI 合成契约测试、Agent 本地采样测试及其他平台矩阵不代替本次真实结果。本次不重复安装、服务迁移、转发、Alpine/Ubuntu 或备份恢复测试。
+
+## 续跑
+
+```sh
+# 只检查两方 ready 和实际文件指纹；未就绪返回3，不创建运行目录。
+python3 -B scripts/integration/b16resources/run.py \
+  --run .local/b16resources/run1 --check-only
+
+# 双方就绪、空间允许后，在新的自有隔离网络/挂载环境实际运行。
+python3 -B scripts/integration/b16resources/run.py \
+  --run .local/b16resources/run1
+```
+
+已有运行目录不得覆盖，复跑使用新名称。可用 `--ui-ready`、`--backend-ready` 指定同一批新交接。UI 必须明确 `frontend_ready=true`，后端必须明确 ready，并提供 Controller/Agent 路径及 SHA256；`building_not_ready`、`built_runtime_validation_pending` 等状态不会启动实例。两方文件均核对实际字节；前端所有文件须匹配交接清单，浏览器实际加载资源还会逐项比对。
+
+需要正常工具授权的命名空间、独占 cgroup、mount 与 ptrace/strace 权限。未就绪或资源不足不能降级为 mock 成功。运行前要求根卷至少24 MiB、既有 `/tmp` 至少64 MiB可用；不复制角色包或编译二进制。当前构建占用可能导致不满足，应待产物负责人释放自己的临时构建空间，不能删除历史产物或用户数据。
+
+## 夹具与证据设计
+
+- 复用普通 Controller 的 prepare-local / initialize-admin CLI、正常登录/CSRF、节点创建和 Agent enroll；这些只建立自有新身份与真实控制连接，不注入资源快照。Agent 采用现有 `control_only` 模式，无需安装 Mihomo。
+- 仅在新的私有 mount/net 命名空间启动普通进程，现有安装/服务不变。Agent 状态置于自有16 MiB tmpfs；Controller 状态在既有 `/tmp` 文件系统。因此两者磁盘容量显著不同，可以辨认是否错误返回了 Controller 的磁盘。
+- 如果实际 Controller 嵌入的 index 与 UI 交接一致，HTTPS 转发其真实嵌入资源；否则同一受信 HTTPS 入口提供交接的编译静态产物，所有 API 原样转发到真实 Controller。两段 TLS 都使用本轮 Controller 测试 CA，浏览器另认可具体证书 SPKI；不关闭验证或修改宿主信任。既有 geolocation 设置必须为关闭。
+- 浏览器仅正常导航并点击一次 Query Status。初始资源 GET 是读取状态；进入/完成各观察3.5秒，断言没有额外资源请求或 POST，也不通过测试代码轮询 API。只由页面在 pending 时读取本次 request_id。
+- 对返回值核对 NodeID、request_id、completed 状态、实际时间/窗口、CPU范围及可见CPU数、精确十进制容量字符串和独立读取的内存总量/Agent文件系统总量，并核对页面显示。私有网络中的受控 loopback 流量用于取得真实非零网卡速率，不是业务转发或订阅流量。
+- 对该真实 Agent 进程跟踪 `openat/statfs`。要求点击窗口内恰有两次 `/proc/stat`、两次 `/proc/net/dev`、一次 `/proc/meminfo` 和一次 Agent 状态目录 statfs；两个3.5秒空闲窗口均无这些采样读取。结合实际 `/proc/PID/exe` 摘要和不同文件系统容量，避免把 mock、另一节点或 Controller 的数字当作 Agent 结果。
+- CPU/内存按契约表示当前 procfs 可见系统，未宣称容器quota或进程RSS；网卡属于当前网络命名空间；无空闲采样结论只覆盖记录的窗口及本次单次请求，不外推无限时长。
+
+私有指针为 `.local/b16resources/RUN/private-output`，新运行数据直接保存在 `/tmp/meshstrata-br-*`。原样 DTO、截图、证书/身份、日志和 trace 保持私有。正常退出时停止角色/浏览器，保留小型 Agent 身份副本，卸载自有 tmpfs，并核对/移除独占 cgroup；异常残留只在该独占 cgroup 内收尾。协调文件为 `.local/b16-resources-qa.json`。公开结果须在实际运行后另列精简记录，不将准备阶段写成通过。
