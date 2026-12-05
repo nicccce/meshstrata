@@ -154,8 +154,9 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 		return domain.ID(session)
 	}}
 	ch, e = channel.New(channel.Options{
-		Setup:    setupBridge,
-		EnableV2: cfg.EnableV2, Observations: publication,
+		EnableResources: true,
+		Setup:           setupBridge,
+		EnableV2:        cfg.EnableV2, Observations: publication,
 		Authenticator: nodes, Results: publication, Recovery: publication,
 		Artifacts: publication, ArtifactResolver: publication, RequireRuntime: true,
 	})
@@ -173,6 +174,7 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/auth/", guard.Handler())
 	mux.Handle("GET /api/v1/capabilities", guard.Read(capabilitiesHandler(store.InstanceID, cfg.EnableV2)))
+	resourceRoutes(mux, guard, ch, nodes.Get)
 	mux.Handle("/api/v1/settings/location", nodes.ManagementHandler())
 	mux.Handle("/api/v1/nodes/location-batch", nodes.ManagementHandler())
 	mux.Handle("/api/v1/nodes", nodes.ManagementHandler())

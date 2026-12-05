@@ -71,6 +71,7 @@ type SetupStore interface {
 }
 
 type Options struct {
+	EnableResources  bool
 	Setup            SetupStore
 	EnableV2         bool // explicit opt-in; requires recovered dual-format execution
 	RequireRuntime   bool
@@ -86,13 +87,16 @@ type Options struct {
 	WriteTimeout     time.Duration
 }
 type Server struct {
-	o      Options
-	mu     sync.Mutex
-	peers  map[domain.ID]*peer
-	closed bool
-	wg     sync.WaitGroup
+	resourceMu sync.Mutex
+	resources  map[domain.ID]*resourceEntry
+	o          Options
+	mu         sync.Mutex
+	peers      map[domain.ID]*peer
+	closed     bool
+	wg         sync.WaitGroup
 }
 type peer struct {
+	resources          bool
 	session            domain.ID
 	v2                 bool
 	observationStatus  bool
@@ -163,34 +167,50 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 	v2 := false
 	observationStatus := false
 	setup := false
+	resources := false
+	selected := Subprotocol
+	best := 0
 	for _, v := range websocket.Subprotocols(r) {
-		if v == protocol.SubprotocolV2Setup && s.o.EnableV2 && s.o.Setup != nil {
-			supported, v2, observationStatus, setup = true, true, true, true
+		base, ext := protocol.ResourceBase(v)
+		if ext && !s.o.EnableResources {
+			continue
 		}
-		if v == protocol.SubprotocolV2ObservationStatus && s.o.EnableV2 {
-			supported, v2, observationStatus = true, true, true
+		score := 0
+		switch base {
+		case Subprotocol:
+			score = 10
+		case protocol.SubprotocolV2:
+			if s.o.EnableV2 {
+				score = 20
+			}
+		case protocol.SubprotocolV2ObservationStatus:
+			if s.o.EnableV2 {
+				score = 30
+			}
+		case protocol.SubprotocolV2Setup:
+			if s.o.EnableV2 && s.o.Setup != nil {
+				score = 40
+			}
 		}
-		if v == protocol.SubprotocolV2 && s.o.EnableV2 {
-			supported = true
-			v2 = true
+		if score == 0 {
+			continue
 		}
-		if v == Subprotocol {
+		if ext {
+			score++
+		}
+		if score > best {
+			best = score
+			selected = v
+			resources = ext
+			v2 = base != Subprotocol
+			setup = base == protocol.SubprotocolV2Setup
+			observationStatus = setup || base == protocol.SubprotocolV2ObservationStatus
 			supported = true
 		}
 	}
 	if !supported || r.Header.Get("Origin") != "" {
 		reply(w, 400, "INVALID_ARGUMENT")
 		return
-	}
-	selected := Subprotocol
-	if v2 {
-		selected = protocol.SubprotocolV2
-	}
-	if observationStatus {
-		selected = protocol.SubprotocolV2ObservationStatus
-	}
-	if setup {
-		selected = protocol.SubprotocolV2Setup
 	}
 	up := websocket.Upgrader{Subprotocols: []string{selected}, ReadBufferSize: 4096, WriteBufferSize: 4096, HandshakeTimeout: 10 * time.Second, CheckOrigin: func(r *http.Request) bool { return r.Header.Get("Origin") == "" }, EnableCompression: false}
 	conn, e := up.Upgrade(w, r, http.Header{"Cache-Control": []string{"no-store"}, "Referrer-Policy": []string{"no-referrer"}})
@@ -205,7 +225,7 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx = protocol.WithSession(ctx, session)
-	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus, setup: setup}
+	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus, setup: setup, resources: resources}
 	s.mu.Lock()
 	if s.closed {
 		s.mu.Unlock()
@@ -228,6 +248,7 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 			delete(s.peers, id)
 		}
 		s.mu.Unlock()
+		s.resourceDisconnected(id, p.session)
 		s.wg.Done()
 	}()
 	// Recheck after registration to close the authentication/removal race.
@@ -268,6 +289,10 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		if s.send(p, protocol.Message{Type: "welcome", MessageID: msgID, NodeID: id, SentAt: s.o.Now()}) != nil {
 			return
 		}
+	} else if p.resources {
+		if s.sendResource(p, id, protocol.ResourceMessage{Type: "resource_welcome"}) != nil {
+			return
+		}
 	}
 	first := true
 	for {
@@ -278,6 +303,18 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		if typ != websocket.TextMessage {
 			p.closeProtocol()
 			return
+		}
+		if protocol.ResourceFrame(data) {
+			v, err := protocol.DecodeResource(data, id)
+			if !p.resources || !p.ready.Load() || err != nil || v.Type != "resource_result" || v.SessionID != p.session || !s.current(id, p) {
+				p.closeProtocol()
+				return
+			}
+			if _, err = s.o.Authenticator.Authenticate(ctx, cert); err != nil {
+				return
+			}
+			s.recordResource(p, id, *v.Result)
+			continue
 		}
 		var m protocol.Message
 		var report *protocol.ObservationReportV2

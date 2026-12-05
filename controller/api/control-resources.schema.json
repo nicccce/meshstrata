@@ -1,0 +1,878 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meshstrata.invalid/contracts/control/resources-v1",
+  "title": "Negotiated .resources-v1 frames; base v1/v2/setup unchanged",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "type": {
+          "const": "resource_welcome"
+        },
+        "message_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "node_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "sent_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "version",
+        "type",
+        "message_id",
+        "node_id",
+        "session_id",
+        "sent_at"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "type": {
+          "const": "resource_query"
+        },
+        "message_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "node_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "sent_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+            },
+            "window_ms": {
+              "type": "integer",
+              "minimum": 250,
+              "maximum": 5000
+            },
+            "deadline": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "window_ms",
+            "deadline"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "type",
+        "message_id",
+        "node_id",
+        "session_id",
+        "sent_at",
+        "request"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "type": {
+          "const": "resource_cancel"
+        },
+        "message_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "node_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "sent_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancel_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        }
+      },
+      "required": [
+        "version",
+        "type",
+        "message_id",
+        "node_id",
+        "session_id",
+        "sent_at",
+        "cancel_id"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "type": {
+          "const": "resource_result"
+        },
+        "message_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "node_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+        },
+        "sent_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+            },
+            "snapshot": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "enum": [
+                    "available",
+                    "partial",
+                    "unavailable"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "pattern": "^[a-z_]{0,64}$"
+                },
+                "contract": {
+                  "const": "meshstrata.resources.v1"
+                },
+                "started_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "finished_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "interval": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "started_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "ended_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "elapsed_ms": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000
+                    }
+                  },
+                  "required": [
+                    "started_at",
+                    "ended_at",
+                    "elapsed_ms"
+                  ]
+                },
+                "scope": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "const": "procfs_visible_all_cpus_not_cgroup_quota"
+                    },
+                    "memory": {
+                      "const": "procfs_visible_system_not_process_rss"
+                    },
+                    "disk": {
+                      "const": "filesystem_containing_agent_state_dir"
+                    },
+                    "network": {
+                      "const": "current_network_namespace_interfaces_not_subscription_usage"
+                    }
+                  },
+                  "required": [
+                    "cpu",
+                    "memory",
+                    "disk",
+                    "network"
+                  ]
+                },
+                "cpu": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "available",
+                        "unavailable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "pattern": "^[a-z_]{0,64}$"
+                    },
+                    "usage_percent": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logical_cpus": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1048576
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "usage_percent",
+                    "logical_cpus"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "available"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "usage_percent": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "logical_cpus": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1048576
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "usage_percent": {
+                            "type": "null"
+                          },
+                          "logical_cpus": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "unavailable"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "reason"
+                        ],
+                        "properties": {
+                          "reason": {
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "memory": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "available",
+                        "unavailable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "pattern": "^[a-z_]{0,64}$"
+                    },
+                    "measured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "total_bytes": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                          "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "available_bytes": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                          "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "used_bytes": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                          "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "used_percent": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "measured_at",
+                    "total_bytes",
+                    "available_bytes",
+                    "used_bytes",
+                    "used_percent"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "available"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "total_bytes": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                            "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                          },
+                          "available_bytes": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                            "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                          },
+                          "used_bytes": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                            "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                          },
+                          "used_percent": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "total_bytes": {
+                            "type": "null"
+                          },
+                          "available_bytes": {
+                            "type": "null"
+                          },
+                          "used_bytes": {
+                            "type": "null"
+                          },
+                          "used_percent": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "unavailable"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "reason"
+                        ],
+                        "properties": {
+                          "reason": {
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "disk": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "available",
+                        "unavailable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "pattern": "^[a-z_]{0,64}$"
+                    },
+                    "measured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "total_bytes": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                          "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "available_bytes": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                          "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "used_bytes": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                          "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "used_percent": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "measured_at",
+                    "total_bytes",
+                    "available_bytes",
+                    "used_bytes",
+                    "used_percent"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "available"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "total_bytes": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                            "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                          },
+                          "available_bytes": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                            "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                          },
+                          "used_bytes": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18}|18446744073709551615|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4])$",
+                            "description": "Canonical decimal uint64, 0..18446744073709551615; never narrow to JavaScript Number."
+                          },
+                          "used_percent": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "total_bytes": {
+                            "type": "null"
+                          },
+                          "available_bytes": {
+                            "type": "null"
+                          },
+                          "used_bytes": {
+                            "type": "null"
+                          },
+                          "used_percent": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "unavailable"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "reason"
+                        ],
+                        "properties": {
+                          "reason": {
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "network": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "available",
+                        "partial",
+                        "unavailable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "pattern": "^[a-z_]{0,64}$"
+                    },
+                    "interfaces": {
+                      "type": "array",
+                      "maxItems": 128,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "state": {
+                            "enum": [
+                              "available",
+                              "unavailable"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "pattern": "^[a-z_]{0,64}$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "index": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2147483647
+                          },
+                          "rx_bytes_per_second": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "tx_bytes_per_second": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "state",
+                          "name",
+                          "index",
+                          "rx_bytes_per_second",
+                          "tx_bytes_per_second"
+                        ],
+                        "allOf": [
+                          {
+                            "if": {
+                              "properties": {
+                                "state": {
+                                  "const": "available"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "rx_bytes_per_second": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "tx_bytes_per_second": {
+                                  "type": "number",
+                                  "minimum": 0
+                                }
+                              }
+                            },
+                            "else": {
+                              "properties": {
+                                "rx_bytes_per_second": {
+                                  "type": "null"
+                                },
+                                "tx_bytes_per_second": {
+                                  "type": "null"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "state": {
+                                  "const": "unavailable"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "reason"
+                              ],
+                              "properties": {
+                                "reason": {
+                                  "minLength": 1
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "interfaces"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "unavailable"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "reason"
+                        ],
+                        "properties": {
+                          "reason": {
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "state",
+                "contract",
+                "started_at",
+                "finished_at",
+                "interval",
+                "scope",
+                "cpu",
+                "memory",
+                "disk",
+                "network"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "state": {
+                        "const": "unavailable"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "reason"
+                    ],
+                    "properties": {
+                      "reason": {
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "error_code": {
+              "enum": [
+                "RESOURCE_UNAVAILABLE",
+                "RESOURCE_BUSY",
+                "RESOURCE_CANCELLED",
+                "RESOURCE_EXPIRED"
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "snapshot"
+              ],
+              "not": {
+                "required": [
+                  "error_code"
+                ]
+              }
+            },
+            {
+              "required": [
+                "error_code"
+              ],
+              "not": {
+                "required": [
+                  "snapshot"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "type",
+        "message_id",
+        "node_id",
+        "session_id",
+        "sent_at",
+        "result"
+      ]
+    }
+  ]
+}

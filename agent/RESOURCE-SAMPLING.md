@@ -1,7 +1,9 @@
 # B16：Agent 按需资源快照
 
-设计依据为产品设计 2.2/2.8。此批只交付 Linux Agent 的本地调用和接线契约，
-不改变 Controller、数据库、共享协议、页面或已冻结安装包。
+设计依据为产品设计 2.2/2.8。第一批交付 Linux Agent 本地调用；后续批已接通
+经协商的认证控制通道及 Controller Query Status API，见
+[控制面契约](../documents/backend-delivery/I04-B16-resources-api.md)。页面由独立前端线接入。
+未增加数据库迁移、资源历史持久化、监听端口或改写已冻结安装包。
 
 ```sh
 meshstrata-agent sample-resources -config /etc/meshstrata-node/agent.json
@@ -60,7 +62,7 @@ stat、meminfo、net/dev 描述，以及
 [Linux 网络统计文档](https://docs.kernel.org/networking/statistics.html)。设备统计口径
 取决于驱动，不对外推算服务商带宽或每订阅历史流量。
 
-## 后续控制面与 UI 接线（尚未实现）
+## 控制面与 UI 接线
 
 沿现有已认证的 Agent 控制通道，由节点详情打开或 `Query Status` 显式产生一次
 请求；可携带请求 ID 与 `window_ms`（默认 1000，250–5000 的整数）。不允许远端
@@ -70,7 +72,9 @@ stat、meminfo、net/dev 描述，以及
 
 Controller 负责节点身份、请求归属、并发/频率限制、取消和陈旧结果区分；UI 显示
 最近成功查询及时间，页面离开取消在途请求，缺失显示不可用，不按定时器持续拉取。
-这只是接线约定，**本批没有新增控制消息、HTTP API、数据库列或页面功能**。
+资源控制消息和三个 HTTP 入口现已实现；两端未协商扩展时不发送资源帧。
+不使用原 `query_status` 执行任务，也不将快照写入结果 outbox/发布状态。
+页面接入与正式 UI 验收由前端/验收会话负责；没有新增数据库列。
 资源快照不能推进 route ready，也不能代替节点转发验证或 B13 订阅用量统计。
 
 若执行环境禁止 netlink 枚举或隐藏 procfs，对应来源仍返回不可用；不绕过权限、

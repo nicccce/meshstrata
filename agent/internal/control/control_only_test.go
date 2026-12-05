@@ -55,6 +55,43 @@ func TestControlOnlyPersistentPristineAndUnknownState(t *testing.T) {
 	}
 }
 
+func TestControlOnlyPrivateLogDirectoryKeepsRuntimeGuard(t *testing.T) {
+	dir := t.TempDir()
+	os.Chmod(dir, 0700)
+	logs := filepath.Join(dir, "logs")
+	if err := os.Mkdir(logs, 0700); err != nil {
+		t.Fatal(err)
+	}
+	c, err := OpenControlOnly(dir, testNode())
+	if err != nil {
+		t.Fatal("ordinary B16 log sink rejected", err)
+	}
+	marker, _ := os.ReadFile(filepath.Join(dir, "stage1-control.json"))
+	if _, err = c.Hello(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	os.Chmod(logs, 0755)
+	if _, err = c.Hello(context.Background()); err == nil {
+		t.Fatal("public log directory accepted")
+	}
+	os.Chmod(logs, 0700)
+	os.Remove(logs)
+	os.Symlink(t.TempDir(), logs)
+	if _, err = c.Hello(context.Background()); err == nil {
+		t.Fatal("linked log directory accepted")
+	}
+	os.Remove(logs)
+	os.Mkdir(logs, 0700)
+	os.Mkdir(filepath.Join(dir, "runtime"), 0700)
+	if _, err = c.Hello(context.Background()); err == nil {
+		t.Fatal("runtime state hidden by log allowance")
+	}
+	after, _ := os.ReadFile(filepath.Join(dir, "stage1-control.json"))
+	if string(marker) != string(after) {
+		t.Fatal("pristine marker changed")
+	}
+}
+
 func TestControlOnlyRejectsCommandAndUnmatchedReceiptWithoutResult(t *testing.T) {
 	for _, typ := range []string{"command", "receipt"} {
 		t.Run(typ, func(t *testing.T) {

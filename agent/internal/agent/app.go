@@ -97,6 +97,9 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 			return stopOnStartupFailure(cfg, e)
 		}
 		options := channel.Options{
+			Resources: func(ctx context.Context, q control.ResourceRequest) (control.ResourceSnapshot, error) {
+				return collectResources(ctx, cfg, q)
+			},
 			URL:    "wss" + strings.TrimSuffix(strings.TrimPrefix(cfg.Control.ControllerURL, "https"), "/") + "/control/v1",
 			NodeID: domain.ID(cfg.Control.NodeID), TLSConfig: enrollmentClient.TLSConfig,
 			BeforeConnect: func(ctx context.Context) error { _, e := enrollmentClient.RenewIfNeeded(ctx, 7*24*time.Hour); return e },

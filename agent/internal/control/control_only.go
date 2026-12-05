@@ -93,6 +93,14 @@ func (c *ControlOnly) checkFiles() error {
 	}
 	for _, v := range entries {
 		switch v.Name() {
+		case "logs":
+			// B16's common CLI opens this private sink before Agent.Run. It is
+			// not runtime/checkpoint state. Keep the same ownership/no-link checks.
+			d, e := checkpoint.OpenPrivateDir(filepath.Join(c.dir, "logs"))
+			if e != nil {
+				return ErrUnavailable
+			}
+			d.Close()
 		case "setup":
 			if !c.setup {
 				return ErrUnavailable

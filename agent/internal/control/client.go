@@ -40,6 +40,7 @@ type SetupOutbox interface {
 }
 
 type Options struct {
+	Resources func(context.Context, protocol.ResourceRequest) (protocol.ResourceSnapshot, error)
 	Setup     SetupOutbox
 	EnableV2  bool // explicit; Runtime must independently attest completed recovery
 	URL       string
@@ -200,6 +201,13 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 			subprotocols = []string{protocol.SubprotocolV2Setup}
 		}
 	}
+	if c.o.Resources != nil {
+		offers := make([]string, 0, len(subprotocols)*2)
+		for _, base := range subprotocols {
+			offers = append(offers, base+protocol.ResourceSuffix)
+		}
+		subprotocols = append(offers, subprotocols...)
+	}
 	dialer := websocket.Dialer{TLSClientConfig: config, Subprotocols: subprotocols, HandshakeTimeout: 10 * time.Second, ReadBufferSize: 4096, WriteBufferSize: 4096, EnableCompression: false}
 	conn, resp, e := dialer.DialContext(ctx, c.o.URL, http.Header{})
 	if resp != nil && resp.Body != nil {
@@ -212,12 +220,18 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		return ErrUnavailable
 	}
 	defer conn.Close()
-	setup := c.o.EnableV2 && c.o.Setup != nil && conn.Subprotocol() == protocol.SubprotocolV2Setup
-	observationStatus := setup || c.o.EnableV2 && conn.Subprotocol() == protocol.SubprotocolV2ObservationStatus
+	stopOnCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stopOnCancel()
+	base, resourceSupport := protocol.ResourceBase(conn.Subprotocol())
+	if resourceSupport && c.o.Resources == nil {
+		return ErrUnavailable
+	}
+	setup := c.o.EnableV2 && c.o.Setup != nil && base == protocol.SubprotocolV2Setup
+	observationStatus := setup || c.o.EnableV2 && base == protocol.SubprotocolV2ObservationStatus
 	if c.o.Setup != nil && !setup {
 		return ErrSetupUnsupported
 	}
-	if conn.Subprotocol() != selected && !observationStatus {
+	if base != selected && !observationStatus {
 		return ErrUnavailable
 	}
 	var session domain.ID
@@ -230,6 +244,18 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		}
 		w, e := protocol.DecodeSessionV2(data, c.o.NodeID)
 		if e != nil || w.Type != "welcome" {
+			return ErrUnavailable
+		}
+		session = w.SessionID
+	} else if resourceSupport {
+		conn.SetReadLimit(protocol.MaxMessageBytes)
+		_ = conn.SetReadDeadline(time.Now().Add(c.o.PongTimeout))
+		typ, data, err := conn.ReadMessage()
+		if err != nil || typ != websocket.TextMessage {
+			return ErrUnavailable
+		}
+		w, err := protocol.DecodeResource(data, c.o.NodeID)
+		if err != nil || w.Type != "resource_welcome" {
 			return ErrUnavailable
 		}
 		session = w.SessionID
@@ -254,6 +280,18 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 	})
 	local, cancel := context.WithCancel(ctx)
 	defer cancel()
+	var write sync.Mutex
+	writeData := func(data []byte) error {
+		write.Lock()
+		defer write.Unlock()
+		_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
+		return conn.WriteMessage(websocket.TextMessage, data)
+	}
+	var resourceJobs *resourceCollector
+	if resourceSupport {
+		resourceJobs = newResourceCollector(local, c.o.NodeID, session, c.o.Resources, c.o.Now, writeData)
+		defer resourceJobs.close()
+	}
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -281,8 +319,7 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		if e != nil || len(data) > protocol.MaxMessageBytes {
 			return ErrUnavailable
 		}
-		_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
-		return conn.WriteMessage(websocket.TextMessage, data)
+		return writeData(data)
 	}
 	send := func(m protocol.Message) error {
 		m.Version = protocol.Version
@@ -309,8 +346,7 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		if e != nil || len(data) > protocol.MaxMessageBytes {
 			return ErrUnavailable
 		}
-		_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
-		return conn.WriteMessage(websocket.TextMessage, data)
+		return writeData(data)
 	}
 
 	// Keep the reader free to process ping/pong while B05 performs slow work.
@@ -362,8 +398,7 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 				if err != nil {
 					return
 				}
-				_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
-				if conn.WriteMessage(websocket.TextMessage, b) != nil {
+				if writeData(b) != nil {
 					return
 				}
 			}
@@ -479,6 +514,13 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		}
 		if typ != websocket.TextMessage {
 			return ErrUnavailable
+		}
+		if protocol.ResourceFrame(data) {
+			if resourceJobs == nil || resourceJobs.receive(data) != nil {
+				return ErrUnavailable
+			}
+			markEstablished()
+			continue
 		}
 		var m protocol.Message
 		var request *protocol.ObservationRequestV2
