@@ -22,10 +22,11 @@
 
 手工位置源码已交付于 `a1f25c4`，真实中英文页面已验证保存、刷新、重开和并发冲突。当前签名介质使用此前冻结的 Controller。[手工位置验收](backend-delivery/B13-manual-location.md)
 
-本轮并行推进两项开发：
+### 当前集成批次（基于 `1095a4d`）
 
-- **B13 自动定位真实服务联调。** Settings、节点详情更新、缓存/失效、批量、提供商错误和并发覆盖已完成本地受控服务验收；使用独立认可的Core/Plus凭据及测试公网IP验证真实IPinfo，不能将本地受控provider结果写成供应商验收。见 `backend-delivery/B13-automatic-location.md`。
-- **B16 按需资源。** Agent 收到请求后短时采样 CPU、内存、磁盘和网卡收发速率，返回采样时间、单位与不可用项。先以计算回归、取消检查和一次真实 Linux 读取验收 Agent；管理页面的 Query Status 待 Controller 控制通道接线后验收。
+- **B13 自动定位。** Settings 配置、单节点更新、缓存与改址失效、本页批量补全及并发手工覆盖已用正式页面和受控 TLS 服务验收。真实 IPinfo 联调待取得独立测试凭据和可用于查询的公网 IP。[自动定位交付记录](backend-delivery/B13-automatic-location.md)
+- **B16 按需资源。** Agent 本地按需采样已交付于 `6c14f5f`，CPU、内存、磁盘和网卡速率已有真实 Linux 读数和取消检查。[采样契约与实测](../agent/RESOURCE-SAMPLING.md)
+- **本轮分工与验收。** 控制通道负责人先提供 HTTP 契约，再接通 Controller 到 Agent 的单次请求。前端负责人用同一契约接节点详情的 `Query Status`。验收从页面点击开始，核对同一节点的真实读数、采样时间和单位；另查旧 Agent、断线、取消、部分读数缺失，以及切换节点后迟到结果的处理。
 
 ## 执行与停止规则
 
