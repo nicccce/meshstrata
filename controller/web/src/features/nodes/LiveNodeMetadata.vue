@@ -3,6 +3,7 @@ import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createNodeMetadata, metadataValues, type NodeMetadata } from '../../data/node-metadata'
 import { useB10Action, useB10Mutation } from '../routes/live'
+import LiveNodeLocation from './LiveNodeLocation.vue'
 import LiveFeedback from '../routes/LiveFeedback.vue'
 const props = defineProps<{ nodeId: string }>()
 const a = useB10Action(), { t } = useI18n()
@@ -40,7 +41,8 @@ watch(() => props.nodeId,load,{ immediate: true })
 <button type="submit" :disabled="!values">{{ l('save') }}</button><button type="button" @click="populate(saved!)">{{ l('cancel') }}</button>
 </fieldset></form>
 </template>
-<button :disabled="locked" @click="load">{{ l('reload') }}</button><p>{{ l('automaticPending') }}</p>
+<button :disabled="locked" @click="load">{{ l('reload') }}</button>
+<LiveNodeLocation :node-id="nodeId" :metadata-revision="saved?.revision" @metadata="value => { if (!editing && !locked) populate(value) }" />
 </section>
 </template>
 <style scoped>.metadata{min-width:0}dl{display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:8px}dd{margin:0;overflow-wrap:anywhere}fieldset{border:0;padding:0;min-width:0}label{display:grid;gap:6px;margin:12px 0}input,textarea,select{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;font:inherit;border:1px solid var(--color-border);border-radius:5px;padding:8px}button{min-height:44px;margin:8px 10px 8px 0;font:inherit}p{overflow-wrap:anywhere;line-height:1.7}</style>

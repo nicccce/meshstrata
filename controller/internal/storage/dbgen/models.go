@@ -486,6 +486,34 @@ type B08RevisionEntry struct {
 	IntentID       string
 }
 
+type B13LocationCache struct {
+	Ip        string
+	Country   string
+	City      string
+	FetchedAt string
+	ExpiresAt string
+}
+
+type B13LocationSetting struct {
+	ID            int64
+	Revision      int64
+	Enabled       int64
+	CredentialRef sql.NullString
+	UpdatedAt     string
+}
+
+type B13NodeLocation struct {
+	NodeID           string
+	Ip               string
+	MetadataRevision int64
+	SettingsRevision int64
+	State            string
+	ErrorCode        string
+	RequestedAt      string
+	FinishedAt       string
+	ExpiresAt        string
+}
+
 type B13NodeMetadatum struct {
 	NodeID     string
 	Revision   int64

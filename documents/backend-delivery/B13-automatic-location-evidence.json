@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-05",
+  "manual_metadata_baseline": "a1f25c4bd3743d8e01126a858b9d184b3f4fca87",
+  "status": "implemented_and_local_controlled_provider_verified",
+  "migration": "014_b13_location.sql",
+  "artifacts": {
+    "controller_binary": "/root/meshstrata/.local/b13-auto/meshstrata-controller-release",
+    "controller_sha256": "fbf8ee93f8efee7e4f46d65871748a44b8c52b7935fffbf62dc374d5dab26f24",
+    "frontend_dist": "/root/meshstrata/controller/internal/webui/dist",
+    "index_html": "/root/meshstrata/controller/internal/webui/dist/index.html",
+    "index_html_sha256": "0c681a456e7ed7fcd1491d05d74a972afc0db51703d04dd36c6ba9e054a29066",
+    "frontend_manifest": "/root/meshstrata/.local/b13-auto/frontend-manifest-release.json",
+    "frontend_manifest_sha256": "70e4b4999a7963cb1e8e49d0cdb52410423f40d389d80d9f640b3d357858fa2c"
+  },
+  "automatic_compiled_browser": {
+    "passed": true,
+    "phase": "auth-and-cas",
+    "checks": [
+      "Settings normal navigation saves encrypted credential without readback, draft or local storage; reload restores configuration",
+      "background fill after configuration shows source, approved IP and current cache without runtime revision change",
+      "real Update Location POST follows queued work and reuses cache",
+      "manual empty fields, tags and regulation persist and block automatic overwrite",
+      "real page stops waiting, saves manual metadata during blocked provider lookup and preserves it after late completion",
+      "bounded visible-page batch presents protected manual, nonpublic skipped and real provider 429 outcomes",
+      "Chinese real pages and mobile layout preserve secret redaction and saved manual metadata",
+      "Settings enforces real authentication, Origin/CSRF and optimistic concurrency; no external browser request or page exception"
+    ],
+    "external_requests": [],
+    "page_errors": [],
+    "provider_scope": "All provider traffic rewritten by test-only injected transport to owned local TLS server; no actual IPinfo/Cloudflare query."
+  },
+  "manual_binary_browser": {
+    "passed": true,
+    "served_index_sha256": "0c681a456e7ed7fcd1491d05d74a972afc0db51703d04dd36c6ba9e054a29066",
+    "browser": {
+      "passed": true,
+      "phase": "clear-and-mobile",
+      "checks": [
+        "real_English_page_manual_country_city_regulation_tags_saved",
+        "real_metadata_survives_refresh_and_normal_navigation_reopen",
+        "real_Chinese_page_persists_manual_values_without_geographic_regulation_inference",
+        "real_parallel_edits_return_409_keep_draft_and_require_explicit_reload",
+        "explicit_clear_remains_manual_and_Chinese_mobile_layout_fits",
+        "display_edits_preserve_entire_node_runtime_identity_projection_and_call_no_external_provider"
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "metadata_writes": 5,
+      "regulation_labels_checked": true,
+      "node_id": "node_466cc422db6628fbebcb2786df45c9af",
+      "scope": "Real HTTPS Controller/SQLite and compiled production pages. No IPinfo/Cloudflare, Agent installation, or platform rerun."
+    },
+    "auth_checks": [
+      "real_missing_admin_session_401",
+      "real_invalid_csrf_403_no_mutation"
+    ],
+    "controller_sha256": "fbf8ee93f8efee7e4f46d65871748a44b8c52b7935fffbf62dc374d5dab26f24"
+  },
+  "node_compiled_regression": {
+    "result": "passed",
+    "checks": [
+      "normal_login_sidebar_create_sensitive_response_exact_replay",
+      "explicit_choices_plan_exact_body_key_replay",
+      "independent_installer_hash_required_invalid_rejected_openrc_pool_gate_ubuntu_low_ports_preserved",
+      "installer_public_command_clipboard_explicit_private_input_download_and_token_reveal",
+      "reissue_stales_plan_same_choices_reapprove_new_revision_without_automatic_cas",
+      "real_policy_error_preserves_choices_and_revision",
+      "refresh_restores_server_report_without_secret_or_approval",
+      "exact_full_plan_report_apply_replay_then_observe_current_ready",
+      "409_BUSY_reads_same_node_plan_until_actual_current_ready_without_reposting",
+      "BUSY_with_expired_ready_evidence_never_displays_ready_and_cancel_stops_reads",
+      "BUSY_poll_stops_on_server_terminal_failed_without_ready",
+      "BUSY_poll_stops_on_server_terminal_stale_without_ready",
+      "BUSY_never_adopts_ready_from_a_different_plan",
+      "other_409_is_preserved_without_followup_poll",
+      "BUSY_without_valid_evidence_stops_with_original_bounded_poll_timeout",
+      "current_ready_normal_link_to_existing_route_editor",
+      "bilingual_390px_node_flow_no_overflow",
+      "signout_relogin_server_current_ready_restoration_without_secret",
+      "unsupported_setup_discovery_real_error_and_step_gate",
+      "preserved_offline_demo_wizard_inert_command_no_business_api"
+    ],
+    "page_errors": [],
+    "assertion_count": 20
+  },
+  "go_packages": [
+    "controller/api",
+    "controller/internal/enrollment",
+    "controller/internal/storage",
+    "controller/internal/business",
+    "controller/internal/controller"
+  ],
+  "coverage": [
+    "24h shared IP cache and expiry",
+    "address invalidation and canonical public-IP-only gate",
+    "inflight manual clear/address/settings fencing",
+    "401/403/429/302/malformed provider responses and bounded automatic backoff",
+    "settings encryption/no secret readback and CAS",
+    "location request exact replay/body conflict",
+    "pending recovery and persistent settings/cache after service recreation",
+    "authenticated socket source and ignored forwarded headers",
+    "013 to 014 migration preservation",
+    "automatic and manual location leave actual setup current ready and pins byte-identical",
+    "worker cancellation integrated into Controller lifetime",
+    "real compiled page cancellation plus manual edit while provider response is blocked and then released"
+  ],
+  "logs": {
+    "/root/meshstrata/.local/b13-auto/pages-release.log": "27de4a9a1ea2543cda222bffd07dd485bb78d895d8db5cfd592bd9a1094b6975",
+    "/root/meshstrata/.local/b13-auto/go-combined-final.log": "f32da159e468c15d2a457471f41ef123e1a5ac0036eb90e6d2253df26bccc037",
+    "/root/meshstrata/.local/b13-auto/vet-release.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/root/meshstrata/.local/b13-auto/generated.log": "a67efddede23d63346606438c4598480c690acd0af20868f018027cf29d0c0bc",
+    "/root/meshstrata/.local/b13-auto/browser-release-go.log": "dad2157444caefe2c48ef28b95a2a5ead1e3f4e45523e2e5b326f60fa53e42e6",
+    "/root/meshstrata/.local/b13-auto/build-controller-release.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/root/meshstrata/.local/b13-auto/manual-release.log": "62608cadaec35b44d73a77a0a20303147be477323850eee92328268568eee8d7",
+    "/root/meshstrata/.local/b13-auto/b09-release.log": "4f935b37dbc3934526bfab7a6a55590386135a8df027cd7f04eee8961c4b426e"
+  },
+  "official_sources_checked": [
+    "https://ipinfo.io/developers",
+    "https://ipinfo.io/developers/core-api"
+  ],
+  "real_provider": {
+    "verified": false,
+    "reason": "No independent IPinfo Core/Plus test credential was provided. All automatic-provider requests used an owned loopback TLS server through internal test composition only. No user node address was sent externally.",
+    "next_step": "Configure independently approved Core/Plus credential in Settings and explicitly approve a dedicated public test IP; validate actual authorization, connectivity, quota and geo.city."
+  },
+  "not_run": [
+    "signed-media modification",
+    "platform installation",
+    "independent dual-node acceptance",
+    "Cloudflare certificate integration"
+  ],
+  "controlled_tls_provider_calls": 4
+}

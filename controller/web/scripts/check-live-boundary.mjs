@@ -40,7 +40,7 @@ try {
   await live.session.login('admin','only memory',live.lifecycleSignal)
   await router.push('/route-new'); assert.equal(router.currentRoute.value.name,'route-new')
   for (const name of ['routes','nodes','node-new','node-detail','subscriptions','subscription-new','release-detail']) { await router.push(`/${name}`); assert.equal(router.currentRoute.value.name,name) }
-  for (const name of ['settings']) { await router.push(`/${name}`); assert.equal(router.currentRoute.value.name,'live-unavailable') }
+  await router.push('/settings'); assert.equal(router.currentRoute.value.name,'settings')
   flags.catalog=false; await live.refreshCapabilities(live.signal)
   assert.equal(livePageAvailable(live,'subscription-new'),false); assert.equal(livePageAvailable(live,'subscriptions'),true)
   await router.push('/subscription-new'); assert.equal(router.currentRoute.value.name,'live-unavailable')

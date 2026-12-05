@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/nicccce/meshstrata/controller/internal/business"
+	"github.com/nicccce/meshstrata/controller/internal/enrollment"
 	"github.com/nicccce/meshstrata/controller/internal/subscriptions"
 	"github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
@@ -76,7 +77,7 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		}
 		walk(root)
 	}
-	for name, value := range map[string]any{"Node": domain.Node{}, "Task": domain.Task{}, "NodeResult": domain.NodeResult{}, "Mutation": domain.Mutation{}, "Problem": domain.Problem{}, "FieldError": domain.FieldError{}, "TaskAccepted": domain.TaskAccepted{}, "RevisionRef": domain.RevisionRef{}} {
+	for name, value := range map[string]any{"NodeMetadata": enrollment.NodeMetadata{}, "NodeLocation": enrollment.NodeLocation{}, "LocationSettings": enrollment.LocationSettings{}, "Node": domain.Node{}, "Task": domain.Task{}, "NodeResult": domain.NodeResult{}, "Mutation": domain.Mutation{}, "Problem": domain.Problem{}, "FieldError": domain.FieldError{}, "TaskAccepted": domain.TaskAccepted{}, "RevisionRef": domain.RevisionRef{}} {
 		got := schema(t, open, "components", "schemas", name, "properties")
 		want := fields(reflect.TypeOf(value))
 		if len(got) != len(want) {
@@ -131,6 +132,8 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		"post /api/v1/nodes/{node_id}/setup-plan", "get /api/v1/nodes/{node_id}/setup", "post /api/v1/nodes/{node_id}/setup-apply",
 		"get /api/v1/nodes/{node_id}/preparation", "put /api/v1/nodes/{node_id}/preparation",
 		"post /api/v1/nodes/{node_id}/observe", "post /api/v1/nodes/{node_id}/drain-legacy", "post /api/v1/nodes/{node_id}/switch-v2",
+		"get /api/v1/nodes/{node_id}/metadata", "patch /api/v1/nodes/{node_id}/metadata",
+		"get /api/v1/settings/location", "put /api/v1/settings/location", "get /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/location-batch",
 		"get /subscriptions/v1/config/{token}", "get /subscriptions/v1/provider/{token}",
 	} {
 		implemented[key] = true

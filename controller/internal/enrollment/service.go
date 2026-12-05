@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"net/url"
 	"strings"
 	"sync"
@@ -23,6 +24,8 @@ import (
 )
 
 type Options struct {
+	// Test/composition injection only; production uses the fixed official HTTPS service.
+	LocationTransport   http.RoundTripper
 	Context             context.Context
 	Now                 func() time.Time
 	ControllerURL       string
@@ -37,6 +40,8 @@ type Options struct {
 	RelayAllowed func(context.Context, domain.ID) bool
 }
 type Service struct {
+	locationMu   sync.Mutex
+	locationWake chan struct{}
 	repo         *Repository
 	cipher       secretstore.Cipher
 	guard        adminauth.Guard
@@ -98,7 +103,7 @@ func New(repo *Repository, cipher secretstore.Cipher, guard adminauth.Guard, opt
 		return nil, problem(domain.InvalidArgument)
 	}
 	options.ControllerURL = strings.TrimRight(options.ControllerURL, "/")
-	s := &Service{repo: repo, cipher: cipher, guard: guard, options: options}
+	s := &Service{repo: repo, cipher: cipher, guard: guard, options: options, locationWake: make(chan struct{}, 1)}
 	row, exists, e := repo.loadCA(options.Context)
 	if e != nil {
 		return nil, errors.Join(pki.ErrIdentity, e)
@@ -217,6 +222,7 @@ func (s *Service) Issue(ctx context.Context, id domain.ID, req IssueRequest) (Ma
 	if e != nil {
 		return out, e
 	}
+	s.wakeLocation()
 	return Materials{NodeID: n.ID, Revision: n.Revision, Token: string(raw), ExpiresAt: expires, ControllerURL: s.options.ControllerURL, CAPEM: string(s.ca.PEM), CAFingerprint: pki.Fingerprint(s.ca.Certificate)}, nil
 }
 func (s *Service) Enroll(ctx context.Context, token string, csrPEM []byte) (Identity, error) {

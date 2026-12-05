@@ -1,4 +1,5 @@
 export default {
+ automatic: {"title": "自动定位", "help": "IPinfo 只查询公网数字控制 IP；控制地址为域名时，使用已认证控制连接的来源 IP。这只是地理位置参考，不代表代理实际出口。手填位置（包括显式清空）始终保留。结果缓存 24 小时。", "source": "位置来源", "address": "查询 IP", "checked": "查询时间", "expires": "缓存到期", "update": "更新位置", "reload": "刷新位置状态", "cancel": "停止等待", "cancelled": "已停止等待。Controller 任务可能继续完成，可刷新恢复。", "settings": "前往 Settings 配置 IPinfo", "batch": "补全本页节点位置", "batchHelp": "最多为当前页 25 个节点排队；保留手填内容，并逐个显示结果状态。", "sources": {"none": "无当前自动结果", "manual": "手工覆盖", "ipinfo": "IPinfo Core 自动定位"}, "addresses": {"none": "无可查询公网 IP", "control_address": "已配置控制 IP", "observed_source_ip": "已认证连接来源"}, "states": {"not_checked": "尚未查询", "queued": "排队中", "pending": "查询中", "located": "当前缓存结果", "failed": "提供商查询失败", "stale": "结果已过期", "manual": "手填位置已保护", "disabled": "IPinfo 已禁用", "no_public_ip": "无可查询公网 IP"}},
   metadata: {
   "title": "节点位置与标签",
   "help": "这些显示字段使用独立修订号。保存不会改变节点身份、已认可配置或当前 ready 证据。国家或 IP 不决定网络监管级别。",

@@ -2,7 +2,7 @@ import type { AppContext } from '../data/context'
 import type { Capabilities } from '../data/contracts'
 // Only pages with implemented live consumers are reachable.
 const pages: Record<string, readonly (keyof Capabilities)[]> = {
-  nodes: ['nodes'], 'node-new': ['nodes'], 'node-detail': ['nodes'],
+  settings: ['nodes'], nodes: ['nodes'], 'node-new': ['nodes'], 'node-detail': ['nodes'],
   overview: ['nodes','routes','subscriptions','tasks'],
   routes: ['routes'], 'route-detail': ['routes','tasks'],
   'route-new': ['routes','nodes','preparation','egress'], 'route-edit': ['routes','nodes','preparation','egress'],

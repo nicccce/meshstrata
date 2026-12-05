@@ -81,7 +81,7 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 	defer node.Close()
 	local, cancel := context.WithCancel(ctx)
 	defer cancel()
-	count := 3
+	count := 4
 	if services.business != nil {
 		count++
 	}
@@ -89,6 +89,7 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 	if services.business != nil {
 		go func() { done <- services.business.Run(local) }()
 	}
+	go func() { done <- services.enrollment.RunLocations(local) }()
 	go func() { done <- services.releases.Run(local) }()
 	go func() { done <- httpx.Serve(local, tls.NewListener(web, services.webTLS), services.admin, logger) }()
 	go func() { done <- httpx.Serve(local, tls.NewListener(node, services.nodeTLS), services.node, logger) }()

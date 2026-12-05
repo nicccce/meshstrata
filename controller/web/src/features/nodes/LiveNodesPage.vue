@@ -7,6 +7,7 @@ import { createCursorPages } from '../../data/operations'
 import type { Page, NodeSummary } from '../../data/contracts'
 import { useB10Action } from '../routes/live'
 import LiveFeedback from '../routes/LiveFeedback.vue'
+import LiveLocationBatch from './LiveLocationBatch.vue'
 import PageHeader from '../../components/PageHeader.vue'
 const a = useB10Action(), { t } = useI18n(), rows = shallowRef<Page<NodeSummary>>(), pages = createCursorPages(), number = ref(1)
 const l = (key: string) => t(`features.nodes.live.${key}`)
@@ -26,6 +27,7 @@ onMounted(load)
 </template>
 </PageHeader>
 <LiveFeedback :busy="a.busy.value" :error="a.error.value" />
+<LiveLocationBatch v-if="rows?.items.length" :ids="rows.items.map(n=>n.id)" />
 <section class="panel">
 <div class="actions">
 <button :disabled="a.busy.value" @click="load()">{{ l('refresh') }}</button>

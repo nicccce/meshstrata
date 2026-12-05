@@ -10,6 +10,8 @@ import (
 	"github.com/nicccce/meshstrata/controller/internal/storage/dbgen"
 	"github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
+	"io"
+	"net/http"
 	"net/http/httptest"
 	"net/netip"
 	"strings"
@@ -25,11 +27,11 @@ func TestMetadataLeavesCurrentReadyAndApprovedPinsUnchanged(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	nodes, e := enrollment.New(enrollment.NewRepository(s.DB), cipher, testGuard{}, enrollment.Options{ControllerURL: "https://localhost:9443", ServerNames: []string{"localhost"}, Now: func() time.Time { return now }})
+	nodes, e := enrollment.New(enrollment.NewRepository(s.DB), cipher, testGuard{}, enrollment.Options{ControllerURL: "https://localhost:9443", ServerNames: []string{"localhost"}, Now: func() time.Time { return now }, LocationTransport: readyLocationTransport{}})
 	if e != nil {
 		t.Fatal(e)
 	}
-	m, e := nodes.Issue(ctx, "", enrollment.IssueRequest{ExpectedRevision: 0, IdempotencyKey: "ready-metadata", Name: "node", Mode: "direct", Role: "node", ControlAddress: "127.0.0.1", ProxyAddress: "127.0.0.1"})
+	m, e := nodes.Issue(ctx, "", enrollment.IssueRequest{ExpectedRevision: 0, IdempotencyKey: "ready-metadata", Name: "node", Mode: "direct", Role: "node", ControlAddress: "8.8.8.8", ProxyAddress: "127.0.0.1"})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -86,9 +88,39 @@ func TestMetadataLeavesCurrentReadyAndApprovedPinsUnchanged(t *testing.T) {
 	if !bytes.Contains(before, []byte(`"state":"ready"`)) {
 		t.Fatal("fixture is not current ready")
 	}
-	request(t, nodes.ManagementHandler(), "PATCH", path+"/metadata", enrollment.MetadataInput{Mutation: domain.Mutation{ExpectedRevision: 1, IdempotencyKey: "display"}, Country: "中国", City: "上海", Regulation: "strong_regulation", Tags: []string{"生产"}}, 200)
+	enabled := true
+	token := "owned-ready-provider-token"
+	if _, e := nodes.SaveLocationSettings(ctx, enrollment.LocationSettingsInput{ExpectedRevision: 1, Enabled: &enabled, Token: &token}); e != nil {
+		t.Fatal(e)
+	}
+	workerCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go nodes.RunLocations(workerCtx)
+	deadline := time.Now().Add(2 * time.Second)
+	var located enrollment.NodeLocation
+	for time.Now().Before(deadline) {
+		located, e = nodes.Location(ctx, m.NodeID)
+		if e == nil && located.State == "located" {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if located.State != "located" || located.Metadata.City != "Controlled City" {
+		t.Fatal("automatic lookup", located, e)
+	}
+	if !bytes.Equal(before, readSetup("GET", "/setup", nil)) {
+		t.Fatal("automatic location changed ready/pins")
+	}
+	request(t, nodes.ManagementHandler(), "PATCH", path+"/metadata", enrollment.MetadataInput{Mutation: domain.Mutation{ExpectedRevision: located.Metadata.Revision, IdempotencyKey: "display"}, Country: "中国", City: "上海", Regulation: "strong_regulation", Tags: []string{"生产"}}, 200)
 	after := readSetup("GET", "/setup", nil)
 	if !bytes.Equal(before, after) {
 		t.Fatal("metadata edit invalidated ready or changed approved public pins")
 	}
+}
+
+// The provider cannot reach any network; only display values enter this fixture.
+type readyLocationTransport struct{}
+
+func (readyLocationTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"ip":"8.8.8.8","geo":{"country":"Fixture","city":"Controlled City"}}`))}, nil
 }

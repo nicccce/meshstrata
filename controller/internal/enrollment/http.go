@@ -60,6 +60,7 @@ func body(w http.ResponseWriter, r *http.Request, out any) bool {
 }
 func (s *Service) ManagementHandler() http.Handler {
 	mux := http.NewServeMux()
+	s.locationRoutes(mux)
 	mux.Handle("GET /api/v1/nodes", s.guard.Read(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		limit := 50
 		var e error
@@ -213,6 +214,7 @@ func (s *Service) EnrollmentHandler() http.Handler {
 			failure(w, e)
 			return
 		}
+		s.observeSource(r.Context(), out.NodeID, r.RemoteAddr)
 		respond(w, 200, out)
 	})
 	mux.HandleFunc("POST /enroll/v1/renew", func(w http.ResponseWriter, r *http.Request) {
@@ -253,9 +255,13 @@ func (s *Service) NodeHandler(control http.Handler) http.Handler {
 			failure(w, problem(domain.Unauthenticated))
 			return
 		}
-		if _, e := s.Authenticate(r.Context(), r.TLS.PeerCertificates[0]); e != nil {
+		id, e := s.Authenticate(r.Context(), r.TLS.PeerCertificates[0])
+		if e != nil {
 			failure(w, e)
 			return
+		}
+		if r.URL.Path == "/control/v1" {
+			s.observeSource(r.Context(), id, r.RemoteAddr)
 		}
 		if control == nil {
 			failure(w, problem(domain.NotImplemented))

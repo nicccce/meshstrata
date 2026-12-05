@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -44,7 +45,7 @@ func metadataText(value string, limit int) bool {
 	}
 	return true
 }
-func metadataSnapshot(ctx context.Context, q *dbgen.Queries, id domain.ID) (NodeMetadata, error) {
+func metadataSnapshot(ctx context.Context, q *dbgen.Queries, id domain.ID, now time.Time) (NodeMetadata, error) {
 	n, e := q.GetNode(ctx, string(id))
 	if e != nil {
 		return NodeMetadata{}, missing(e)
@@ -69,6 +70,20 @@ func metadataSnapshot(ctx context.Context, q *dbgen.Queries, id domain.ID) (Node
 	if tags != nil {
 		out.Tags = tags
 	}
+	if !out.ManualLocation {
+		loc, err := q.B13Location(ctx, string(id))
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return out, err
+		}
+		if err == nil {
+			ip, _ := locationIP(n)
+			expiry, _ := time.Parse(time.RFC3339Nano, loc.ExpiresAt)
+			if loc.Ip != ip || loc.State != "located" || !now.Before(expiry) {
+				out.Country = ""
+				out.City = ""
+			}
+		}
+	}
 	return out, nil
 }
 func (s *Service) Metadata(ctx context.Context, id domain.ID) (NodeMetadata, error) {
@@ -76,7 +91,11 @@ func (s *Service) Metadata(ctx context.Context, id domain.ID) (NodeMetadata, err
 	if !id.Valid() {
 		return out, problem(domain.InvalidArgument)
 	}
-	e := s.repo.db.Read(ctx, func(q *dbgen.Queries) error { var e error; out, e = metadataSnapshot(ctx, q, id); return e })
+	e := s.repo.db.Read(ctx, func(q *dbgen.Queries) error {
+		var e error
+		out, e = metadataSnapshot(ctx, q, id, s.options.Now())
+		return e
+	})
 	return out, e
 }
 func (s *Service) UpdateMetadata(ctx context.Context, id domain.ID, in MetadataInput) (NodeMetadata, error) {
@@ -102,7 +121,7 @@ func (s *Service) UpdateMetadata(ctx context.Context, id domain.ID, in MetadataI
 	scope := "metadata:" + string(id)
 	now := stamp(s.options.Now())
 	e := s.repo.db.Write(ctx, func(q *dbgen.Queries) error {
-		current, e := metadataSnapshot(ctx, q, id)
+		current, e := metadataSnapshot(ctx, q, id, s.options.Now())
 		if e != nil {
 			return e
 		}
@@ -148,7 +167,7 @@ func (s *Service) UpdateMetadata(ctx context.Context, id domain.ID, in MetadataI
 		if e = q.B02InsertMutation(ctx, dbgen.B02InsertMutationParams{Scope: scope, IdempotencyKey: in.IdempotencyKey, RequestDigest: hash, NodeID: string(id), Revision: int64(in.ExpectedRevision) + 1}); e != nil {
 			return e
 		}
-		out, e = metadataSnapshot(ctx, q, id)
+		out, e = metadataSnapshot(ctx, q, id, s.options.Now())
 		return e
 	})
 	return out, e

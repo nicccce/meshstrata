@@ -47,6 +47,11 @@ type bootstrapMaterial struct {
 }
 
 func composeSecure(ctx context.Context, cfg config.ControllerSecure, store *storage.Store, base http.Handler) (*secureServices, error) {
+	return composeSecureWithLocationTransport(ctx, cfg, store, base, nil)
+}
+
+// The test composition injects an isolated provider without changing production URLs.
+func composeSecureWithLocationTransport(ctx context.Context, cfg config.ControllerSecure, store *storage.Store, base http.Handler, transport http.RoundTripper) (*secureServices, error) {
 	// Validate every dependency before any listener is exposed.
 	certPEM, e := privatefile.Read(cfg.TLSCertFile, 1<<20)
 	if e != nil {
@@ -101,7 +106,7 @@ func composeSecure(ctx context.Context, cfg config.ControllerSecure, store *stor
 	}
 	var ch *channel.Server
 	nodes, e := enrollment.New(enrollment.NewRepository(store), cipher, guard, enrollment.Options{
-		Context: ctx, ControllerURL: cfg.ControllerURL, ServerNames: cfg.ServerNames,
+		LocationTransport: transport, Context: ctx, ControllerURL: cfg.ControllerURL, ServerNames: cfg.ServerNames,
 		OnIdentityChange: func(id domain.ID) {
 			if ch != nil {
 				ch.Disconnect(id)
@@ -168,6 +173,8 @@ func composeSecure(ctx context.Context, cfg config.ControllerSecure, store *stor
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/auth/", guard.Handler())
 	mux.Handle("GET /api/v1/capabilities", guard.Read(capabilitiesHandler(store.InstanceID, cfg.EnableV2)))
+	mux.Handle("/api/v1/settings/location", nodes.ManagementHandler())
+	mux.Handle("/api/v1/nodes/location-batch", nodes.ManagementHandler())
 	mux.Handle("/api/v1/nodes", nodes.ManagementHandler())
 	mux.Handle("/api/v1/nodes/", nodes.ManagementHandler())
 	mux.Handle("/api/v1/tasks", publication.ManagementHandler())

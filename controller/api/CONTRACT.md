@@ -174,3 +174,15 @@ Ready requires current node revision, applied exact DNS/Socket preparation and u
 PATCH 完整替换 country/city/regulation/tags，携带 expected_revision 和 idempotency_key；expected_revision 是显示元数据 CAS，**不是**运行时 nodes.revision。国家/城市各最多80个Unicode字符，标签最多16个、每个1–32字符、不重复且保留顺序；文本拒绝控制字符，监管标签只能是 unknown/strong_regulation/weak_regulation，不从国家/IP推断。空值明确清除，任何手工保存都保护整组字段，manual_location=true。修订冲突409/current_revision保留编辑草稿，未知结果只重放原不可变请求；同key异内容409，原请求重放读取当前已保存元数据。
 
 复用 nodes.country/city/manual_location；真实连续迁移013仅补独立元数据修订/监管字段与关系化标签。写入与B02幂等账本在同一事务，不改变 nodes.revision、updated_at、身份generation/证书/撤销epoch、DNS、准备配置、setup plan/report/applied、Listener或已发布线路。IPinfo自动查询、缓存、批量补全和设置尚未接入；未来自动更新必须检查手工覆盖，不调用Cloudflare。
+
+## B13：IPinfo 自动定位（2026-12-05）
+
+正式 secure API 增加 `GET/PUT /api/v1/settings/location`、`GET/POST /api/v1/nodes/{node_id}/location` 和 `POST /api/v1/nodes/location-batch`。沿用管理员会话与写入 Origin/CSRF；Settings 使用独立 CAS，token 仅写入，省略表示保留，响应仅有 configured 标志。明文不进入 URL、日志、草稿、普通 DTO 或 Agent；复用 purpose=`location_api` 的既有密文存储。迁移014连续安装且默认禁用。
+
+生产只访问 `https://api.ipinfo.io/lookup/{canonical_public_ip}`，使用 Bearer 鉴权、禁止重定向、8秒超时及64KiB响应限制。使用支持 `geo.city` 的 Core/Plus schema，Lite 响应不会伪装城市查询成功。只选择已配置的数字控制公网IP（可含端口）；否则使用已认证控制连接的实际来源公网IP。不解析节点域名，不使用转发头，不查询私有/特殊用途地址，也不把位置当作代理出口观测。
+
+节点注册/入网、已认证连接地址变化及管理员请求触发自动补全。持久24小时按IP缓存；读取时检查当前地址和到期时间，旧地址的自动结果不作当前位置展示。位置结果写回前再次核对地址、显示元数据 revision 和设置 revision；手填内容包括显式空值始终受保护，监管和标签保持原值。节点运行revision、身份和ready证据不变。
+
+POST location 使用当前显示 `expected_revision`、服务端选定 `ip` 和 `idempotency_key`；相同key/body重放读取当前状态，改变body返回幂等冲突。202仅为排队/当前状态，不等于查询成功；状态包括 queued/pending/located/failed/stale、manual/disabled/no_public_ip。批量最多50节点，逐节点返回位置或稳定错误，页面按当前25节点分页提交。自动失败退避10分钟；显式请求可重试，缓存未到期时复用。Controller统一管理worker取消并恢复持久pending/queued；页面轮询最多60秒/40次，离页/取消/退出停止等待，刷新重读服务端恢复。
+
+实测范围及真实 IPinfo 凭据待验边界见 `documents/backend-delivery/B13-automatic-location.md`。测试transport只在内部组合夹具注入，产品无可配置provider URL；没有将用户节点地址发送到外部服务。

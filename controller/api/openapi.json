@@ -9634,6 +9634,504 @@
           }
         ]
       }
+    },
+    "/api/v1/settings/location": {
+      "get": {
+        "operationId": "getLocationSettings",
+        "x-owner": "B13",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "description": "IPinfo Core location only. Authenticated admin, no-store; writes require same-origin CSRF. Independent display CAS; runtime node revision and ready evidence are unchanged. Secret credentials are write-only. Provider calls use fixed official HTTPS with Bearer authentication.",
+        "responses": {
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationSettings"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveLocationSettings",
+        "x-owner": "B13",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "description": "IPinfo Core location only. Authenticated admin, no-store; writes require same-origin CSRF. Independent display CAS; runtime node revision and ready evidence are unchanged. Secret credentials are write-only. Provider calls use fixed official HTTPS with Bearer authentication.",
+        "responses": {
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationSettings"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationSettingsInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/location": {
+      "get": {
+        "operationId": "getNodeLocation",
+        "x-owner": "B13",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "description": "IPinfo Core location only. Authenticated admin, no-store; writes require same-origin CSRF. Independent display CAS; runtime node revision and ready evidence are unchanged. Secret credentials are write-only. Provider calls use fixed official HTTPS with Bearer authentication.",
+        "responses": {
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLocation"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "updateNodeLocation",
+        "x-owner": "B13",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "description": "IPinfo Core location only. Authenticated admin, no-store; writes require same-origin CSRF. Independent display CAS; runtime node revision and ready evidence are unchanged. Secret credentials are write-only. Provider calls use fixed official HTTPS with Bearer authentication.",
+        "responses": {
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLocation"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/nodes/location-batch": {
+      "post": {
+        "operationId": "fillNodeLocations",
+        "x-owner": "B13",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "description": "IPinfo Core location only. Authenticated admin, no-store; writes require same-origin CSRF. Independent display CAS; runtime node revision and ready evidence are unchanged. Secret credentials are write-only. Provider calls use fixed official HTTPS with Bearer authentication.",
+        "responses": {
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 50,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "node_id"
+                        ],
+                        "properties": {
+                          "node_id": {
+                            "$ref": "#/components/schemas/ID"
+                          },
+                          "location": {
+                            "$ref": "#/components/schemas/NodeLocation"
+                          },
+                          "error": {
+                            "$ref": "#/components/schemas/Problem"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodes"
+                ],
+                "properties": {
+                  "nodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "expected_revision",
+                        "idempotency_key",
+                        "ip",
+                        "node_id"
+                      ],
+                      "properties": {
+                        "expected_revision": {
+                          "$ref": "#/components/schemas/Revision"
+                        },
+                        "idempotency_key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "ip": {
+                          "type": "string",
+                          "description": "Must equal current server-selected IP; never an arbitrary provider target."
+                        },
+                        "node_id": {
+                          "$ref": "#/components/schemas/ID"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11968,6 +12466,143 @@
           "idempotency_key"
         ],
         "additionalProperties": false
+      },
+      "LocationSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "enabled",
+          "configured",
+          "provider",
+          "updated_at"
+        ],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "provider": {
+            "const": "ipinfo_core"
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        }
+      },
+      "LocationSettingsInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expected_revision",
+          "enabled"
+        ],
+        "properties": {
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[!-~]+$",
+            "writeOnly": true,
+            "description": "Omit to retain encrypted credential. Never returned or retained in a draft."
+          }
+        }
+      },
+      "NodeLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "ip",
+          "address_source",
+          "source",
+          "state",
+          "error_code",
+          "checked_at",
+          "expires_at",
+          "metadata"
+        ],
+        "properties": {
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "address_source": {
+            "enum": [
+              "none",
+              "control_address",
+              "observed_source_ip"
+            ]
+          },
+          "source": {
+            "enum": [
+              "none",
+              "manual",
+              "ipinfo"
+            ]
+          },
+          "state": {
+            "enum": [
+              "not_checked",
+              "queued",
+              "pending",
+              "located",
+              "failed",
+              "stale",
+              "manual",
+              "disabled",
+              "no_public_ip"
+            ]
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/NodeMetadata"
+          }
+        }
+      },
+      "LocationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expected_revision",
+          "idempotency_key",
+          "ip"
+        ],
+        "properties": {
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ip": {
+            "type": "string",
+            "description": "Must equal current server-selected IP; never an arbitrary provider target."
+          }
+        }
       }
     }
   }

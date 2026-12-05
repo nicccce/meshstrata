@@ -1,4 +1,5 @@
 export default {
+ liveLocation: {"title": "IPinfo 位置服务设置", "help": "请使用支持城市 geo 字段的 IPinfo Core 或 Plus 凭据。Lite 不提供城市。Controller 固定使用官方 HTTPS lookup 服务和 Bearer 鉴权。", "privacy": "仅向 IPinfo 发送符合条件的公网 IP，不发送节点名、标签、监管或代理配置。启用后会在入网和地址变化时自动补全；缓存保留 24 小时。", "configured": "凭据已保管（不会回显）", "unconfigured": "尚未配置凭据", "enabled": "启用自动定位", "token": "新的 IPinfo API 凭据", "tokenHelp": "留空保留已有凭据。替换凭据由 Controller 加密保管，提交时立即从本表单清空；不保存草稿，也不通过 API 回显。", "save": "保存 IPinfo 设置", "reload": "重新读取已保存设置", "saved": "IPinfo 设置已保存。自动定位由 Controller 执行。", "reloadAfterError": "请先读取已保存设置，再决定是否重试。提交的凭据未保留，仅在需要替换时重新输入。"},
   "SettingsPage": {
     "title": "设置",
     "goal": "系统默认值、本地集成与单个演示管理员。"
