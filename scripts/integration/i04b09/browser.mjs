@@ -87,6 +87,7 @@ try {
    value = materials()
   } else if (path === '/api/v1/nodes') value = pageOf(created ? [node] : [])
   else if (path === `/api/v1/nodes/${node.id}`) value = node
+  else if (path.endsWith('/metadata') && method === 'GET') value = { node_id: node.id,revision: 1,node_revision: node.revision,country: '',city: '',manual_location: false,regulation: 'unknown',tags: [],updated_at: node.updated_at }
   else if (path.endsWith('/enrollment') && method === 'GET') value = { node_id: node.id,state: 'issued',expires_at: exp(),relay_node_id: null }
   else if (path.endsWith('/enrollment') && method === 'POST') { node.revision++; value = materials() }
   else if (path.endsWith('/setup-plan')) {

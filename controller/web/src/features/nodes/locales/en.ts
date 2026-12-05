@@ -1,4 +1,25 @@
 export default {
+  metadata: {
+  "title": "Node location and tags",
+  "help": "These display fields have their own revision. Saving them does not change node identity, approved configuration, or current ready evidence. Country and IP do not determine network regulation.",
+  "country": "Country / region",
+  "city": "City",
+  "regulation": "Node network regulation label",
+  "tags": "Node tags",
+  "unset": "Not specified",
+  "manual": "Manual override protected",
+  "noOverride": "No manual location override yet",
+  "revision": "Metadata revision",
+  "edit": "Edit location and tags",
+  "save": "Save location and tags",
+  "cancel": "Discard metadata edits",
+  "reload": "Reload saved metadata",
+  "saved": "Metadata saved to Controller.",
+  "limits": "Country/city: up to 80 characters each. Tags: one per line, up to 16 unique tags of 32 characters each. Empty values clear the field; saving preserves a manual override.",
+  "invalid": "Check field lengths, duplicate tags and unsupported control characters.",
+  "conflict": "Saved metadata changed. Your edits are retained; reload the saved version before editing again. No automatic retry or overwrite.",
+  "automaticPending": "Automatic IPinfo lookup, caching and batch completion are not connected. No geolocation provider is called. Future automatic updates must preserve manual overrides."
+},
   live: {
   "installerHash": "Independently approved installer binary SHA256",
   "installerHashHelp": "Obtain this hash through your approved independent offline channel. It pins the installer executable before execution when OpenSSL is absent. It is separate from the signer public-key file hash and Controller CA certificate DER fingerprint. Do not copy it from the unverified package or manifest.",

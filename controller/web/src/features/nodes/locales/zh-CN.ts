@@ -1,4 +1,25 @@
 export default {
+  metadata: {
+  "title": "节点位置与标签",
+  "help": "这些显示字段使用独立修订号。保存不会改变节点身份、已认可配置或当前 ready 证据。国家或 IP 不决定网络监管级别。",
+  "country": "国家 / 地区",
+  "city": "城市",
+  "regulation": "节点网络监管标签",
+  "tags": "节点标签",
+  "unset": "未指定",
+  "manual": "手工覆盖已保护",
+  "noOverride": "尚未手工覆盖位置",
+  "revision": "元数据修订号",
+  "edit": "编辑位置与标签",
+  "save": "保存位置与标签",
+  "cancel": "放弃元数据编辑",
+  "reload": "重新读取已保存元数据",
+  "saved": "元数据已保存到 Controller。",
+  "limits": "国家和城市各最多 80 个字符。标签每行一个，最多 16 个不重复标签，每个最多 32 个字符。留空可清除字段；保存后保留手工覆盖保护。",
+  "invalid": "请检查字段长度、重复标签及不支持的控制字符。",
+  "conflict": "已保存元数据发生变化。当前编辑内容保留；请重新读取已保存版本后再编辑，不会自动重试或覆盖。",
+  "automaticPending": "IPinfo 自动查询、缓存和批量补全尚未接入。本页不调用地理位置服务；后续自动更新须保留手工覆盖。"
+},
   live: {
   "installerHash": "独立认可的安装器二进制 SHA256",
   "installerHashHelp": "请从认可的独立离线渠道取得此 hash。没有 OpenSSL 时，它用于在执行前固定安装器二进制。它与签名公钥文件 hash、Controller CA 证书 DER 指纹各有独立语义。不要从待验证的安装包或 manifest 复制此值。",

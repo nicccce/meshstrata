@@ -117,6 +117,36 @@ func (s *Service) ManagementHandler() http.Handler {
 		}
 		respond(w, 200, out)
 	})))
+	mux.Handle("GET /api/v1/nodes/{node_id}/metadata", s.guard.Read(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		out, e := s.Metadata(r.Context(), domain.ID(r.PathValue("node_id")))
+		if e != nil {
+			failure(w, e)
+			return
+		}
+		respond(w, 200, out)
+	})))
+	mux.Handle("PATCH /api/v1/nodes/{node_id}/metadata", s.guard.Write(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			domain.Mutation
+			Country    *string   `json:"country"`
+			City       *string   `json:"city"`
+			Regulation *string   `json:"regulation"`
+			Tags       *[]string `json:"tags"`
+		}
+		if !body(w, r, &in) {
+			return
+		}
+		if in.Country == nil || in.City == nil || in.Regulation == nil || in.Tags == nil {
+			failure(w, problem(domain.InvalidArgument))
+			return
+		}
+		out, e := s.UpdateMetadata(r.Context(), domain.ID(r.PathValue("node_id")), MetadataInput{Mutation: in.Mutation, Country: *in.Country, City: *in.City, Regulation: *in.Regulation, Tags: *in.Tags})
+		if e != nil {
+			failure(w, e)
+			return
+		}
+		respond(w, 200, out)
+	})))
 	mux.Handle("PATCH /api/v1/nodes/{node_id}", s.guard.Write(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			ExpectedRevision domain.Revision `json:"expected_revision"`

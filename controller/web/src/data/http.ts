@@ -18,7 +18,7 @@ export interface HTTPOptions {
 }
 const resources = 'nodes|tasks|routes|rule-profiles|domain-sets|egress-targets|egress-policies|subscriptions'
 const identity = '[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}'
-const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities)|auth/(?:login|session|logout|password)|(?:${resources})(?:/${identity}(?:/(?:setup-plan|setup-apply|setup|enrollment|remove|certificates/revoke|preparation|observe|drain-legacy|switch-v2|cancel|retry|rollback|history|validate|publish|references|copy|credentials|preview|renew|reset-token|rule-profile|download-link))?)?)$`)
+const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities)|auth/(?:login|session|logout|password)|(?:${resources})(?:/${identity}(?:/(?:metadata|setup-plan|setup-apply|setup|enrollment|remove|certificates/revoke|preparation|observe|drain-legacy|switch-v2|cancel|retry|rollback|history|validate|publish|references|copy|credentials|preview|renew|reset-token|rule-profile|download-link))?)?)$`)
 export function controlledPath(path: string, method: Method): string {
   if (typeof path !== 'string' || path.length > 2048 || /[\\#\x00-\x20]/.test(path)) return argument()
   const [base, query, extra] = path.split('?')

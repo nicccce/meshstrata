@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "result": "passed",
+  "base_commit": "dabbd9839649b4733f86f3e0b2eb110e6c09f1cf",
+  "scope": "B13 manual node metadata only; no IPinfo/Cloudflare or platform installation",
+  "schema": {
+    "existing_location_columns_reused": true,
+    "migration": "013_b13_node_metadata.sql",
+    "necessity": "Persistent tags/regulation and independent display CAS were missing; runtime node revision must remain unchanged",
+    "upgrade_12_to_13_tested": true
+  },
+  "checks": {
+    "go_packages": [
+      "controller/internal/enrollment",
+      "controller/internal/business",
+      "controller/internal/storage"
+    ],
+    "go_tests_final_log": "/root/meshstrata/.local/b13/go-tests-final.log",
+    "go_vet_final_log": "/root/meshstrata/.local/b13/go-vet-final.log",
+    "generated_sqlc": "passed",
+    "frontend_combined": "passed",
+    "real_https_ui": {
+      "passed": true,
+      "served_index_sha256": "e12ba99cffa45bf117e636a158e5a499135cc16f7e1f24b6148dc055c3a969e8",
+      "browser": {
+        "passed": true,
+        "phase": "clear-and-mobile",
+        "checks": [
+          "real_English_page_manual_country_city_regulation_tags_saved",
+          "real_metadata_survives_refresh_and_normal_navigation_reopen",
+          "real_Chinese_page_persists_manual_values_without_geographic_regulation_inference",
+          "real_parallel_edits_return_409_keep_draft_and_require_explicit_reload",
+          "explicit_clear_remains_manual_and_Chinese_mobile_layout_fits",
+          "display_edits_preserve_entire_node_runtime_identity_projection_and_call_no_external_provider"
+        ],
+        "page_errors": [],
+        "external_requests": [],
+        "metadata_writes": 5,
+        "regulation_labels_checked": true,
+        "node_id": "node_3a244d932ada38737a1785aba3dbf22c",
+        "scope": "Real HTTPS Controller/SQLite and compiled production pages. No IPinfo/Cloudflare, Agent installation, or platform rerun."
+      },
+      "auth_checks": [
+        "real_missing_admin_session_401",
+        "real_invalid_csrf_403_no_mutation"
+      ],
+      "controller_sha256": "d41494530a5326893fa9441ef35894f4d49a046980af1a8ef087eb15c9f04632"
+    },
+    "existing_compiled_node_page": {
+      "result": "passed",
+      "checks": 20,
+      "page_errors": [],
+      "unexpected_console": []
+    },
+    "current_ready_exact_public_response_unchanged": "TestMetadataLeavesCurrentReadyAndApprovedPinsUnchanged",
+    "identity_certificate_preserved": "TestMetadataCASReplayRollbackAndIdentity"
+  },
+  "pending": [
+    "IPinfo provider settings/credentials and automatic lookup",
+    "Location caching/expiry, batch completion and automatic update manual-override integration",
+    "Cloudflare DNS-01 is outside this batch"
+  ],
+  "source_files_sha256": {
+    "controller/api/CONTRACT.md": "bcbecb4104368c79f3d3ad19c1c07e8820b71cb25f687284a6c2362e9a94a680",
+    "controller/api/openapi.json": "0398fd1e9b622db64ac134b9e5dfce1185fde958f475760f7112b9850bcf63c1",
+    "controller/internal/enrollment/http.go": "43570892f0d072b35b83250f16bcdd0c1fb7cc730ecf13913f999112d12f0499",
+    "controller/internal/enrollment/metadata.go": "7294ceaad35a3224bd5b9afcc97b080b217d5453027b11d9a5bdafb9b3621b9c",
+    "controller/internal/enrollment/metadata_test.go": "a1e01aa038e4750dae21da10f25956485518a0a7c3e19d62161653979368d7d5",
+    "controller/internal/business/metadata_ready_test.go": "2f5942ebbdfda441c0d2701992f9a55b7018aaf77277decc22e1c0bf8435b281",
+    "controller/internal/storage/b13_migration_test.go": "548e9563e1f2c921ca01022ebab86a36f4935cd061c269c4015933b365094450",
+    "controller/internal/storage/dbgen/b13_metadata.sql.go": "e61f433d5f481b0a763f4a29beb44008821dae81dc7197ce1208671e4a57b589",
+    "controller/internal/storage/dbgen/models.go": "bd81a138ccfdc57c510562c924aed046cda971da29b8eea0bd1816eca34097ba",
+    "controller/internal/storage/migrations/013_b13_node_metadata.sql": "23c5112e701b671bce2a0e0567c2046240ddb3c285b2e941b7b9978d59601609",
+    "controller/internal/storage/queries/b13_metadata.sql": "d61e7adacbdd2a15030c6e16a4f625b20d849bf809a82021580d41c1eede1b57",
+    "controller/web/scripts/check-pages.sh": "da73c5e18340de765affc38f9743318a93baea3426b3cff23d7232b4ff1b21fc",
+    "controller/web/scripts/check-node-metadata.mjs": "408e273ef627f4b0853fa9efaaade8b9d0b6f4aae5aaaa5334a2382332e6e509",
+    "controller/web/src/data/http.ts": "a49ec0ba0d239d71279c3d76fa0958b2ac54c523dba0f765bfe4a5e6acd7b88d",
+    "controller/web/src/data/node-metadata.ts": "62a8c0ace55ab6d4b62f8643f692b1839758bf682cdc87b1ef1108fcdf831fc2",
+    "controller/web/src/features/nodes/LiveNodeSetupPage.vue": "f9bd6bf313626ac4d10d48f9e725aab866ad20b8c94c38b0c4822f8bb15f5d26",
+    "controller/web/src/features/nodes/LiveNodeMetadata.vue": "a88dcec7e5f7329f76fef72d38ba07c66cf16a30ca98f4c7786e6121620ac0b1",
+    "controller/web/src/features/nodes/locales/en.ts": "184a7294704c75728461c7dafd24867ba823b380ac9ea640f0d64b2e75cf5806",
+    "controller/web/src/features/nodes/locales/zh-CN.ts": "2e531369a115997c914c63f924493a39adeff2b343f33c962d22f62f92ba468e",
+    "documents/Meshstrata_剩余开发流程_v1.0.md": "9b9ec1e17f86351ad9364871715c20a084aea1dda438efc03d3674be0ad267be",
+    "scripts/integration/i04b09/browser.mjs": "b159fd89c55798dfafb04dbb7745d4418f38e0d52e01eb18f6cdcfc51f1d774a",
+    "scripts/integration/b13/browser.mjs": "701aa17a4a38c6871ca48ab37987ed82cf19d0333b89a1763b09ace4cff7251b",
+    "scripts/integration/b13/live.py": "7552e553ee26cb71e6672c8c4774b86c6735a63f4c8efba99c13ab5246033ca8",
+    "documents/backend-delivery/B13-manual-location.md": "0c5459f7bf0e462bf60044fa93dfb2f22354f405794347163e541db3a4edd92b"
+  },
+  "private_root": "/root/meshstrata/.local/b13",
+  "signed_media_changed": false,
+  "platform_installation_rerun": false
+}

@@ -166,3 +166,11 @@ Default capabilities frontend.v1 is unchanged. Explicit `?contract=meshstrata.fr
 Ready requires current node revision, applied exact DNS/Socket preparation and unexpired matching authenticated observation. `hop.node_config` equals the chosen SocketSpec's full Pin and `hop.socket`, never node revision. A zero endpoint port is a pool allocation intent, not a listening assertion. DNS and REALITY destination/SNI are explicit fixtures/user input; A requires numeric IPv4 destination/canary and preserves protected topology. CLI/setup and trusted local policy details: `documents/backend-delivery/I04-Q1-spec.md`. Installer/distribution/systemd/OpenRC remain Q1-B.
 
 组件版本补充：计划、DNS和Socket使用独立资源ID；服务端根据当前期望DNS及已观察DNS历史分配新DNS修订，并通过完整plan Pin.revision绑定该版本。Agent使用返回计划构建DNS Pin；Socket Pin独立revision1及规范SocketSpec digest，不能由node revision代替。
+
+## B13：手工位置与显示标签（2026-12-05）
+
+正式 secure API 提供 `GET/PATCH /api/v1/nodes/{node_id}/metadata`，沿用管理会话、Origin/CSRF、no-store 和稳定错误码。GET 返回 node_id、独立 revision、仅供参考的 node_revision、country/city、manual_location、regulation、tags、updated_at；旧节点默认元数据 revision=1、未知监管标签、空标签列表，并保留原有位置列。
+
+PATCH 完整替换 country/city/regulation/tags，携带 expected_revision 和 idempotency_key；expected_revision 是显示元数据 CAS，**不是**运行时 nodes.revision。国家/城市各最多80个Unicode字符，标签最多16个、每个1–32字符、不重复且保留顺序；文本拒绝控制字符，监管标签只能是 unknown/strong_regulation/weak_regulation，不从国家/IP推断。空值明确清除，任何手工保存都保护整组字段，manual_location=true。修订冲突409/current_revision保留编辑草稿，未知结果只重放原不可变请求；同key异内容409，原请求重放读取当前已保存元数据。
+
+复用 nodes.country/city/manual_location；真实连续迁移013仅补独立元数据修订/监管字段与关系化标签。写入与B02幂等账本在同一事务，不改变 nodes.revision、updated_at、身份generation/证书/撤销epoch、DNS、准备配置、setup plan/report/applied、Listener或已发布线路。IPinfo自动查询、缓存、批量补全和设置尚未接入；未来自动更新必须检查手工覆盖，不调用Cloudflare。

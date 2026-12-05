@@ -9445,6 +9445,195 @@
         },
         "operationId": "setup_apply"
       }
+    },
+    "/api/v1/nodes/{node_id}/metadata": {
+      "get": {
+        "operationId": "getNodeMetadata",
+        "x-owner": "B13",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "description": "Display-only country/city/manual override, regulation label and tags. expected_revision refers to independent metadata revision, not nodes.revision. Does not alter identity, preparation or setup-ready. PATCH is full replacement; successful manual save protects even empty fields. Idempotency replay reads the current saved metadata.",
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeMetadata"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patchNodeMetadata",
+        "x-owner": "B13",
+        "x-implemented": true,
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "description": "Display-only country/city/manual override, regulation label and tags. expected_revision refers to independent metadata revision, not nodes.revision. Does not alter identity, preparation or setup-ready. PATCH is full replacement; successful manual save protects even empty fields. Idempotency replay reads the current saved metadata.",
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeMetadata"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable code and non-sensitive field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeMetadataInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -11669,6 +11858,114 @@
           "api",
           "journeys",
           "setup"
+        ],
+        "additionalProperties": false
+      },
+      "NodeMetadata": {
+        "type": "object",
+        "required": [
+          "node_id",
+          "revision",
+          "node_revision",
+          "country",
+          "city",
+          "manual_location",
+          "regulation",
+          "tags",
+          "updated_at"
+        ],
+        "properties": {
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "node_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "manual_location": {
+            "type": "boolean"
+          },
+          "regulation": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "strong_regulation",
+              "weak_regulation"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            }
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodeMetadataInput": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "regulation": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "strong_regulation",
+              "weak_regulation"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            }
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "country",
+          "city",
+          "regulation",
+          "tags",
+          "expected_revision",
+          "idempotency_key"
         ],
         "additionalProperties": false
       }

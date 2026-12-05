@@ -486,6 +486,19 @@ type B08RevisionEntry struct {
 	IntentID       string
 }
 
+type B13NodeMetadatum struct {
+	NodeID     string
+	Revision   int64
+	Regulation string
+	UpdatedAt  string
+}
+
+type B13NodeTag struct {
+	NodeID   string
+	Position int64
+	Tag      string
+}
+
 type Credential struct {
 	ID         string
 	Purpose    string

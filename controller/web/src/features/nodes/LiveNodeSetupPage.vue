@@ -15,6 +15,7 @@ import { readyPublicHop } from '../../data/prepared-route'
 import { APIError } from '../../data/errors'
 import { useB10Action, useB10Mutation } from '../routes/live'
 import LiveFeedback from '../routes/LiveFeedback.vue'
+import LiveNodeMetadata from './LiveNodeMetadata.vue'
 const route = useRoute(), router = useRouter(), { t } = useI18n(), a = useB10Action()
 const services = { api: a.context.api!, read: a.context.read!, session: a.context.session!, get capabilities() { return a.context.capabilities } }
 const quick = createQuickSetup(services), nodesAPI = createNodeSetup(services)
@@ -58,11 +59,12 @@ function load() {
   void a.run(async signal => {
     const n = await services.read.node(id,signal)
     const e = await services.read.enrollment(id,signal)
+    if (!a.context.capabilities.preparation || n.mode !== 'direct') return { n,e,s: undefined }
     const capability = await quick.discover(signal)
     if (capability.instance_id !== a.context.instanceID || !capability.api.nodes || !capability.api.preparation) throw new APIError({ code: 'CAPABILITY_UNAVAILABLE' })
     const s = n.mode === 'direct' ? await quick.status(id,signal) : undefined
     return { n,e,s }
-  },({ n,e,s }) => { node.value = n; enrollment.value = e; status.value = s; core.value = n.mode === 'direct'; discovered.value = true; if (!form.advertised) form.advertised = n.address || ''; const handoff = takeEnrollment(services,id); if (handoff) acceptMaterial(handoff) })
+  },({ n,e,s }) => { node.value = n; enrollment.value = e; status.value = s; core.value = !!s; discovered.value = true; if (!form.advertised) form.advertised = n.address || ''; const handoff = takeEnrollment(services,id); if (handoff) acceptMaterial(handoff) })
 }
 async function credential(kind: 'create' | 'issue', replay = false) {
   if (a.busy.value || (!replay && locked.value)) return
@@ -163,6 +165,7 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 </fieldset>
 </form>
 <template v-else>
+<LiveNodeMetadata :key="nodeId" :node-id="nodeId" />
 <div class="actions">
 <button :disabled="locked" @click="load">{{ l('refresh') }}</button>
 <button v-if="a.busy.value" @click="a.cancel">{{ l('stop') }}</button>
