@@ -12,10 +12,13 @@ import (
 
 func main() {
 	app := command.Component[config.Agent]{
-		Name:          "agent",
-		Load:          config.LoadAgent,
-		Run:           agent.Run,
-		ResultActions: map[string]func(context.Context, config.Agent, io.Reader) (any, error){"setup": agent.Setup},
+		Name: "agent",
+		Load: config.LoadAgent,
+		Run:  agent.Run,
+		ResultActions: map[string]func(context.Context, config.Agent, io.Reader) (any, error){
+			"setup":            agent.Setup,
+			"sample-resources": agent.SampleResources,
+		},
 		Actions: map[string]func(context.Context, config.Agent, io.Reader) error{
 			"enroll":           agent.Enroll,
 			"prepare-runtime":  agent.PrepareRuntime,
