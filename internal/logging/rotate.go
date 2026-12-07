@@ -164,38 +164,55 @@ func (w *Writer) prepare() error {
 	return nil
 }
 func (w *Writer) list() ([]logFile, error) {
+	return w.listContext(context.Background(), 0)
+}
+
+func (w *Writer) listContext(ctx context.Context, entryLimit int) ([]logFile, error) {
 	dir, err := w.root.Open(".")
 	if err != nil {
 		return nil, err
 	}
-	entries, err := dir.ReadDir(-1)
-	dir.Close()
-	if err != nil {
-		return nil, err
-	}
+	defer dir.Close()
 	var files []logFile
-	for _, entry := range entries {
-		name := entry.Name()
-		stamp, ok := strings.CutPrefix(name, w.component+".")
-		if !ok {
-			continue
+	seen := 0
+	for {
+		if err := ctx.Err(); err != nil {
+			return nil, err
 		}
-		stamp, ok = strings.CutSuffix(stamp, ".log")
-		if !ok || len(stamp) != 19 {
-			continue
+		entries, err := dir.ReadDir(128)
+		if errors.Is(err, io.EOF) {
+			break
 		}
-		ns, err := strconv.ParseInt(stamp, 10, 64)
-		if err != nil || ns <= 0 {
-			continue
-		}
-		info, err := w.root.Lstat(name)
 		if err != nil {
 			return nil, err
 		}
-		if !regular(info) {
-			return nil, ErrUnsafe
+		seen += len(entries)
+		if entryLimit > 0 && seen > entryLimit {
+			return nil, ErrTailUnavailable
 		}
-		files = append(files, logFile{name, time.Unix(0, ns), info.Size(), info})
+		for _, entry := range entries {
+			name := entry.Name()
+			stamp, ok := strings.CutPrefix(name, w.component+".")
+			if !ok {
+				continue
+			}
+			stamp, ok = strings.CutSuffix(stamp, ".log")
+			if !ok || len(stamp) != 19 {
+				continue
+			}
+			ns, err := strconv.ParseInt(stamp, 10, 64)
+			if err != nil || ns <= 0 || stamp[0] < '0' || stamp[0] > '9' {
+				continue
+			}
+			info, err := w.root.Lstat(name)
+			if err != nil {
+				return nil, err
+			}
+			if !regular(info) {
+				return nil, ErrUnsafe
+			}
+			files = append(files, logFile{name, time.Unix(0, ns), info.Size(), info})
+		}
 	}
 	slices.SortFunc(files, func(a, b logFile) int { return strings.Compare(a.name, b.name) })
 	return files, nil
@@ -220,6 +237,11 @@ func (w *Writer) remove(file logFile) error {
 	}
 	return w.root.Remove(file.name)
 }
+func (w *Writer) retained(file logFile, now time.Time) bool {
+	return now.Before(file.born.Add(w.policy.Retention)) && !file.born.After(now.Add(time.Second)) &&
+		file.size <= w.policy.FileBytes && file.size <= w.policy.TotalBytes
+}
+
 func (w *Writer) maintain(incoming int64) error {
 	if err := w.prepare(); err != nil {
 		return err
@@ -232,7 +254,7 @@ func (w *Writer) maintain(incoming int64) error {
 	retained := files[:0]
 	var total int64
 	for _, file := range files {
-		if !now.Before(file.born.Add(w.policy.Retention)) || file.born.After(now.Add(time.Second)) || file.size > w.policy.FileBytes || file.size > w.policy.TotalBytes {
+		if !w.retained(file, now) {
 			if err := w.remove(file); err != nil {
 				return err
 			}

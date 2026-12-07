@@ -12,12 +12,14 @@ import (
 	"math/big"
 	"net/http"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/gorilla/websocket"
 	protocol "github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
+	"github.com/nicccce/meshstrata/internal/logging"
 	"github.com/nicccce/meshstrata/internal/pki"
 )
 
@@ -40,6 +42,7 @@ type SetupOutbox interface {
 }
 
 type Options struct {
+	ReadLogs  func(context.Context, int, int) (logging.TailResult, error)
 	Resources func(context.Context, protocol.ResourceRequest) (protocol.ResourceSnapshot, error)
 	Setup     SetupOutbox
 	EnableV2  bool // explicit; Runtime must independently attest completed recovery
@@ -204,6 +207,9 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 	if c.o.Resources != nil {
 		offers := make([]string, 0, len(subprotocols)*2)
 		for _, base := range subprotocols {
+			if c.o.ReadLogs != nil {
+				offers = append(offers, base+protocol.ResourceSuffix+protocol.LogTailSuffix)
+			}
 			offers = append(offers, base+protocol.ResourceSuffix)
 		}
 		subprotocols = append(offers, subprotocols...)
@@ -222,7 +228,10 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 	defer conn.Close()
 	stopOnCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stopOnCancel()
-	base, resourceSupport := protocol.ResourceBase(conn.Subprotocol())
+	base, resourceSupport, logs := protocol.LogTailBase(conn.Subprotocol())
+	if logs && c.o.ReadLogs == nil {
+		return ErrUnavailable
+	}
 	if resourceSupport && c.o.Resources == nil {
 		return ErrUnavailable
 	}
@@ -287,6 +296,8 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
 		return conn.WriteMessage(websocket.TextMessage, data)
 	}
+	var logJob logReader
+	defer func() { cancel(); logJob.wait.Wait() }()
 	var resourceJobs *resourceCollector
 	if resourceSupport {
 		resourceJobs = newResourceCollector(local, c.o.NodeID, session, c.o.Resources, c.o.Now, writeData)
@@ -515,7 +526,22 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		if typ != websocket.TextMessage {
 			return ErrUnavailable
 		}
-		if protocol.ResourceFrame(data) {
+		kind := protocol.FrameType(data)
+		if strings.HasPrefix(kind, "log_") {
+			if !logs {
+				return ErrUnavailable
+			}
+			m, err := protocol.DecodeLogMessage(data, c.o.NodeID, session)
+			if err != nil || m.Type != "log_query" {
+				return ErrUnavailable
+			}
+			if err = logJob.start(local, m, c.o.ReadLogs, writeData); err != nil {
+				return err
+			}
+			markEstablished()
+			continue
+		}
+		if strings.HasPrefix(kind, "resource_") {
 			if resourceJobs == nil || resourceJobs.receive(data) != nil {
 				return ErrUnavailable
 			}

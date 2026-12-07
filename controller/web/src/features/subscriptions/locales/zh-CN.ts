@@ -301,7 +301,7 @@ export default {
   "exportUnavailable": "共享 transport 尚不支持完整 YAML 预览及完整配置/provider 直接导出；可使用复制 URL。",
   "fullPreview": "完整 YAML 预览",
   "export": "直接导出",
-  "unavailable": "不可用：没有日志、事件、使用量或高级统计 API。",
+  "unavailable": "不可用：没有事件、使用量或高级统计 API。",
   "references": "实际引用（当前 cursor 页）",
   "archive": "归档",
   "archiveHint": "隐藏对象，保留历史完整 Pin；服务端拒绝仍被使用的对象。",

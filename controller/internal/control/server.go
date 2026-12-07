@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"reflect"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -71,6 +72,7 @@ type SetupStore interface {
 }
 
 type Options struct {
+	EnableLogTail    bool
 	EnableResources  bool
 	Setup            SetupStore
 	EnableV2         bool // explicit opt-in; requires recovered dual-format execution
@@ -96,6 +98,9 @@ type Server struct {
 	wg         sync.WaitGroup
 }
 type peer struct {
+	logs               bool
+	logMu              sync.Mutex
+	logQuery           *pendingLogTail
 	resources          bool
 	session            domain.ID
 	v2                 bool
@@ -168,10 +173,14 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 	observationStatus := false
 	setup := false
 	resources := false
+	logs := false
 	selected := Subprotocol
 	best := 0
 	for _, v := range websocket.Subprotocols(r) {
-		base, ext := protocol.ResourceBase(v)
+		base, ext, logTail := protocol.LogTailBase(v)
+		if logTail && !s.o.EnableLogTail {
+			continue
+		}
 		if ext && !s.o.EnableResources {
 			continue
 		}
@@ -198,10 +207,14 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		if ext {
 			score++
 		}
+		if logTail {
+			score++
+		}
 		if score > best {
 			best = score
 			selected = v
 			resources = ext
+			logs = logTail
 			v2 = base != Subprotocol
 			setup = base == protocol.SubprotocolV2Setup
 			observationStatus = setup || base == protocol.SubprotocolV2ObservationStatus
@@ -225,7 +238,7 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx = protocol.WithSession(ctx, session)
-	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus, setup: setup, resources: resources}
+	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus, setup: setup, resources: resources, logs: logs}
 	s.mu.Lock()
 	if s.closed {
 		s.mu.Unlock()
@@ -304,7 +317,24 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 			p.closeProtocol()
 			return
 		}
-		if protocol.ResourceFrame(data) {
+		kind := protocol.FrameType(data)
+		if strings.HasPrefix(kind, "log_") {
+			if !p.logs || !p.ready.Load() || !s.current(id, p) {
+				p.closeProtocol()
+				return
+			}
+			if _, err := s.o.Authenticator.Authenticate(ctx, cert); err != nil {
+				return
+			}
+			m, err := protocol.DecodeLogMessage(data, id, p.session)
+			if err != nil || m.Type != "log_result" {
+				p.closeProtocol()
+				return
+			}
+			p.finishLogTail(m)
+			continue
+		}
+		if strings.HasPrefix(kind, "resource_") {
 			v, err := protocol.DecodeResource(data, id)
 			if !p.resources || !p.ready.Load() || err != nil || v.Type != "resource_result" || v.SessionID != p.session || !s.current(id, p) {
 				p.closeProtocol()

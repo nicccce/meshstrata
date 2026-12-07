@@ -104,11 +104,14 @@ type ResourceMessage struct {
 
 var ErrResourceMessage = errors.New("invalid resource message")
 
-func ResourceFrame(data []byte) bool {
+func FrameType(data []byte) string {
 	var v struct {
 		Type string `json:"type"`
 	}
-	return json.Unmarshal(data, &v) == nil && strings.HasPrefix(v.Type, "resource_")
+	if json.Unmarshal(data, &v) != nil {
+		return ""
+	}
+	return v.Type
 }
 func DecodeResource(data []byte, node domain.ID) (ResourceMessage, error) {
 	var v ResourceMessage

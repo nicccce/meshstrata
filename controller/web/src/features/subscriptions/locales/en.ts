@@ -301,7 +301,7 @@ export default {
   "exportUnavailable": "Full YAML preview and full/provider direct export are unavailable in the shared transport. Copy URL is supported.",
   "fullPreview": "Full YAML preview",
   "export": "Direct export",
-  "unavailable": "Unavailable — no API for logs, events, usage or advanced statistics.",
+  "unavailable": "Unavailable — no API for events, usage or advanced statistics.",
   "references": "Actual references (this cursor page)",
   "archive": "Archive",
   "archiveHint": "Archive hides the object, retaining immutable historical Pins. The server rejects active references.",

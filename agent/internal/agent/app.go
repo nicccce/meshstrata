@@ -97,6 +97,9 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 			return stopOnStartupFailure(cfg, e)
 		}
 		options := channel.Options{
+			ReadLogs: func(ctx context.Context, lines, bytes int) (logging.TailResult, error) {
+				return logging.TailOf(ctx, logger, lines, bytes)
+			},
 			Resources: func(ctx context.Context, q control.ResourceRequest) (control.ResourceSnapshot, error) {
 				return collectResources(ctx, cfg, q)
 			},

@@ -3,7 +3,7 @@
   "info": {
     "title": "Meshstrata v1 foundation",
     "version": "1.0.0-i03c",
-    "description": "Normal secure composition supports authenticated administration and explicitly enabled V2 business operations. Secure v1/v2 also expose opt-in one-shot node resources independently of business runtime; old query_status tasks are unchanged. Development HTTP remains metadata-only; unimplemented operations stay reserved."
+    "description": "Normal secure composition supports authenticated administration and explicitly enabled V2 business operations. Secure v1/v2 also expose opt-in one-shot node resources and bounded Agent logs independently of business runtime; old query_status tasks are unchanged. Development HTTP remains metadata-only; unimplemented operations stay reserved."
   },
   "paths": {
     "/api/v1/system": {
@@ -10517,6 +10517,162 @@
           }
         }
       }
+    },
+    "/api/v1/nodes/{node_id}/logs/tail": {
+      "post": {
+        "operationId": "readNodeLogTail",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "Read the selected Agent log once over its current authenticated control session. Only secure composition installs this route. Requires an exact application/json media type and a body of at most 256 bytes with both keys exactly once. Accepts no query string or file selector. Each peer permits one pending read. The control request has a five-second deadline.",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeLogTailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bounded Agent log tail. An empty array is a successful read.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLogTail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Node does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LOG_BUSY, LOG_OFFLINE or CANCELLED. TASK_EXPIRED can arise during node lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "LOG_UNSUPPORTED. Connected Agent did not negotiate the log extension.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LOG_UNAVAILABLE. Log source or result is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "LOG_TIMEOUT. The bounded read timed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13756,6 +13912,111 @@
         "required": [
           "request_id"
         ]
+      },
+      "NodeLogTailRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "max_lines",
+          "max_bytes"
+        ],
+        "properties": {
+          "max_lines": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          }
+        }
+      },
+      "NodeLogRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "time",
+          "level",
+          "msg"
+        ],
+        "properties": {
+          "time": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "DEBUG",
+              "INFO",
+              "WARN",
+              "ERROR"
+            ]
+          },
+          "msg": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Public diagnostic message from the component logger."
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^([A-Z][A-Z0-9_]{0,63}|correct_credential_no_echo|wrong_credential_inconclusive)$"
+          },
+          "error": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+          },
+          "stage": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "task": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "node": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ID"
+          }
+        }
+      },
+      "NodeLogTail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "node_id",
+          "records",
+          "truncated",
+          "skipped"
+        ],
+        "properties": {
+          "contract": {
+            "const": "meshstrata.node.logs.v1"
+          },
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodeLogRecord"
+            },
+            "maxItems": 200,
+            "description": "Oldest to newest within the requested tail. Each projected record counts as compact JSON plus one newline against max_bytes."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "The line or byte budget limited the range."
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65536
+          }
+        }
       }
     }
   }

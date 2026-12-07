@@ -22,6 +22,9 @@ const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities|settings/locati
 export function controlledPath(path: string, method: Method): string {
   if (typeof path !== 'string' || path.length > 2048 || /[\\#\x00-\x20]/.test(path)) return argument()
   const [base, query, extra] = path.split('?')
+  if (new RegExp(`^/api/v1/nodes/${identity}/logs/tail$`).test(base!)) {
+    return method === 'POST' && query === undefined ? path : argument()
+  }
   if (!adminPath.test(base!) || extra !== undefined) return argument()
   if (query !== undefined) {
     if (method !== 'GET' || !query) return argument()

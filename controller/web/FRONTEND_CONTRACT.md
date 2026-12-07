@@ -685,3 +685,7 @@ P1所有public signatures保留，默认capabilities v1投影不变；全局live
 HTTP plan200/get200/apply202；apply不是Task，重放保存原observing结果，当前ready须GET。B09先读当前node_revision；enrollment材料重签等推进revision后旧plan显式stale，需要用户重新认可同choices+新mutation，身份/本地私钥复用，不手改数字。409真实处理，不自动CAS重试；丢响应仅精确原body/key重放。apply后使用已有observe admission与预算poll；离页取消跟踪不取消后台任务。
 
 `SetupStatusWire.prepared`仅ready非null；hop的node_config/socket都是同一完整SocketSpec Pin，dns也是完整Pin，含实际dial_ip；endpoint.port=0仍是池意向。节点revision、计划/期望/观察失效撤销ready投影，旧线路Pin不升级。错误：REVISION_CONFLICT/current_revision、IDEMPOTENCY_CONFLICT、DEPENDENCY_IN_USE、SETUP_PLAN_STALE、SETUP_REPORT_MISMATCH、LOCAL_POLICY_DENIED403、SETUP_UNSUPPORTED501、SETUP_UNAVAILABLE503。B10本批仍只消费固定P1，不依赖此增量。B11仅Copy URL；full YAML统一transport留后续。A的CLI仅受信本地配置/二进制，真实安装与正式Ubuntu/systemd+Alpine/OpenRC服务待Q1-B，B09页面与I04/T04仍需独立接入/验收。
+
+## B16 Activity 中的 Agent 日志
+
+正式 Activity 的 Logs 页先读取管理节点列表。管理员选中节点并提交行数和字节数后，页面才发出一次 `POST /api/v1/nodes/{node_id}/logs/tail`。响应中的 `node_id` 须与请求一致，空记录、范围截断和跳过的坏行分别展示。切换选中节点、修改上限或离开页面会取消当前等待。记录属于本次页面查询，在内存中展示。v1/v2 的 `boundedLogs` 仍保留完整日志旅程的旧语义，单节点日志能力由真实响应判断。[请求和错误契约](../api/CONTRACT.md#b16-节点-agent-日志尾部)

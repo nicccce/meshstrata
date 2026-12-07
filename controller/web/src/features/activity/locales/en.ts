@@ -1,4 +1,17 @@
 export default {
+  "liveLogs": {
+    "load": "Load Agent logs",
+    "choose": "Select a node",
+    "loading": "Reading Agent logs…",
+    "offline": "The node is offline.",
+    "unsupported": "This version does not support Agent log reads.",
+    "busy": "The node is processing another log request.",
+    "timeout": "The node did not respond in time.",
+    "failed": "The log request could not be completed.",
+    "truncated": "Only part of the log fits within the selected limits.",
+    "skipped": "Skipped {count} unreadable records.",
+    "empty": "No records in the selected tail."
+  },
   "ActivityPage": {
     "title": "Activity",
     "goal": "Operational events, release tasks and bounded, on-demand demo logs."

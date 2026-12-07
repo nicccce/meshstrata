@@ -1,4 +1,17 @@
 export default {
+  "liveLogs": {
+    "load": "读取 Agent 日志",
+    "choose": "选择节点",
+    "loading": "正在读取 Agent 日志…",
+    "offline": "节点已离线。",
+    "unsupported": "当前版本不支持读取 Agent 日志。",
+    "busy": "节点正在处理另一个日志请求。",
+    "timeout": "节点响应超时。",
+    "failed": "日志读取失败。",
+    "truncated": "已按所选上限截取日志。",
+    "skipped": "已跳过 {count} 条无法读取的记录。",
+    "empty": "本次读取范围内没有记录。"
+  },
   "ActivityPage": {
     "title": "活动",
     "goal": "操作事件、发布任务与按需加载的有限演示日志。"

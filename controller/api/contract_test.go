@@ -11,6 +11,7 @@ import (
 	"github.com/nicccce/meshstrata/controller/internal/subscriptions"
 	"github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
+	"github.com/nicccce/meshstrata/internal/logging"
 )
 
 func parse(t *testing.T, data []byte) map[string]any {
@@ -77,7 +78,10 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		}
 		walk(root)
 	}
-	for name, value := range map[string]any{"NodeMetadata": enrollment.NodeMetadata{}, "NodeLocation": enrollment.NodeLocation{}, "LocationSettings": enrollment.LocationSettings{}, "Node": domain.Node{}, "Task": domain.Task{}, "NodeResult": domain.NodeResult{}, "Mutation": domain.Mutation{}, "Problem": domain.Problem{}, "FieldError": domain.FieldError{}, "TaskAccepted": domain.TaskAccepted{}, "RevisionRef": domain.RevisionRef{}} {
+	for name, value := range map[string]any{
+		"NodeLogTailRequest": control.LogLimits{}, "NodeLogRecord": logging.TailRecord{},
+		"NodeMetadata": enrollment.NodeMetadata{}, "NodeLocation": enrollment.NodeLocation{}, "LocationSettings": enrollment.LocationSettings{}, "Node": domain.Node{}, "Task": domain.Task{}, "NodeResult": domain.NodeResult{}, "Mutation": domain.Mutation{}, "Problem": domain.Problem{}, "FieldError": domain.FieldError{}, "TaskAccepted": domain.TaskAccepted{}, "RevisionRef": domain.RevisionRef{},
+	} {
 		got := schema(t, open, "components", "schemas", name, "properties")
 		want := fields(reflect.TypeOf(value))
 		if len(got) != len(want) {
@@ -133,6 +137,8 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		"get /api/v1/nodes/{node_id}/preparation", "put /api/v1/nodes/{node_id}/preparation",
 		"post /api/v1/nodes/{node_id}/observe", "post /api/v1/nodes/{node_id}/drain-legacy", "post /api/v1/nodes/{node_id}/switch-v2",
 		"get /api/v1/nodes/{node_id}/metadata", "patch /api/v1/nodes/{node_id}/metadata",
+		"get /api/v1/nodes/{node_id}/resources", "post /api/v1/nodes/{node_id}/resources/query", "delete /api/v1/nodes/{node_id}/resources/queries/{request_id}",
+		"post /api/v1/nodes/{node_id}/logs/tail",
 		"get /api/v1/settings/location", "put /api/v1/settings/location", "get /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/location-batch",
 		"get /subscriptions/v1/config/{token}", "get /subscriptions/v1/provider/{token}",
 	} {

@@ -137,5 +137,14 @@ try {
   await racing.session.login('admin','newer in memory',signal)
   releaseLogout(new Response(null,{ status: 204 })); await assert.rejects(oldLogout)
   assert.equal(racing.session.state.value.state,'authenticated'); racing.dispose()
+  // A delayed log response for another node must never populate Activity.
+  const { readNodeLogs } = await modules.load('data/node-logs')
+  const publicEntry = { time: now, level: 'INFO', msg: 'Agent started' }
+  const tail = { contract: 'meshstrata.node.logs.v1', node_id: wire.id,
+    records: [{ ...publicEntry, ignored: 'private' }], truncated: false, skipped: 0 }
+  const logAPI = createHTTP({ csrf: () => 'test', fetcher: async () => Response.json(tail) })
+  assert.deepEqual((await readNodeLogs(logAPI, wire.id, 1, 4096, signal)).records, [publicEntry])
+  tail.node_id = 'node_' + '2'.repeat(32)
+  await assert.rejects(readNodeLogs(logAPI, wire.id, 1, 4096, signal), e => e.problem.code === 'INVALID_API_RESPONSE')
   console.log('I04-P1 data boundaries passed: HTTP/decoders/session/CSRF/statuses/replay/CAS/generation/cancellation/pagination/polling/drafts/references/demo-live isolation')
 } finally { await modules.cleanup() }

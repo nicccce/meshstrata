@@ -71,6 +71,7 @@ func StatusOf(logger *slog.Logger) *Status {
 }
 
 var messages = map[string]bool{
+	"HTTP TLS handshake failed": true, "HTTP handler panic": true,
 	"setup requires -input-stdin": true, "Unexpected command arguments": true, "Unknown command": true,
 	"Invalid command flags": true, "Invalid configuration": true, "Local action failed": true,
 	"Health check failed": true, "Component failed": true, "Write command output failed": true,

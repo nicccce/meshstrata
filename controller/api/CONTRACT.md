@@ -186,3 +186,13 @@ PATCH 完整替换 country/city/regulation/tags，携带 expected_revision 和 i
 POST location 使用当前显示 `expected_revision`、服务端选定 `ip` 和 `idempotency_key`；相同key/body重放读取当前状态，改变body返回幂等冲突。202仅为排队/当前状态，不等于查询成功；状态包括 queued/pending/located/failed/stale、manual/disabled/no_public_ip。批量最多50节点，逐节点返回位置或稳定错误，页面按当前25节点分页提交。自动失败退避10分钟；显式请求可重试，缓存未到期时复用。Controller统一管理worker取消并恢复持久pending/queued；页面轮询最多60秒/40次，离页/取消/退出停止等待，刷新重读服务端恢复。
 
 实测范围及真实 IPinfo 凭据待验边界见 `documents/backend-delivery/B13-automatic-location.md`。测试transport只在内部组合夹具注入，产品无可配置provider URL；没有将用户节点地址发送到外部服务。
+
+## B16 节点 Agent 日志尾部
+
+管理员在 secure Controller 的 v1 或 v2 配置下显式调用 `POST /api/v1/nodes/{node_id}/logs/tail`。请求需要管理员会话 cookie、受信 Origin 和 `X-CSRF-Token`。Content-Type 为 `application/json`，不带参数。请求体上限 256 字节，仅接受两个各出现一次的整数字段，例如 `{"max_lines":50,"max_bytes":4096}`。行数范围为 1–200，字节数范围为 1–65536。URL 不接受查询串，组件固定为所选节点的 Agent。
+
+成功同步返回 HTTP 200，形如 `{"contract":"meshstrata.node.logs.v1","node_id":"node_11111111111111111111111111111111","records":[],"truncated":false,"skipped":0}`。记录按写入顺序从旧到新排列，每项含 UTC 时间 `time`、`level`、公开消息 `msg`，可选字段为 `code/error/stage/task/node/request`。字节上限按每项公开 JSON 编码加一个换行计量。行数或字节截断由 `truncated` 标明，读取范围内坏行或末尾不完整记录计入 `skipped`。响应使用 `Cache-Control: no-store` 和 `Referrer-Policy: no-referrer`。
+
+每个已连接 Agent 的日志会话同时最多处理一次读取，Controller 控制请求限时五秒。控制连接需协商 `.resources-v1.logs-v1` 扩展，响应绑定节点、当前会话和本次请求。连接离线或中断返回 409 `LOG_OFFLINE`，并发忙返回 409 `LOG_BUSY`，已连接的旧 Agent 返回 501 `LOG_UNSUPPORTED`，读取超时返回 504 `LOG_TIMEOUT`，日志源或结果不可用返回 503 `LOG_UNAVAILABLE`。后台请求取消时可返回 409 `CANCELLED`。其他 HTTP 状态见 [OpenAPI](openapi.json)。
+
+前端 capability v1/v2 中既有 `journeys.bounded_logs` 继续表示完整日志旅程，值为 `unavailable`。该单节点 Agent 接口以实际请求和该节点的协商结果判断可用性。开发模式及较早 Controller 没有此路由。
