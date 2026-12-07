@@ -132,13 +132,26 @@ def inside(index):
         controller_cfg = out / 'controller.json'
         lib.write(controller_cfg, cfg)
         fixture.cli(controller, 'prepare-local', controller_cfg)
+        # Import a fresh browser-compatible HTTPS identity after prepare-local.
+        # Agent enrollment and the mTLS control channel retain their own CA.
+        browser_cert = out / 'browser-cert.pem'
+        browser_key = out / 'browser-key.pem'
+        subprocess.run([
+            'openssl', 'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256',
+            '-nodes', '-keyout', browser_key, '-out', browser_cert, '-days', '1',
+            '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1',
+            '-addext', 'basicConstraints=critical,CA:FALSE', '-addext', 'extendedKeyUsage=serverAuth',
+        ], check=True, capture_output=True, timeout=15)
+        cfg['secure'].update(tls_cert_file=str(browser_cert), tls_key_file=str(browser_key),
+                             web_ca_file=str(browser_cert))
+        lib.write(controller_cfg, cfg)
         cp = launch(controller, controller_cfg, 'controller')
-        backend = lib.HTTP(backend_origin, keys / 'web-ca.pem')
+        backend = lib.HTTP(backend_origin, browser_cert)
         lib.wait_for(lambda: backend.raw('GET', '/readyz', status=(200,), authenticated=False)[2] == 200, 20)
         embedded, _, _ = backend.raw('GET', '/', status=(200,), authenticated=False)
         use_embedded = hashlib.sha256(embedded).hexdigest() == artifacts['index_sha256']
         proof['frontend_mode'] = 'embedded_UI_HTTPS_passthrough' if use_embedded else 'compiled_UI_same_origin_HTTPS_real_API_proxy'
-        upstream_tls = ssl.create_default_context(cafile=str(keys / 'web-ca.pem'))
+        upstream_tls = ssl.create_default_context(cafile=str(browser_cert))
         upstream = urllib.request.build_opener(
             urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=upstream_tls)
         )
@@ -186,13 +199,13 @@ def inside(index):
 
         proxy = http.server.ThreadingHTTPServer(('127.0.0.1', public_port), Proxy)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        context.load_cert_chain(keys / 'web-cert.pem', keys / 'web-key.pem')
+        context.load_cert_chain(browser_cert, browser_key)
         proxy.socket = context.wrap_socket(proxy.socket, server_side=True)
         threading.Thread(target=proxy.serve_forever, daemon=True).start()
         servers.append(proxy)
         password = secrets.token_urlsafe(24)
         fixture.cli(controller, 'initialize-admin', controller_cfg, dict(username='admin', password=password))
-        api = lib.HTTP(origin, keys / 'web-ca.pem')
+        api = lib.HTTP(origin, browser_cert)
         api.api('POST', '/api/v1/auth/login', dict(username='admin', password=password), status=(204,))
         api.csrf = api.api('GET', '/api/v1/auth/session')['csrf_token']
         location = api.api('GET', '/api/v1/settings/location')
@@ -257,7 +270,7 @@ def inside(index):
         traffic_thread.start()
         phase = 'compiled_page_single_Query_Status_and_idle_windows'
         browser_input = dict(root=str(ROOT), output=str(out / 'browser'), origin=origin, password=password,
-                             node_id=node_id, node_name=node_name, web_cert=str(keys / 'web-cert.pem'),
+                             node_id=node_id, node_name=node_name, web_cert=str(browser_cert),
                              reference=reference, assets=artifacts['assets'])
         write(out / 'browser-input.json', browser_input)
         environment = dict(os.environ,

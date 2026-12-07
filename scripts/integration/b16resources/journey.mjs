@@ -67,7 +67,9 @@ try {
     });
 
     phase = 'real_HTTPS_login_and_normal_Nodes_sidebar';
-    await page.goto(origin + '/');
+    const index = await page.goto(origin + '/');
+    assert.equal(index.status(), 200);
+    assert.equal(createHash('sha256').update(await index.body()).digest('hex'), input.assets['index.html']);
     await page.locator('#live-account').fill('admin');
     await page.locator('#live-password').fill(input.password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -160,6 +162,8 @@ try {
         .every(value => value.request_id === queryID));
     assert.deepEqual(errors, []);
     await page.screenshot({ path: resolve(output, 'resource-ready.png'), fullPage: true });
+    await Promise.all(jobs);
+    assert.ok(assets.length > 0, 'no compiled assets observed');
 } catch (error) {
     failure = { first_step: phase, type: error.name };
     process.exitCode = 1;
