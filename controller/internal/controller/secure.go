@@ -18,6 +18,7 @@ import (
 	channel "github.com/nicccce/meshstrata/controller/internal/control"
 	"github.com/nicccce/meshstrata/controller/internal/egress"
 	"github.com/nicccce/meshstrata/controller/internal/enrollment"
+	"github.com/nicccce/meshstrata/controller/internal/logpolicy"
 	"github.com/nicccce/meshstrata/controller/internal/releases"
 	"github.com/nicccce/meshstrata/controller/internal/routes"
 	"github.com/nicccce/meshstrata/controller/internal/rules"
@@ -28,10 +29,12 @@ import (
 	"github.com/nicccce/meshstrata/internal/config"
 	protocol "github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
+	"github.com/nicccce/meshstrata/internal/logging"
 	"github.com/nicccce/meshstrata/internal/privatefile"
 )
 
 type secureServices struct {
+	logPolicy  *logpolicy.Service
 	business   *business.Service
 	admin      http.Handler
 	node       http.Handler
@@ -154,7 +157,7 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 		return domain.ID(session)
 	}}
 	ch, e = channel.New(channel.Options{
-		EnableResources: true, EnableLogTail: true, EnableUsage: true,
+		EnableResources: true, EnableLogTail: true, EnableUsage: true, EnableLogPolicy: true,
 		Setup:    setupBridge,
 		EnableV2: cfg.EnableV2, Observations: publication,
 		Authenticator: nodes, Results: publication, Recovery: publication,
@@ -174,6 +177,12 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/auth/", guard.Handler())
 	mux.Handle("GET /api/v1/capabilities", guard.Read(capabilitiesHandler(store.InstanceID, cfg.EnableV2)))
+	policies := logpolicy.New(store, store.InstanceID, logging.ManagerFromContext(ctx), ch, guard, nodes.Get)
+	policyHTTP := policies.Handler()
+	mux.Handle("/api/v1/settings/logs", policyHTTP)
+	mux.Handle("/api/v1/settings/logs/", policyHTTP)
+	mux.Handle("GET /api/v1/nodes/{node_id}/logs/policy", policyHTTP)
+	mux.Handle("POST /api/v1/nodes/{node_id}/logs/policy/refresh", policyHTTP)
 	resourceRoutes(mux, guard, ch, nodes.Get)
 	logTailRoute(mux, guard, ch, nodes.Get)
 	mux.Handle("/api/v1/settings/location", nodes.ManagementHandler())
@@ -229,5 +238,5 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	}
 	mux.Handle("/", base)
 	success = true
-	return &secureServices{business: biz, admin: admin, node: nodes.NodeHandler(ch.Handler()), webTLS: &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{pair}, NextProtos: []string{"http/1.1"}}, nodeTLS: nodes.TLSConfig(), channel: ch, releases: publication, enrollment: nodes}, nil
+	return &secureServices{logPolicy: policies, business: biz, admin: admin, node: nodes.NodeHandler(ch.Handler()), webTLS: &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{pair}, NextProtos: []string{"http/1.1"}}, nodeTLS: nodes.TLSConfig(), channel: ch, releases: publication, enrollment: nodes}, nil
 }

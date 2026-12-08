@@ -42,6 +42,7 @@ type SetupOutbox interface {
 }
 
 type Options struct {
+	LogPolicy func(context.Context, *logging.ManagedPolicy) (logging.PolicyReport, error)
 	ReadLogs  func(context.Context, int, int) (logging.TailResult, error)
 	Resources func(context.Context, protocol.ResourceRequest) (protocol.ResourceSnapshot, error)
 	Usage     func(context.Context, protocol.UsageRequest) (protocol.UsageSnapshot, error)
@@ -225,6 +226,16 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		}
 		subprotocols = append(offers, subprotocols...)
 	}
+	if c.o.LogPolicy != nil {
+		offers := []string{}
+		for _, offer := range subprotocols {
+			_, r, _, _ := protocol.UsageBase(offer)
+			if r {
+				offers = append(offers, offer+protocol.LogPolicySuffix)
+			}
+		}
+		subprotocols = append(offers, subprotocols...)
+	}
 	dialer := websocket.Dialer{TLSClientConfig: config, Subprotocols: subprotocols, HandshakeTimeout: 10 * time.Second, ReadBufferSize: 4096, WriteBufferSize: 4096, EnableCompression: false}
 	conn, resp, e := dialer.DialContext(ctx, c.o.URL, http.Header{})
 	if resp != nil && resp.Body != nil {
@@ -239,7 +250,10 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 	defer conn.Close()
 	stopOnCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stopOnCancel()
-	base, resourceSupport, logs, usage := protocol.UsageBase(conn.Subprotocol())
+	base, resourceSupport, logs, usage, policySupport := protocol.LogPolicyBase(conn.Subprotocol())
+	if policySupport && c.o.LogPolicy == nil {
+		return ErrUnavailable
+	}
 	if usage && c.o.Usage == nil {
 		return ErrUnavailable
 	}
@@ -310,6 +324,8 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
 		return conn.WriteMessage(websocket.TextMessage, data)
 	}
+	var policyJob logPolicyReader
+	defer func() { cancel(); policyJob.wg.Wait() }()
 	var usageJob usageReader
 	defer usageJob.close()
 	var logJob logReader
@@ -543,6 +559,20 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 			return ErrUnavailable
 		}
 		kind := protocol.FrameType(data)
+		if strings.HasPrefix(kind, "log_policy_") {
+			if !policySupport {
+				return ErrUnavailable
+			}
+			m, e := protocol.DecodeLogPolicy(data, c.o.NodeID, session)
+			if e != nil || m.Type != "log_policy_query" {
+				return ErrUnavailable
+			}
+			if e = policyJob.start(local, m, c.o.LogPolicy, writeData); e != nil {
+				return e
+			}
+			markEstablished()
+			continue
+		}
 		if strings.HasPrefix(kind, "usage_") {
 			if !usage {
 				return ErrUnavailable

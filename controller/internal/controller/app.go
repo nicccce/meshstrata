@@ -16,6 +16,7 @@ import (
 	"github.com/nicccce/meshstrata/internal/config"
 	"github.com/nicccce/meshstrata/internal/httpx"
 	"github.com/nicccce/meshstrata/internal/localstate"
+	"github.com/nicccce/meshstrata/internal/logging"
 )
 
 func Run(ctx context.Context, cfg config.Controller, logger *slog.Logger) error {
@@ -63,6 +64,7 @@ func Run(ctx context.Context, cfg config.Controller, logger *slog.Logger) error 
 }
 
 func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store, base http.Handler, logger *slog.Logger) error {
+	ctx = logging.ContextWithManager(ctx, logging.ManagerOf(logger))
 	services, e := composeSecure(ctx, *cfg.Secure, store, base)
 	if e != nil {
 		return e
@@ -81,11 +83,12 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 	defer node.Close()
 	local, cancel := context.WithCancel(ctx)
 	defer cancel()
-	count := 4
+	count := 5
 	if services.business != nil {
 		count++
 	}
 	done := make(chan error, count)
+	go func() { done <- services.logPolicy.Run(local) }()
 	if services.business != nil {
 		go func() { done <- services.business.Run(local) }()
 	}

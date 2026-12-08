@@ -1,0 +1,82 @@
+{
+  "delivery": {
+    "status": "frontend_ready_for_backend_embed_and_combined_QA",
+    "created_at": "2026-12-08T04:58:14.429512+00:00",
+    "base_commit": "bf47127",
+    "source_state": "uncommitted front-end changes; no Git writes performed",
+    "dist": "/root/meshstrata/.local/b16-log-policy-ui/dist",
+    "index": "/root/meshstrata/.local/b16-log-policy-ui/dist/index.html",
+    "index_sha256": "4f4b4e003170a533ff85c320470878eb283c8578e3dc76aeaa48d2cebc63ada5",
+    "manifest": "/root/meshstrata/.local/b16-log-policy-ui/dist.sha256",
+    "manifest_sha256": "e25642b99f2a1aca903fe42bd2954032f917f7bf6f413eac7db1b2f98786beca",
+    "file_count": 151,
+    "build_inputs_manifest": "/root/meshstrata/.local/b16-log-policy-ui/build-inputs.sha256",
+    "build_inputs_manifest_sha256": "813b3557af7dfa1c6cc06e0796b8a57d6c909e65cd225290069ca1bab2e0673a",
+    "api_contract": "/root/meshstrata/.local/b16-log-policy-api.md",
+    "contract_snapshot": "/root/meshstrata/.local/b16-log-policy-ui/contract-snapshot.md",
+    "contract_snapshot_sha256": "2b0da83586e28416828604eaad52c0da047ae57cfe1099d7e11c4f9e09a06733",
+    "build_log": "/root/meshstrata/.local/b16-log-policy-ui/build.log",
+    "build_count": 1,
+    "targeted_browser_result": "/root/meshstrata/.local/b16-log-policy-ui/browser-final/result.json",
+    "targeted_browser_sha256": "4b6a74eff126f71aadde35685f2ad52d32cb1d945f703b51a11a4cb621800b14",
+    "browser_checks_passed": 15,
+    "browser_screenshot": "/root/meshstrata/.local/b16-log-policy-ui/browser-final/logs-zh-390.png",
+    "contract_test_log": "/root/meshstrata/.local/b16-log-policy-ui/contracts.log",
+    "delivery_record": "/root/meshstrata/controller/web/delivery/B16-log-policy-20261208.md",
+    "entry": "Authenticated live console -> Settings -> Logs; /#/settings?section=logs",
+    "rerun_browser": "TMPDIR=/dev/shm LD_LIBRARY_PATH=$PWD/.local/browser-check/libs/usr/lib/x86_64-linux-gnu FONTCONFIG_FILE=$PWD/.local/browser-check/fonts.conf node controller/web/scripts/check-log-policy-pages.mjs \"$PWD/.local/b16-log-policy-ui/dist\" \"$PWD/.local/b16-log-policy-ui/qa-browser\"",
+    "rerun_contract": "node controller/web/scripts/check-log-policy.mjs",
+    "rebuild_only_if_sources_change": "bash controller/web/scripts/build-log-policy-ui.sh \"$PWD/.local/b16-log-policy-ui/new-dist\"",
+    "scope": "Actual compiled production pages exercised against synthetic HTTP fixtures only. No real Controller/Agent runtime, rotation, restart or disconnected expiry acceptance claimed.",
+    "first_combined_checkpoint": "Embed the exact dist and verify manifest; login normally, Settings -> Logs GET must show database configured=false separately from actual startup_config report before first save.",
+    "pending_combined_checks": [
+      "Real HTTPS Controller cookie/Origin/CSRF and actual policy DTOs",
+      "Persist base limits then verify Controller and negotiated Agent actual reports independently",
+      "Real timed-debug expiry, disconnect/reconnect and process/system restart; no lease extension",
+      "Real file pruning/rotation/retention, persistence I/O and degraded logger reports",
+      "Independent offline/old Agent and concurrent administrator behavior"
+    ],
+    "forbidden_or_untouched": [
+      "No Git write/commit/push",
+      "No Go/schema/install edits by UI task",
+      "No old delivery/dist overwrite",
+      "No external IPinfo or node installation run"
+    ],
+    "test_notes": [
+      "browser1 failed due exact select accessible-name locator; test-only correction",
+      "browser2 Chromium crashed with near-full /tmp; repeated using /dev/shm temporary files",
+      "browser3 and browser-final passed on the same dist; final adds explicit cancellation and leaving-page coverage"
+    ],
+    "artifact_manifest_verified": true,
+    "artifact_manifest_check_log": "/root/meshstrata/.local/b16-log-policy-ui/manifest-check.log",
+    "build_inputs_verified_unchanged": true,
+    "build_inputs_check_log": "/root/meshstrata/.local/b16-log-policy-ui/build-inputs-check.log"
+  },
+  "compiled_fixture": {
+    "passed": true,
+    "phase": "Chinese-mobile",
+    "checks": [
+      "normal Settings -> Logs reads only; database defaults are distinct from startup_config revision0 and idle sends no writes/remote refresh",
+      "bounded form allows independent total<file and rejects invalid ranges/permanent debug; saved success remains distinct from actual pending startup report",
+      "explicit bounded duration and approval required; uncertain POST replays identical CAS/body/key and never extends saved debug deadline",
+      "local expiry notice never auto-stops/refreshes and does not fabricate runtime restoration; explicit server report shows restored base level",
+      "explicit early DELETE ends override and subsequent base PUT also clears prior debug while preserving base limits",
+      "concurrent policy revision returns409, retains draft and blocks overwrite until explicit confirmed reread",
+      "selected Agent cached read is passive; explicit refresh uses request_id only, confirms independently and keeps dropped uint64 precision",
+      "offline last report and unsupported null report are explicit; unsupported/offline cannot issue Agent refresh",
+      "switching Agent aborts/ignores delayed old-node refresh and never overwrites the selected node",
+      "Agent refresh has a bounded client deadline, keeps prior report and never retries in the background",
+      "explicit stop-waiting cancels Agent and global reads; late replies cannot claim confirmation or replace the saved view",
+      "leaving Logs cancels the pending Agent scope; returning reads fresh settings without reviving the prior node result",
+      "unsaved policy guards section navigation; Location remains functional and returning Logs rereads saved values",
+      "Chinese normal Logs entry edits exact byte limits and fits390px without claiming other component logging is managed",
+      "policy actions do not mutate node identity/ready, location credentials or external services"
+    ],
+    "page_errors": [],
+    "external_requests": [],
+    "global_writes": 9,
+    "explicit_agent_refreshes": 5,
+    "index_sha256": "4f4b4e003170a533ff85c320470878eb283c8578e3dc76aeaa48d2cebc63ada5",
+    "scope": "Clean compiled production entry with synthetic policy HTTP fixtures. Runtime restoration/rotation and platform effects are not real-service acceptance."
+  }
+}

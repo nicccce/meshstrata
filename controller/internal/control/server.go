@@ -72,6 +72,7 @@ type SetupStore interface {
 }
 
 type Options struct {
+	EnableLogPolicy  bool
 	EnableUsage      bool
 	EnableLogTail    bool
 	EnableResources  bool
@@ -100,6 +101,9 @@ type Server struct {
 	wg          sync.WaitGroup
 }
 type peer struct {
+	logPolicy          bool
+	policyMu           sync.Mutex
+	policyQuery        *pendingLogPolicy
 	usage              bool
 	usageMu            sync.Mutex
 	usageQuery         *pendingUsage
@@ -180,10 +184,14 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 	resources := false
 	logs := false
 	usage := false
+	logPolicy := false
 	selected := Subprotocol
 	best := 0
 	for _, v := range websocket.Subprotocols(r) {
-		base, ext, logTail, usageSupport := protocol.UsageBase(v)
+		base, ext, logTail, usageSupport, policySupport := protocol.LogPolicyBase(v)
+		if policySupport && !s.o.EnableLogPolicy {
+			continue
+		}
 		if usageSupport && !s.o.EnableUsage {
 			continue
 		}
@@ -222,12 +230,16 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		if usageSupport {
 			score++
 		}
+		if policySupport {
+			score++
+		}
 		if score > best {
 			best = score
 			selected = v
 			resources = ext
 			logs = logTail
 			usage = usageSupport
+			logPolicy = policySupport
 			v2 = base != Subprotocol
 			setup = base == protocol.SubprotocolV2Setup
 			observationStatus = setup || base == protocol.SubprotocolV2ObservationStatus
@@ -251,7 +263,7 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx = protocol.WithSession(ctx, session)
-	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus, setup: setup, resources: resources, logs: logs, usage: usage}
+	p := &peer{conn: conn, cert: cert, ctx: ctx, cancel: cancel, session: session, v2: v2, observationStatus: observationStatus, setup: setup, resources: resources, logs: logs, usage: usage, logPolicy: logPolicy}
 	s.mu.Lock()
 	if s.closed {
 		s.mu.Unlock()
@@ -331,6 +343,22 @@ func (s *Server) upgrade(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		kind := protocol.FrameType(data)
+		if strings.HasPrefix(kind, "log_policy_") {
+			if !p.logPolicy || !p.ready.Load() || !s.current(id, p) {
+				p.closeProtocol()
+				return
+			}
+			if _, e := s.o.Authenticator.Authenticate(ctx, cert); e != nil {
+				return
+			}
+			m, e := protocol.DecodeLogPolicy(data, id, p.session)
+			if e != nil || m.Type != "log_policy_report" {
+				p.closeProtocol()
+				return
+			}
+			p.finishPolicy(m)
+			continue
+		}
 		if strings.HasPrefix(kind, "usage_") {
 			if !p.usage || !p.ready.Load() || !s.current(id, p) {
 				p.closeProtocol()

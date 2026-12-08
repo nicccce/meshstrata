@@ -204,3 +204,13 @@ POST location 使用当前显示 `expected_revision`、服务端选定 `ip` 和 
 200 响应为 `meshstrata.subscription.usage.v1`，`semantics=active_connection_snapshot`。逐条包含精确 entry/identity/generation、node、route pin、采样时间以及 active_connections/active_uploaded_bytes/active_downloaded_bytes/active_total_bytes（十进制字符串或null）。`available/complete` 才有 totals；`partial/partial` 保留可信条目且 totals=null；全部缺失为 `unavailable/none`。离线、旧 Agent、绑定不明或未确认意向均不可补0；可信完整空快照可0。history 三字段固定null，history_reason=kernel_active_snapshot_only。连接关闭后字节不再在活跃快照中，不是历史账本、网卡计费或HTTPS请求次数。
 
 扩展通过 `.resources-v1[.logs-v1].usage-v1` 子协议显式协商，绑定认证节点、当前session和内部不复用的wire request ID。Agent 在当前受管运行实例和有效配置中匹配精确身份代际，仅聚合后回传，不发送原始连接记录、地址或凭据；内部中继/出口不参与加总。Unix API peer PID 必须属于该受管实例；TCP-only API 当前不可用。单节点同时最多一次，Controller节点调用同时最多8次；每个订阅同时最多1次，整体8个，最多64条entry、4个节点worker。API请求ID内存缓存最多128项/10分钟，重启丢弃；完成重复ID幂等返回原时间，不再采样，失败/取消ID不可重新使用，新ID最少间隔2秒。错误400/401/403/404及409 BUSY/STALE/CANCELLED、429 RATE_LIMIT、503 CAPACITY 见 OpenAPI。部分或离线用200数据状态表达。
+
+## B16 Settings → Logs 与限时 debug
+
+`GET/PUT /api/v1/settings/logs` 查看/保存全局基础策略；`POST/DELETE /api/v1/settings/logs/debug` 显式启停1–3600秒的 debug。所有写使用管理员会话、可信Origin/CSRF、严格JSON且无查询串。PUT带 expected_revision、idempotency_key、policy；debug启动改为duration_seconds，停止仅CAS/幂等键。基础策略含level(error/warn/info)、file_bytes、files、total_bytes、retention_seconds，范围沿既有Writer上限见OpenAPI。复用现有settings日志列和revision，新增015迁移仅记录显式激活、debug绝对截止及最多1024项幂等回执。冲突409，不以保存期望冒充所有Agent确认。
+
+首次显式保存前数据库默认值不覆盖启动文件；此后管理策略优先，组件将已接受的来源、修订、基础策略和debug租约持久化到自身私有日志目录（0600且拒绝链接/外来文件）。旧修订/不同来源不能回滚已接受策略。PUT基础策略清除debug，重放旧启动操作不延长截止。Writer原有字段过滤、单条限长、轮转、保留和总量约束仍有效。
+
+组件本机使用绝对截止与Linux CLOCK_BOOTTIME双重检查；关闭页面、断线和重连不会续时。同一boot内进程重启保留原截止；跨系统boot或时钟来源无法证明时提前恢复基础级别并标restart_ended，需要新显式操作才能重开。到期由本机执行，不依赖Controller在线。Agent普通healthcheck的私有健康报告含log_policy，可离线核验。Mihomo继续silent，现有子进程输出约束不变；本批不修改宿主journald/容器/frp。
+
+Settings DTO为meshstrata.log-policy.v1，区分configured/policy/debug_until等期望与controller.state/report实际。`GET /api/v1/nodes/{node_id}/logs/policy` 只读最近实际状态；显式POST同路径/refresh（body request_id）或新认证连接自动同步最新期望。新扩展.log-policy-v1显式协商，不向旧Agent发送未协商字段。Node DTO区分offline/unsupported/pending/confirmed/degraded/unavailable，离线缓存不冒称当前确认。当前session、修订、策略、截止与logging ready同时匹配才confirmed；IO/冲突保留实际旧报告及错误。单节点最多1个在途，全局最多4个，5秒截止；失败退避2–64秒，只同步最新策略，不上传全文。

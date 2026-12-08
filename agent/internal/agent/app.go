@@ -32,9 +32,10 @@ import (
 type Health struct {
 	Status string `json:"status"`
 	buildinfo.Info
-	ControlMode       string          `json:"control_mode,omitempty"`
-	BusinessExecution string          `json:"business_execution"`
-	Logging           *logging.Status `json:"logging,omitempty"`
+	ControlMode       string                `json:"control_mode,omitempty"`
+	BusinessExecution string                `json:"business_execution"`
+	Logging           *logging.Status       `json:"logging,omitempty"`
+	LogPolicy         *logging.PolicyReport `json:"log_policy,omitempty"`
 }
 
 func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
@@ -107,6 +108,17 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 			NodeID: domain.ID(cfg.Control.NodeID), TLSConfig: enrollmentClient.TLSConfig,
 			BeforeConnect: func(ctx context.Context) error { _, e := enrollmentClient.RenewIfNeeded(ctx, 7*24*time.Hour); return e },
 			OnRejected:    func() { logger.Warn("Control command rejected") },
+		}
+		if manager := logging.ManagerOf(logger); manager != nil {
+			options.LogPolicy = func(ctx context.Context, p *logging.ManagedPolicy) (logging.PolicyReport, error) {
+				if err := ctx.Err(); err != nil {
+					return logging.PolicyReport{}, err
+				}
+				if p == nil {
+					return manager.Report(), nil
+				}
+				return manager.Apply(*p)
+			}
 		}
 		if identity.NodeID() != options.NodeID {
 			return stopOnStartupFailure(cfg, errors.New("enrolled node identity mismatch"))
@@ -193,7 +205,7 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", httpx.Endpoint(func(w http.ResponseWriter, r *http.Request) {
-		httpx.JSON(w, http.StatusOK, Health{Status: "ok", Info: buildinfo.Current("agent"), ControlMode: controlMode(cfg), BusinessExecution: execution, Logging: logging.StatusOf(logger)})
+		httpx.JSON(w, http.StatusOK, Health{Status: "ok", Info: buildinfo.Current("agent"), ControlMode: controlMode(cfg), BusinessExecution: execution, Logging: logging.StatusOf(logger), LogPolicy: logging.PolicyOf(logger)})
 	}))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "NOT_FOUND")

@@ -24,9 +24,10 @@ func New(output io.Writer, level string) *slog.Logger {
 }
 
 type safeHandler struct {
-	next  slog.Handler
-	sink  io.Writer
-	attrs []slog.Attr
+	manager *Manager
+	next    slog.Handler
+	sink    io.Writer
+	attrs   []slog.Attr
 }
 
 func (h *safeHandler) Enabled(ctx context.Context, level slog.Level) bool {

@@ -8,6 +8,7 @@ import (
 
 	"github.com/nicccce/meshstrata/controller/internal/business"
 	"github.com/nicccce/meshstrata/controller/internal/enrollment"
+	"github.com/nicccce/meshstrata/controller/internal/logpolicy"
 	"github.com/nicccce/meshstrata/controller/internal/subscriptions"
 	"github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
@@ -79,6 +80,7 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		walk(root)
 	}
 	for name, value := range map[string]any{
+		"LogSettings": logpolicy.Settings{}, "NodeLogPolicy": logpolicy.NodeView{}, "LogPolicyReport": logging.PolicyReport{}, "LogPolicy": logging.PolicySpec{},
 		"SubscriptionUsage": business.UsageView{}, "UsageRow": business.UsageRow{}, "UsageCounts": business.UsageCounts{}, "UsageHistory": business.UsageHistory{},
 		"NodeLogTailRequest": control.LogLimits{}, "NodeLogRecord": logging.TailRecord{},
 		"NodeMetadata": enrollment.NodeMetadata{}, "NodeLocation": enrollment.NodeLocation{}, "LocationSettings": enrollment.LocationSettings{}, "Node": domain.Node{}, "Task": domain.Task{}, "NodeResult": domain.NodeResult{}, "Mutation": domain.Mutation{}, "Problem": domain.Problem{}, "FieldError": domain.FieldError{}, "TaskAccepted": domain.TaskAccepted{}, "RevisionRef": domain.RevisionRef{},
@@ -140,6 +142,7 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		"get /api/v1/nodes/{node_id}/metadata", "patch /api/v1/nodes/{node_id}/metadata",
 		"get /api/v1/nodes/{node_id}/resources", "post /api/v1/nodes/{node_id}/resources/query", "delete /api/v1/nodes/{node_id}/resources/queries/{request_id}",
 		"post /api/v1/nodes/{node_id}/logs/tail",
+		"get /api/v1/settings/logs", "put /api/v1/settings/logs", "post /api/v1/settings/logs/debug", "delete /api/v1/settings/logs/debug", "get /api/v1/nodes/{node_id}/logs/policy", "post /api/v1/nodes/{node_id}/logs/policy/refresh",
 		"post /api/v1/subscriptions/{subscription_id}/usage/query",
 		"get /api/v1/settings/location", "put /api/v1/settings/location", "get /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/location-batch",
 		"get /subscriptions/v1/config/{token}", "get /subscriptions/v1/provider/{token}",

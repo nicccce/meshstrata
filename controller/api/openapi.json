@@ -10819,6 +10819,867 @@
           }
         }
       }
+    },
+    "/api/v1/settings/logs": {
+      "get": {
+        "operationId": "getLogPolicy",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "Log policy intent and independent actual confirmation. Startup configuration remains baseline until first explicit management save; management survives disconnect/restart. Debug is bounded1..3600s, absolute plus CLOCK_BOOTTIME, never renewed by replay/reconnect; a different boot safely ends the lease. Strict JSON, no query selectors/paths; only Controller/Agent streams, existing Mihomo silent/sinks unchanged. Global revision is settings CAS; idempotent replay does not extend debug. New node extension requires explicit negotiation.",
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Persisted desired and separate actual state; saving desired does not assert every Agent confirmed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Node does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT/IDEMPOTENCY_CONFLICT/LOG_POLICY_NOT_CONFIGURED/LOG_POLICY_BUSY/LOG_POLICY_CONFLICT/CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "LOG_POLICY_UNSUPPORTED (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LOG_POLICY_UNAVAILABLE. Saved desired may remain pending/degraded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "LOG_POLICY_TIMEOUT (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveLogPolicy",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "Log policy intent and independent actual confirmation. Startup configuration remains baseline until first explicit management save; management survives disconnect/restart. Debug is bounded1..3600s, absolute plus CLOCK_BOOTTIME, never renewed by replay/reconnect; a different boot safely ends the lease. Strict JSON, no query selectors/paths; only Controller/Agent streams, existing Mihomo silent/sinks unchanged. Global revision is settings CAS; idempotent replay does not extend debug. New node extension requires explicit negotiation.",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLogPolicy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Persisted desired and separate actual state; saving desired does not assert every Agent confirmed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Node does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT/IDEMPOTENCY_CONFLICT/LOG_POLICY_NOT_CONFIGURED/LOG_POLICY_BUSY/LOG_POLICY_CONFLICT/CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "LOG_POLICY_UNSUPPORTED (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LOG_POLICY_UNAVAILABLE. Saved desired may remain pending/degraded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "LOG_POLICY_TIMEOUT (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/logs/debug": {
+      "post": {
+        "operationId": "startLogDebug",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "Log policy intent and independent actual confirmation. Startup configuration remains baseline until first explicit management save; management survives disconnect/restart. Debug is bounded1..3600s, absolute plus CLOCK_BOOTTIME, never renewed by replay/reconnect; a different boot safely ends the lease. Strict JSON, no query selectors/paths; only Controller/Agent streams, existing Mihomo silent/sinks unchanged. Global revision is settings CAS; idempotent replay does not extend debug. New node extension requires explicit negotiation.",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartLogDebug"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Persisted desired and separate actual state; saving desired does not assert every Agent confirmed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Node does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT/IDEMPOTENCY_CONFLICT/LOG_POLICY_NOT_CONFIGURED/LOG_POLICY_BUSY/LOG_POLICY_CONFLICT/CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "LOG_POLICY_UNSUPPORTED (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LOG_POLICY_UNAVAILABLE. Saved desired may remain pending/degraded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "LOG_POLICY_TIMEOUT (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "stopLogDebug",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "Log policy intent and independent actual confirmation. Startup configuration remains baseline until first explicit management save; management survives disconnect/restart. Debug is bounded1..3600s, absolute plus CLOCK_BOOTTIME, never renewed by replay/reconnect; a different boot safely ends the lease. Strict JSON, no query selectors/paths; only Controller/Agent streams, existing Mihomo silent/sinks unchanged. Global revision is settings CAS; idempotent replay does not extend debug. New node extension requires explicit negotiation.",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopLogDebug"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Persisted desired and separate actual state; saving desired does not assert every Agent confirmed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Node does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT/IDEMPOTENCY_CONFLICT/LOG_POLICY_NOT_CONFIGURED/LOG_POLICY_BUSY/LOG_POLICY_CONFLICT/CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "LOG_POLICY_UNSUPPORTED (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LOG_POLICY_UNAVAILABLE. Saved desired may remain pending/degraded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "LOG_POLICY_TIMEOUT (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/logs/policy": {
+      "get": {
+        "operationId": "getNodeLogPolicy",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "Log policy intent and independent actual confirmation. Startup configuration remains baseline until first explicit management save; management survives disconnect/restart. Debug is bounded1..3600s, absolute plus CLOCK_BOOTTIME, never renewed by replay/reconnect; a different boot safely ends the lease. Strict JSON, no query selectors/paths; only Controller/Agent streams, existing Mihomo silent/sinks unchanged. Global revision is settings CAS; idempotent replay does not extend debug. New node extension requires explicit negotiation.",
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted desired and separate actual state; saving desired does not assert every Agent confirmed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLogPolicy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Node does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT/IDEMPOTENCY_CONFLICT/LOG_POLICY_NOT_CONFIGURED/LOG_POLICY_BUSY/LOG_POLICY_CONFLICT/CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "LOG_POLICY_UNSUPPORTED (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LOG_POLICY_UNAVAILABLE. Saved desired may remain pending/degraded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "LOG_POLICY_TIMEOUT (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/logs/policy/refresh": {
+      "post": {
+        "operationId": "refreshNodeLogPolicy",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "Log policy intent and independent actual confirmation. Startup configuration remains baseline until first explicit management save; management survives disconnect/restart. Debug is bounded1..3600s, absolute plus CLOCK_BOOTTIME, never renewed by replay/reconnect; a different boot safely ends the lease. Strict JSON, no query selectors/paths; only Controller/Agent streams, existing Mihomo silent/sinks unchanged. Global revision is settings CAS; idempotent replay does not extend debug. New node extension requires explicit negotiation.",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshLogPolicy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Persisted desired and separate actual state; saving desired does not assert every Agent confirmed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLogPolicy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Node does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVISION_CONFLICT/IDEMPOTENCY_CONFLICT/LOG_POLICY_NOT_CONFIGURED/LOG_POLICY_BUSY/LOG_POLICY_CONFLICT/CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "LOG_POLICY_UNSUPPORTED (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LOG_POLICY_UNAVAILABLE. Saved desired may remain pending/degraded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "LOG_POLICY_TIMEOUT (node refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -14423,6 +15284,402 @@
           "totals",
           "history",
           "history_reason"
+        ],
+        "additionalProperties": false
+      },
+      "LogPolicy": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "enum": [
+              "error",
+              "warn",
+              "info"
+            ]
+          },
+          "file_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1073741824
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+          },
+          "total_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1099511627776
+          },
+          "retention_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 315360000
+          }
+        },
+        "required": [
+          "level",
+          "file_bytes",
+          "files",
+          "total_bytes",
+          "retention_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "RuntimeLogPolicy": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Actual startup slog threshold may include a legacy offset; saved management base is error/warn/info."
+          },
+          "file_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1073741824
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+          },
+          "total_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1099511627776
+          },
+          "retention_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 315360000
+          }
+        },
+        "required": [
+          "level",
+          "file_bytes",
+          "files",
+          "total_bytes",
+          "retention_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "SaveLogPolicy": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[!-~]+$"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/LogPolicy"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "idempotency_key",
+          "policy"
+        ],
+        "additionalProperties": false
+      },
+      "StartLogDebug": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[!-~]+$"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "expected_revision",
+          "idempotency_key",
+          "duration_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "StopLogDebug": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[!-~]+$"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "LogPolicyHealth": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "ready",
+              "degraded"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "dropped": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          }
+        },
+        "required": [
+          "state",
+          "dropped"
+        ],
+        "additionalProperties": false
+      },
+      "LogPolicyReport": {
+        "type": "object",
+        "properties": {
+          "authority": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "enum": [
+              "management",
+              "startup_config"
+            ]
+          },
+          "policy": {
+            "$ref": "#/components/schemas/RuntimeLogPolicy"
+          },
+          "effective_level": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "debug_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "debug_state": {
+            "enum": [
+              "active",
+              "expired",
+              "stopped",
+              "restart_ended"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "logging": {
+            "$ref": "#/components/schemas/LogPolicyHealth"
+          }
+        },
+        "required": [
+          "revision",
+          "source",
+          "policy",
+          "effective_level",
+          "debug_until",
+          "debug_state",
+          "observed_at",
+          "logging"
+        ],
+        "additionalProperties": false
+      },
+      "LogPolicyActual": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "confirmed",
+              "pending",
+              "degraded",
+              "unavailable"
+            ]
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogPolicyReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "report"
+        ],
+        "additionalProperties": false
+      },
+      "LogSettings": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "const": "meshstrata.log-policy.v1"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/RuntimeLogPolicy"
+          },
+          "debug_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "debug_state": {
+            "enum": [
+              "active",
+              "expired",
+              "stopped"
+            ]
+          },
+          "controller": {
+            "$ref": "#/components/schemas/LogPolicyActual"
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "operation_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "contract",
+          "revision",
+          "configured",
+          "policy",
+          "debug_until",
+          "debug_state",
+          "controller",
+          "replayed",
+          "operation_revision"
+        ],
+        "additionalProperties": false
+      },
+      "NodeLogPolicy": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "const": "meshstrata.node.log-policy.v1"
+          },
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "connection": {
+            "enum": [
+              "online",
+              "offline"
+            ]
+          },
+          "capability": {
+            "enum": [
+              "supported",
+              "unsupported",
+              "offline"
+            ]
+          },
+          "state": {
+            "enum": [
+              "confirmed",
+              "pending",
+              "degraded",
+              "offline",
+              "unsupported",
+              "unavailable"
+            ]
+          },
+          "desired_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogPolicyReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "node_id",
+          "connection",
+          "capability",
+          "state",
+          "desired_revision",
+          "configured",
+          "actual"
+        ],
+        "additionalProperties": false
+      },
+      "RefreshLogPolicy": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/components/schemas/ID"
+          }
+        },
+        "required": [
+          "request_id"
         ],
         "additionalProperties": false
       }

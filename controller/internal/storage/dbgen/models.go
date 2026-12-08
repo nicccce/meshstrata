@@ -527,6 +527,19 @@ type B13NodeTag struct {
 	Tag      string
 }
 
+type B16LogPolicy struct {
+	ID         int64
+	Configured int64
+	DebugUntil sql.NullString
+}
+
+type B16LogRequest struct {
+	RequestKey        string
+	Fingerprint       string
+	OperationRevision int64
+	CreatedAt         string
+}
+
 type Credential struct {
 	ID         string
 	Purpose    string

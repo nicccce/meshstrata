@@ -128,13 +128,21 @@ func Execute[C Configuration](app Component[C], args []string, stdout, stderr io
 		return 1
 	}
 	defer writer.Close()
-	runtimeLogger := logging.New(writer, cfg.LoggingLevel())
+	manager, err := logging.NewManager(writer, cfg.LoggingLevel())
+	if err != nil {
+		logger.Error("Logging initialization failed", "error", err)
+		return 1
+	}
+	runtimeLogger := manager.Logger()
 	previous := slog.Default()
 	slog.SetDefault(runtimeLogger)
 	defer slog.SetDefault(previous)
 	logCtx, cancelLog := context.WithCancel(ctx)
 	logDone := make(chan struct{})
 	go func() { defer close(logDone); writer.Run(logCtx) }()
+	policyDone := make(chan struct{})
+	go func() { defer close(policyDone); manager.Run(logCtx) }()
+	defer func() { cancelLog(); <-policyDone }()
 	defer func() { cancelLog(); <-logDone }()
 	if err := app.Run(ctx, cfg, runtimeLogger); err != nil {
 		runtimeLogger.Error("Component failed", "component", component, "error", err)

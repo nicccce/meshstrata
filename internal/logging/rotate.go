@@ -451,3 +451,24 @@ func (w *Writer) Close() error {
 	}
 	return err
 }
+
+// Reconfigure changes only this owned stream and enforces limits immediately.
+func (w *Writer) Reconfigure(policy Policy) error {
+	if err := policy.Validate(); err != nil {
+		return err
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed {
+		return os.ErrClosed
+	}
+	w.policy = policy
+	if err := w.maintain(0); err != nil {
+		w.fail(err)
+		return err
+	}
+	w.status.State = "ready"
+	w.status.Code = ""
+	w.notify()
+	return nil
+}
