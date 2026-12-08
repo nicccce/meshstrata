@@ -121,6 +121,7 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 			}
 			defer closeRuntime()
 			options.Runtime = engine
+			options.Usage = engine.QueryUsage
 			options.EnableV2 = cfg.Runtime.EnableV2
 			if setup != nil {
 				options.Setup = setup

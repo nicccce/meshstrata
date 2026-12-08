@@ -44,6 +44,7 @@ type SetupOutbox interface {
 type Options struct {
 	ReadLogs  func(context.Context, int, int) (logging.TailResult, error)
 	Resources func(context.Context, protocol.ResourceRequest) (protocol.ResourceSnapshot, error)
+	Usage     func(context.Context, protocol.UsageRequest) (protocol.UsageSnapshot, error)
 	Setup     SetupOutbox
 	EnableV2  bool // explicit; Runtime must independently attest completed recovery
 	URL       string
@@ -214,6 +215,16 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		}
 		subprotocols = append(offers, subprotocols...)
 	}
+	if c.o.Usage != nil {
+		offers := []string{}
+		for _, offer := range subprotocols {
+			_, resources, _ := protocol.LogTailBase(offer)
+			if resources {
+				offers = append(offers, offer+protocol.UsageSuffix)
+			}
+		}
+		subprotocols = append(offers, subprotocols...)
+	}
 	dialer := websocket.Dialer{TLSClientConfig: config, Subprotocols: subprotocols, HandshakeTimeout: 10 * time.Second, ReadBufferSize: 4096, WriteBufferSize: 4096, EnableCompression: false}
 	conn, resp, e := dialer.DialContext(ctx, c.o.URL, http.Header{})
 	if resp != nil && resp.Body != nil {
@@ -228,7 +239,10 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 	defer conn.Close()
 	stopOnCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stopOnCancel()
-	base, resourceSupport, logs := protocol.LogTailBase(conn.Subprotocol())
+	base, resourceSupport, logs, usage := protocol.UsageBase(conn.Subprotocol())
+	if usage && c.o.Usage == nil {
+		return ErrUnavailable
+	}
 	if logs && c.o.ReadLogs == nil {
 		return ErrUnavailable
 	}
@@ -296,6 +310,8 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 		_ = conn.SetWriteDeadline(time.Now().Add(c.o.WriteTimeout))
 		return conn.WriteMessage(websocket.TextMessage, data)
 	}
+	var usageJob usageReader
+	defer usageJob.close()
 	var logJob logReader
 	defer func() { cancel(); logJob.wait.Wait() }()
 	var resourceJobs *resourceCollector
@@ -527,6 +543,20 @@ func (c *Client) runOnce(ctx context.Context, markEstablished func()) error {
 			return ErrUnavailable
 		}
 		kind := protocol.FrameType(data)
+		if strings.HasPrefix(kind, "usage_") {
+			if !usage {
+				return ErrUnavailable
+			}
+			m, err := protocol.DecodeUsage(data, c.o.NodeID, session)
+			if err != nil {
+				return ErrUnavailable
+			}
+			if err = usageJob.receive(local, m, c.o.Usage, writeData); err != nil {
+				return err
+			}
+			markEstablished()
+			continue
+		}
 		if strings.HasPrefix(kind, "log_") {
 			if !logs {
 				return ErrUnavailable

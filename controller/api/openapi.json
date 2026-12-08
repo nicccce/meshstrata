@@ -10673,6 +10673,152 @@
           }
         }
       }
+    },
+    "/api/v1/subscriptions/{subscription_id}/usage/query": {
+      "post": {
+        "operationId": "querySubscriptionUsage",
+        "x-owner": "B16",
+        "x-implemented": true,
+        "description": "One bounded on-demand active-connection snapshot from current authenticated ENTRY Agents. Requires administrator, trusted Origin and CSRF. Strict body <=512 bytes with only request_id, no URL query. Controller resolves current subscription revision and identity generations and rechecks before returning. Per-entry missing values are null, history unavailable; complete empty snapshots may be zero. At most 64 entries, 4 node workers, 8 active subscription queries, 128 cached IDs/10 minutes, 2-second new-query spacing. Client HTTP cancellation cancels pending node work; deadline 10 seconds. No connection records or background collection.",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subscription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "available/complete, partial/partial or unavailable/none; only complete has totals. Decimal count strings, null missing and historical values.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT. Malformed ID, query string, content type or JSON request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED. An administrator session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN. Origin or CSRF validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND. Subscription does not exist or lacks a reviewed current revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "USAGE_BUSY, USAGE_QUERY_STALE or CANCELLED. Stale subscription revision or identity mapping is never returned as current.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR. Node lookup or session service failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "USAGE_CAPACITY. Bounded query/cache or entry capacity exhausted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "USAGE_RATE_LIMIT. Retry-After: 2.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -14017,6 +14163,268 @@
             "maximum": 65536
           }
         }
+      },
+      "UsageQueryRequest": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/components/schemas/ID"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "UsageCounts": {
+        "type": "object",
+        "properties": {
+          "active_connections": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "active_uploaded_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "active_downloaded_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "active_total_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          }
+        },
+        "required": [
+          "active_connections",
+          "active_uploaded_bytes",
+          "active_downloaded_bytes",
+          "active_total_bytes"
+        ],
+        "additionalProperties": false
+      },
+      "UsageRow": {
+        "type": "object",
+        "properties": {
+          "node_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "entry_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "identity_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "route": {
+            "$ref": "#/components/schemas/Pin"
+          },
+          "state": {
+            "enum": [
+              "available",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "offline",
+              "unsupported",
+              "busy",
+              "timed_out",
+              "binding_unverified",
+              "runtime_unavailable",
+              "snapshot_unavailable",
+              "unattributed_connections",
+              "entry_inactive",
+              "subscription_inactive",
+              "capacity",
+              "counter_overflow"
+            ]
+          },
+          "sample_started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sample_finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "active_connections": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "active_uploaded_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "active_downloaded_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "active_total_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          }
+        },
+        "required": [
+          "node_id",
+          "entry_id",
+          "identity_id",
+          "generation",
+          "route",
+          "state",
+          "sample_started_at",
+          "sample_finished_at",
+          "active_connections",
+          "active_uploaded_bytes",
+          "active_downloaded_bytes",
+          "active_total_bytes"
+        ],
+        "additionalProperties": false
+      },
+      "UsageHistory": {
+        "type": "object",
+        "properties": {
+          "uploaded_bytes": {
+            "type": "null"
+          },
+          "downloaded_bytes": {
+            "type": "null"
+          },
+          "connections_established": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "uploaded_bytes",
+          "downloaded_bytes",
+          "connections_established"
+        ],
+        "additionalProperties": false
+      },
+      "SubscriptionUsage": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "const": "meshstrata.subscription.usage.v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "subscription_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "subscription_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "desired_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "semantics": {
+            "const": "active_connection_snapshot"
+          },
+          "state": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable"
+            ]
+          },
+          "coverage": {
+            "enum": [
+              "complete",
+              "partial",
+              "none"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entries": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            }
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "$ref": "#/components/schemas/UsageHistory"
+          },
+          "history_reason": {
+            "const": "kernel_active_snapshot_only"
+          }
+        },
+        "required": [
+          "contract",
+          "request_id",
+          "subscription_id",
+          "subscription_revision",
+          "desired_revision",
+          "semantics",
+          "state",
+          "coverage",
+          "started_at",
+          "finished_at",
+          "entries",
+          "totals",
+          "history",
+          "history_reason"
+        ],
+        "additionalProperties": false
       }
     }
   }

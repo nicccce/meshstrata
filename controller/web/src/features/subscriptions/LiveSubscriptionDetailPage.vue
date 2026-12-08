@@ -8,6 +8,7 @@ import { APIError } from '../../data/errors'
 import LiveFrame from './LiveFrame.vue'
 import LivePin from './LivePin.vue'
 import LivePager from './LivePager.vue'
+import LiveSubscriptionUsage from './LiveSubscriptionUsage.vue'
 const ui=useB11(), { b,l,date,busy,error,notice }=ui, route=useRoute(), id=String(route.params.subscriptionId)
 const sub=shallowRef<SubscriptionWire>(), preview=shallowRef<SubscriptionPreviewWire>(), expiry=ref(''), confirmation=ref(false), kind=ref<'renew'|'reset'|'delete'|'adopt'>()
 const profile=shallowRef<PinWire>(), action=useIntent(ui), original=shallowRef<{ revision:number; tasks:string[] }>()
@@ -61,5 +62,6 @@ onMounted(load)
     <template v-if="kind==='adopt'"><article v-for="p in profiles.data.value?.items" :key="p.pin.id" class="card"><button @click="profile=p.pin">{{ l('select') }} {{ p.name }}</button><LivePin :pin="p.pin" /></article><LivePager :page="profiles.number.value" :previous="profiles.previous.value" :next="!!profiles.data.value?.next_cursor" :busy="busy" @next="profiles.next" @previous="profiles.back" @refresh="profiles.refresh" /><LivePin v-if="profile" :pin="profile" /></template>
     <label><input v-model="confirmation" type="checkbox">{{ l('confirmAction') }}</label><button :disabled="!confirmation || (kind==='adopt' && !profile)" @click="submit">{{ l('confirm') }}</button>
   </fieldset><button v-if="action.replayable.value" :disabled="busy" @click="action.replay">{{ l('replay') }}</button>
+  <LiveSubscriptionUsage :key="sub.id" :subscription="sub" />
   <p>{{ l('unavailable') }}</p></template>
 </LiveFrame></template>

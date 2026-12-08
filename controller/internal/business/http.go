@@ -13,6 +13,7 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/nicccce/meshstrata/controller/internal/egress"
@@ -36,6 +37,8 @@ type observationChannel interface {
 }
 
 type Service struct {
+	usageMu       sync.Mutex
+	usageCache    map[domain.ID]*usageCache
 	SetupSession  func(domain.ID) domain.ID
 	SetupSupport  func(domain.ID) (bool, bool)
 	SetupProbes   []netip.AddrPort
@@ -124,6 +127,7 @@ type endpoint func(http.ResponseWriter, *http.Request) (any, error)
 
 func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
+	mux.Handle("POST /api/v1/subscriptions/{id}/usage/query", s.Guard.Write(http.HandlerFunc(s.queryUsage)))
 	add := func(pattern string, write bool, fn endpoint) {
 		h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "no-store")

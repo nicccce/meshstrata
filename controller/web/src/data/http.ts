@@ -25,6 +25,9 @@ export function controlledPath(path: string, method: Method): string {
   if (new RegExp(`^/api/v1/nodes/${identity}/logs/tail$`).test(base!)) {
     return method === 'POST' && query === undefined ? path : argument()
   }
+  if (new RegExp(`^/api/v1/subscriptions/${identity}/usage/query$`).test(base!)) {
+    return method === 'POST' && query === undefined && extra === undefined ? path : argument()
+  }
   if (!adminPath.test(base!) || extra !== undefined) return argument()
   if (query !== undefined) {
     if (method !== 'GET' || !query) return argument()

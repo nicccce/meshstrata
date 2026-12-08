@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "meshstrata authenticated usage-v1 extension",
+  "description": "Opt-in resources-v1[.logs-v1].usage-v1 only. Exact node/session/request binding and identity order, canonical uint64 statistics and bounded time validated by Go. No raw connection metadata. Missing historical metrics are never inferred.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "node_id",
+    "session_id",
+    "request_id"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "usage_query",
+        "usage_cancel",
+        "usage_result"
+      ]
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+    },
+    "request": {
+      "$ref": "#/$defs/Request"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/Snapshot"
+    },
+    "error_code": {
+      "enum": [
+        "busy",
+        "timed_out",
+        "runtime_unavailable"
+      ]
+    }
+  },
+  "$defs": {
+    "Identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "identity_id",
+        "generation"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+        },
+        "identity_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "Stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "active_connections",
+        "active_uploaded_bytes",
+        "active_downloaded_bytes",
+        "active_total_bytes"
+      ],
+      "properties": {
+        "active_connections": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "active_uploaded_bytes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "active_downloaded_bytes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "active_total_bytes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        }
+      }
+    },
+    "Entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "identity_id",
+        "generation",
+        "state",
+        "stats"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+        },
+        "identity_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stats"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "deadline",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{32}$"
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Identity"
+          }
+        }
+      }
+    },
+    "Snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started_at",
+        "finished_at",
+        "entries"
+      ],
+      "properties": {
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Entry"
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "usage_query"
+        }
+      },
+      "required": [
+        "request"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "snapshot"
+            ]
+          },
+          {
+            "required": [
+              "error_code"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "usage_cancel"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "request"
+            ]
+          },
+          {
+            "required": [
+              "snapshot"
+            ]
+          },
+          {
+            "required": [
+              "error_code"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "usage_result"
+        }
+      },
+      "not": {
+        "required": [
+          "request"
+        ]
+      },
+      "oneOf": [
+        {
+          "required": [
+            "snapshot"
+          ],
+          "not": {
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "required": [
+            "error_code"
+          ],
+          "not": {
+            "required": [
+              "snapshot"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

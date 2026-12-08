@@ -196,3 +196,11 @@ POST location 使用当前显示 `expected_revision`、服务端选定 `ip` 和 
 每个已连接 Agent 的日志会话同时最多处理一次读取，Controller 控制请求限时五秒。控制连接需协商 `.resources-v1.logs-v1` 扩展，响应绑定节点、当前会话和本次请求。连接离线或中断返回 409 `LOG_OFFLINE`，并发忙返回 409 `LOG_BUSY`，已连接的旧 Agent 返回 501 `LOG_UNSUPPORTED`，读取超时返回 504 `LOG_TIMEOUT`，日志源或结果不可用返回 503 `LOG_UNAVAILABLE`。后台请求取消时可返回 409 `CANCELLED`。其他 HTTP 状态见 [OpenAPI](openapi.json)。
 
 前端 capability v1/v2 中既有 `journeys.bounded_logs` 继续表示完整日志旅程，值为 `unavailable`。该单节点 Agent 接口以实际请求和该节点的协商结果判断可用性。开发模式及较早 Controller 没有此路由。
+
+## B16 订阅 Query Usage（活跃连接快照）
+
+`POST /api/v1/subscriptions/{subscription_id}/usage/query` 需要管理员、可信 Origin、CSRF，严格 JSON body 为 `{"request_id":"usageq_0123456789abcdef0123456789abcdef"}`，最多512字节，不接受 URL 参数或节点/listener/path 选择。一次有界请求最多10秒，HTTP取消向节点传递取消；仅显式点击触发，不在空闲轮询。Controller 用当前订阅 desired revision、ENTRY 节点、entry/identity/generation 分组，并在返回前重新读取同一订阅范围。查询中范围改变返回409 `USAGE_QUERY_STALE`。
+
+200 响应为 `meshstrata.subscription.usage.v1`，`semantics=active_connection_snapshot`。逐条包含精确 entry/identity/generation、node、route pin、采样时间以及 active_connections/active_uploaded_bytes/active_downloaded_bytes/active_total_bytes（十进制字符串或null）。`available/complete` 才有 totals；`partial/partial` 保留可信条目且 totals=null；全部缺失为 `unavailable/none`。离线、旧 Agent、绑定不明或未确认意向均不可补0；可信完整空快照可0。history 三字段固定null，history_reason=kernel_active_snapshot_only。连接关闭后字节不再在活跃快照中，不是历史账本、网卡计费或HTTPS请求次数。
+
+扩展通过 `.resources-v1[.logs-v1].usage-v1` 子协议显式协商，绑定认证节点、当前session和内部不复用的wire request ID。Agent 在当前受管运行实例和有效配置中匹配精确身份代际，仅聚合后回传，不发送原始连接记录、地址或凭据；内部中继/出口不参与加总。Unix API peer PID 必须属于该受管实例；TCP-only API 当前不可用。单节点同时最多一次，Controller节点调用同时最多8次；每个订阅同时最多1次，整体8个，最多64条entry、4个节点worker。API请求ID内存缓存最多128项/10分钟，重启丢弃；完成重复ID幂等返回原时间，不再采样，失败/取消ID不可重新使用，新ID最少间隔2秒。错误400/401/403/404及409 BUSY/STALE/CANCELLED、429 RATE_LIMIT、503 CAPACITY 见 OpenAPI。部分或离线用200数据状态表达。

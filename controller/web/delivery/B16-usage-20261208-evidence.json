@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-08",
+  "status": "frontend-ready",
+  "source_base_commit": "1eeb3b1ef8afa023858ada7e536c32a42872df3f",
+  "source_dirty": true,
+  "git_action": "No stage/commit/push performed; coordinator owns integration.",
+  "frontend_dist": "/root/meshstrata/.local/b16-usage-ui/dist",
+  "index_html": "/root/meshstrata/.local/b16-usage-ui/dist/index.html",
+  "index_html_sha256": "caefd24e155d973096085d695370cdf49f088a8189b41755a96578f6f20945ba",
+  "frontend_manifest": "/root/meshstrata/.local/b16-usage-ui/frontend-manifest.json",
+  "frontend_manifest_sha256": "a098f0632a88e90e48b277f154090ead66c2906511afbcc23fe3afa903501c42",
+  "asset_file_count": 146,
+  "dist_bytes": 1823220,
+  "clean_build": "Fresh output directory under existing frontend lock; old embedded dist and deliveries untouched.",
+  "contract_file": "/root/meshstrata/.local/b16-usage-api.md",
+  "contract_snapshot": "/root/meshstrata/.local/b16-usage-ui/usage-api.snapshot.md",
+  "contract_sha256": "2b6027b3f623b662c4af2f5505426974848aec3bf94b02cb54291ef30d841a75",
+  "source_sha256": {
+    "controller/web/src/data/http.ts": "4cb5828caa61e7d3ea638d166e6794a260e1652c2258b16ca8055415c6ebd6ae",
+    "controller/web/src/data/subscription-usage.ts": "f142948dfce547a642257eeb8ab8836815787b1ee71578ee8935e2746ae6045a",
+    "controller/web/src/features/subscriptions/LiveSubscriptionDetailPage.vue": "fb96f3dfcc47911b9cac532584b04be6471c0a90d9804a747468a3dc01ec97b6",
+    "controller/web/src/features/subscriptions/LiveSubscriptionUsage.vue": "709b709fc170f873c5097e373cc47f525ecc0709d94e425c424924516159cbf5",
+    "controller/web/src/features/subscriptions/UsageSnapshot.vue": "697ef57b706db92129b0c4c00ea39ee042417cdef15488890727ec8364f0fc0f",
+    "controller/web/src/features/subscriptions/usage-view.ts": "a4fab6ffa9575aa6d68eeb87c4cbc96dc2d7ecf4ec9823a6c47ed8913e9df24d",
+    "controller/web/src/features/subscriptions/locales/en.ts": "f9a623a4da22b9cffc6bb7e16f5099db916b08cfc9138ad0262d317b3c7a0bcf",
+    "controller/web/src/features/subscriptions/locales/zh-CN.ts": "cff29aee50e75e7422fc4fa51b225aa1779108c744e2909de9841cb4f512111c",
+    "controller/web/scripts/check-pages.sh": "29a966c458a3ece8cb661f32e37f461eba51ea4a6c3f1b5870d5fcd714bd1dde",
+    "controller/web/scripts/build-usage-ui.sh": "01d077f3e4796c42560bc12d846498082fca8e6e24fb7f833e57339889f69aa1",
+    "controller/web/scripts/check-usage.mjs": "4a048d74fdfa856c6a70f385f14fbe2d33c2d2f1cc2814718b34ab92e73dfcd8",
+    "controller/web/scripts/check-usage-pages.mjs": "3368282e861ce42ea5a0a3e95c04afea05ce4a8504afdb203d380cd68cd1b626",
+    "controller/web/scripts/check-usage-live.mjs": "8dff094e3a9f2edca44995c338d782c1016afd7f9fe182ee58a98a59e855a178",
+    "controller/web/scripts/usage-fixture.mjs": "b73ba6391641ab44e715f2c3573310c8b0ed6ae56ca69f2d7e5ad8da099cd4fc",
+    "controller/web/delivery/B16-usage-20261208.md": "16b6c99ee41459bc00d7e99baafda38323d902f35ffba31df630a04f50bfea7e"
+  },
+  "changed_paths": [
+    "controller/web/src/data/http.ts",
+    "controller/web/src/data/subscription-usage.ts",
+    "controller/web/src/features/subscriptions/LiveSubscriptionDetailPage.vue",
+    "controller/web/src/features/subscriptions/LiveSubscriptionUsage.vue",
+    "controller/web/src/features/subscriptions/UsageSnapshot.vue",
+    "controller/web/src/features/subscriptions/usage-view.ts",
+    "controller/web/src/features/subscriptions/locales/en.ts",
+    "controller/web/src/features/subscriptions/locales/zh-CN.ts",
+    "controller/web/scripts/check-pages.sh",
+    "controller/web/scripts/build-usage-ui.sh",
+    "controller/web/scripts/check-usage.mjs",
+    "controller/web/scripts/check-usage-pages.mjs",
+    "controller/web/scripts/check-usage-live.mjs",
+    "controller/web/scripts/usage-fixture.mjs",
+    "controller/web/delivery/B16-usage-20261208.md",
+    "controller/web/delivery/B16-usage-20261208-evidence.json"
+  ],
+  "checks": {
+    "data_contracts": "passed",
+    "shared_frontend_checks_typecheck_clean_vite": "passed",
+    "compiled_browser": {
+      "passed": true,
+      "phase": "Chinese-mobile",
+      "checks": [
+        "normal subscription detail and 3.5s idle perform no usage request; historical metrics independently unavailable",
+        "one explicit POST shows entry-only active connection bytes and complete totals; no idle polling afterwards",
+        "complete empty active snapshot displays true zero while lifetime bytes/connections remain unavailable; values may decrease",
+        "uint64 maximum survives actual JSON decoder and compiled page formatting without Number rounding",
+        "partial entry coverage keeps valid rows, exposes offline reason and withholds complete totals instead of filling missing values with zero",
+        "offline remains unavailable independently from complete zero",
+        "unsupported remains unavailable independently from complete zero",
+        "unknown remains unavailable independently from complete zero",
+        "busy/stale/rate/capacity/old API and foreign-subscription/request/history responses preserve prior result with truthful errors",
+        "cancel aborts one HTTP wait; late successful bytes cannot replace previous snapshot; no invented cancel API or retry",
+        "switching subscription cancels old wait and isolates late data and entry identities from the next subscription",
+        "subscription revision change aborts and clears stale scope before an old response can render",
+        "bounded client timeout aborts one request and never starts polling or repeated sampling",
+        "Chinese compiled detail keeps units, zero/missing/history semantics and fits 390px",
+        "only the agreed POST body is sent; real browser aborts recorded; no subscription mutations, page exceptions or external service requests"
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "usage_requests": 23,
+      "aborted_usage_requests": 4,
+      "index_sha256": "caefd24e155d973096085d695370cdf49f088a8189b41755a96578f6f20945ba",
+      "scope": "Clean compiled production entry with synthetic contract HTTP fixtures. Not a real Controller/Agent or Mihomo/platform acceptance."
+    },
+    "logs_sha256": {
+      "/root/meshstrata/.local/b16-usage-ui/build.log": "625d9619835bfaa67db9fd648c557994f8c53cdba8c6d778785562517cb6d200",
+      "/root/meshstrata/.local/b16-usage-ui/contracts-final.log": "ebb277483deb9d13d1027ab09b93185e4e41b086929a673b038ae9888d7a4b1b",
+      "/root/meshstrata/.local/b16-usage-ui/i18n.log": "5d8bd283f33ca758f387da7836bbe8cd6728b4152357dddbf722292137c85cf1",
+      "/root/meshstrata/.local/b16-usage-ui/browser1.log": "579cb88427956848b0286dd8a00a17541318e8bc84c488a608cabf02c8061502"
+    }
+  },
+  "real_chain": {
+    "executed": false,
+    "reason": "Backend/independent QA own real two-role + Controller/Agent/Mihomo scope; these are frontend contract fixtures.",
+    "first_boundary": "Embed this clean dist, verify served index, then compare real entry snapshots for same-route subscriptions and offline state."
+  },
+  "commands": {
+    "contract_check": "node controller/web/scripts/check-usage.mjs",
+    "compiled_browser": "LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf node controller/web/scripts/check-usage-pages.mjs /root/meshstrata/.local/b16-usage-ui/dist /tmp/b16-usage-browser-qa-new",
+    "real_page": "LD_LIBRARY_PATH=/root/meshstrata/.local/browser-check/libs/usr/lib/x86_64-linux-gnu FONTCONFIG_FILE=/root/meshstrata/.local/browser-check/fonts.conf node controller/web/scripts/check-usage-live.mjs /path/to/private-owned-usage-input.json",
+    "rebuild_only_if_source_changes": "bash controller/web/scripts/build-usage-ui.sh /root/meshstrata/.local/b16-usage-ui/dist-new"
+  },
+  "summary": "Explicit synchronous one-shot Query Usage; verified entry scope and exact uint64 values; complete zero/partial/offline/history independently represented; abort/late/subscription/revision guards; bilingual; no idle sampling/extra API."
+}

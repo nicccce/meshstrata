@@ -154,7 +154,7 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 		return domain.ID(session)
 	}}
 	ch, e = channel.New(channel.Options{
-		EnableResources: true, EnableLogTail: true,
+		EnableResources: true, EnableLogTail: true, EnableUsage: true,
 		Setup:    setupBridge,
 		EnableV2: cfg.EnableV2, Observations: publication,
 		Authenticator: nodes, Results: publication, Recovery: publication,

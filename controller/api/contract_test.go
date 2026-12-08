@@ -50,7 +50,7 @@ func fields(t reflect.Type) map[string]bool {
 func TestContractReferencesAndGoFields(t *testing.T) {
 	open := parse(t, OpenAPI)
 	ws := parse(t, ControlSchema)
-	for _, root := range []map[string]any{open, ws, parse(t, ControlV2Schema), parse(t, BundleSchema), parse(t, OfflineBundleV2Schema), parse(t, ControlSetupSchema)} {
+	for _, root := range []map[string]any{open, ws, parse(t, ControlV2Schema), parse(t, BundleSchema), parse(t, OfflineBundleV2Schema), parse(t, ControlSetupSchema), parse(t, ControlUsageSchema)} {
 		var walk func(any)
 		walk = func(v any) {
 			switch n := v.(type) {
@@ -79,6 +79,7 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		walk(root)
 	}
 	for name, value := range map[string]any{
+		"SubscriptionUsage": business.UsageView{}, "UsageRow": business.UsageRow{}, "UsageCounts": business.UsageCounts{}, "UsageHistory": business.UsageHistory{},
 		"NodeLogTailRequest": control.LogLimits{}, "NodeLogRecord": logging.TailRecord{},
 		"NodeMetadata": enrollment.NodeMetadata{}, "NodeLocation": enrollment.NodeLocation{}, "LocationSettings": enrollment.LocationSettings{}, "Node": domain.Node{}, "Task": domain.Task{}, "NodeResult": domain.NodeResult{}, "Mutation": domain.Mutation{}, "Problem": domain.Problem{}, "FieldError": domain.FieldError{}, "TaskAccepted": domain.TaskAccepted{}, "RevisionRef": domain.RevisionRef{},
 	} {
@@ -139,6 +140,7 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		"get /api/v1/nodes/{node_id}/metadata", "patch /api/v1/nodes/{node_id}/metadata",
 		"get /api/v1/nodes/{node_id}/resources", "post /api/v1/nodes/{node_id}/resources/query", "delete /api/v1/nodes/{node_id}/resources/queries/{request_id}",
 		"post /api/v1/nodes/{node_id}/logs/tail",
+		"post /api/v1/subscriptions/{subscription_id}/usage/query",
 		"get /api/v1/settings/location", "put /api/v1/settings/location", "get /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/location-batch",
 		"get /subscriptions/v1/config/{token}", "get /subscriptions/v1/provider/{token}",
 	} {
@@ -394,6 +396,22 @@ func TestSetupContractFields(t *testing.T) {
 		for k := range want {
 			if props[k] == nil {
 				t.Fatal(name, k)
+			}
+		}
+	}
+}
+
+func TestUsageControlFields(t *testing.T) {
+	root := parse(t, ControlUsageSchema)
+	for name, value := range map[string]any{"Identity": control.UsageIdentity{}, "Stats": control.UsageStats{}, "Entry": control.UsageEntry{}, "Request": control.UsageRequest{}, "Snapshot": control.UsageSnapshot{}} {
+		got := schema(t, root, "$defs", name, "properties")
+		want := fields(reflect.TypeOf(value))
+		if len(got) != len(want) {
+			t.Fatal(name, "field count")
+		}
+		for key := range want {
+			if got[key] == nil {
+				t.Fatal(name, key)
 			}
 		}
 	}

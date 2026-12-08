@@ -1,0 +1,197 @@
+{
+  "status": "passed_real_combination",
+  "candidate_scope": "unsigned development build; version=dev, commit=unknown",
+  "date": "2026-12-08",
+  "environment": {
+    "platform": "Linux x86_64",
+    "isolation": "owned network namespace and cgroup; loopback only",
+    "service_install": false
+  },
+  "controller_sha256": "dcea6473f3776fdfeaa5a3903802252bd75d9cd5b4d124185c33dc3cbefbb993",
+  "agent_sha256": "c50b02938c0188cd1ae6aec51b6bc9cf52cb0f19d6bb1927ab8f51e155514aca",
+  "mihomo_sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa",
+  "index_html_sha256": "caefd24e155d973096085d695370cdf49f088a8189b41755a96578f6f20945ba",
+  "frontend_manifest_sha256": "a098f0632a88e90e48b277f154090ead66c2906511afbcc23fe3afa903501c42",
+  "api_snapshot_sha256": "d1014a0fb1f04aab2a2213f16891bc581e8a1a5ce6b327233a84f3c6354fce14",
+  "frontend_mode": "embedded_HTTPS_passthrough",
+  "seconds": 200.33632654557005,
+  "phases": [
+    {
+      "state": "available",
+      "coverage": "complete",
+      "entries": 2,
+      "totals": {
+        "active_connections": "0",
+        "active_uploaded_bytes": "0",
+        "active_downloaded_bytes": "0",
+        "active_total_bytes": "0"
+      },
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "01_initial_zero_A",
+      "usage_requests": 1,
+      "kernel_reads": 2,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    },
+    {
+      "state": "available",
+      "coverage": "complete",
+      "entries": 2,
+      "totals": {
+        "active_connections": "1",
+        "active_uploaded_bytes": "65536",
+        "active_downloaded_bytes": "65536",
+        "active_total_bytes": "131072"
+      },
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "02_active_A",
+      "usage_requests": 1,
+      "kernel_reads": 2,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    },
+    {
+      "state": "available",
+      "coverage": "complete",
+      "entries": 1,
+      "totals": {
+        "active_connections": "1",
+        "active_uploaded_bytes": "32768",
+        "active_downloaded_bytes": "32768",
+        "active_total_bytes": "65536"
+      },
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "03_active_B",
+      "usage_requests": 1,
+      "kernel_reads": 1,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    },
+    {
+      "state": "available",
+      "coverage": "complete",
+      "entries": 2,
+      "totals": {
+        "active_connections": "0",
+        "active_uploaded_bytes": "0",
+        "active_downloaded_bytes": "0",
+        "active_total_bytes": "0"
+      },
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "04_A_closed",
+      "usage_requests": 1,
+      "kernel_reads": 2,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    },
+    {
+      "state": "available",
+      "coverage": "complete",
+      "entries": 1,
+      "totals": {
+        "active_connections": "1",
+        "active_uploaded_bytes": "32768",
+        "active_downloaded_bytes": "32768",
+        "active_total_bytes": "65536"
+      },
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "05_B_still_active",
+      "usage_requests": 1,
+      "kernel_reads": 1,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    },
+    {
+      "state": "available",
+      "coverage": "complete",
+      "entries": 1,
+      "totals": {
+        "active_connections": "0",
+        "active_uploaded_bytes": "0",
+        "active_downloaded_bytes": "0",
+        "active_total_bytes": "0"
+      },
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "06_B_closed_zero",
+      "usage_requests": 1,
+      "kernel_reads": 1,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    },
+    {
+      "state": "partial",
+      "coverage": "partial",
+      "entries": 2,
+      "totals": null,
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "07_A_real_partial",
+      "usage_requests": 1,
+      "kernel_reads": 1,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    },
+    {
+      "state": "unavailable",
+      "coverage": "none",
+      "entries": 1,
+      "totals": null,
+      "original_authority_matched": true,
+      "history_all_null": true,
+      "stage": "08_B_real_offline",
+      "usage_requests": 1,
+      "kernel_reads": 0,
+      "idle_before_reads": 0,
+      "idle_after_reads": 0,
+      "real_UI": true,
+      "matched_assets": 26
+    }
+  ],
+  "explicit_UI_queries": 8,
+  "product_kernel_reads": 10,
+  "idle_windows": 16,
+  "idle_seconds_minimum_each": 3.5,
+  "idle_kernel_reads": 0,
+  "loaded_asset_files_each_browser": 26,
+  "verified_manifest_files": 146,
+  "time_fields_checked": true,
+  "raw_metadata_exposed": false,
+  "cleanup": {
+    "owned_cgroup_removed": true,
+    "forced_cleanup": false,
+    "low_space_abort": false
+  },
+  "registered_processes_exited": true,
+  "private_index": ".local/b16usage/run3",
+  "private_result_sha256": "fbd3535493b86a5458531159966cea2cf2297d5cb6becd258ca0ff649c53418f",
+  "fixture_failures_preserved": [
+    "run1: distinct default egress policies rejected at subscription creation",
+    "run2: QA client used invalid warn log level"
+  ],
+  "unverified": [
+    "signed release packaging/install",
+    "OS TUN and normal DNS",
+    "historical cumulative usage (unsupported; null by contract)",
+    "other protocols, platforms and external T04"
+  ]
+}
