@@ -9,6 +9,10 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[3]
 
+# The acceptance runner uses assertions to validate inputs and outcomes.
+if not __debug__:
+    raise RuntimeError('Recovery acceptance requires Python assertions')
+
 
 def sha(path):
     with Path(path).open('rb') as stream:
