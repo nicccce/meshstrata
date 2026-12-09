@@ -1,0 +1,116 @@
+#!/bin/sh
+# Independently approve this entry, index, public key and native tool fingerprints.
+set -eu
+umask 077
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+fail() { echo SCHEMA15_MEDIA_UNTRUSTED >&2; exit 1; }
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || fail
+node="$root/roles/node"
+recovery="$root/roles/recovery"
+service="$root/roles/service"
+pin=@KEY@
+installer=@INSTALLER@
+tool=@SERVICE@
+check() {
+ [ -f "$1" ] && [ ! -L "$1" ] || fail
+ actual=$(sha256sum "$1") || fail
+ [ "${actual%% *}" = "$2" ] || fail
+}
+service_rc() (
+ native "$service/meshstrata-service" "$tool" "$@" \
+  --addon-dir "$service" --addon-trust-key "$service/review-key.pub" --addon-trust-key-sha256 "$pin" \
+  --product-dir "$node" --product-trust-key "$node/review-key.pub" --product-trust-key-sha256 "$pin" \
+  --controller-delta-dir "$node" --controller-delta-trust-key "$node/review-key.pub" --controller-delta-trust-key-sha256 "$pin" \
+  --recovery-dir "$recovery" --recovery-trust-key "$recovery/review-key.pub" --recovery-trust-key-sha256 "$pin"
+)
+verify() {
+ (cd "$root" && sha256sum -c SHA256SUMS >/dev/null) || fail
+ check "$node/review-key.pub" "$pin"
+ check "$node/meshstrata-installer" "$installer"
+ check "$node/meshstrata-controller" @CONTROLLER@
+ check "$node/meshstrata-agent" @AGENT@
+ check "$service/controller-service.sh" @BOOTSTRAP@
+ check "$service/meshstrata-service" "$tool"
+ check "$recovery/meshstrata-recovery" @RECOVERY@
+ service_rc verify </dev/null >/dev/null
+ "$node/meshstrata-installer" --bundle "$node" --trust-key "$node/review-key.pub" \
+  --trust-key-sha256 "$pin" --installer-sha256 "$installer" --verify-only </dev/null >/dev/null
+}
+blocked_service() {
+ for arg do
+  case "$arg" in
+   --product-*|-product-*|--controller-delta-*|-controller-delta-*|--recovery-dir*|-recovery-dir*|--recovery-trust-*|-recovery-trust-*|--addon-*|-addon-*|--trust-key*|-trust-key*|--service-tool-sha256*|-service-tool-sha256*) fail;;
+  esac
+ done
+}
+native() {
+ source=$1; expected=$2; shift 2
+ check "$source" "$expected"
+ stage=$(mktemp -d "${TMPDIR:-/tmp}/meshstrata-schema15.XXXXXXXX") || fail
+ child=
+ cleanup() { rm -rf "$stage"; }
+ forward() { trap - HUP INT TERM; if [ -n "$child" ]; then kill -s "$1" "$child" 2>/dev/null || :; wait "$child" || :; fi; exit "$2"; }
+ trap cleanup EXIT
+ trap 'forward HUP 129' HUP
+ trap 'forward INT 130' INT
+ trap 'forward TERM 143' TERM
+ cp "$source" "$stage/tool" || fail
+ check "$stage/tool" "$expected"
+ chmod 0700 "$stage/tool"
+ exec 3<&0
+ "$stage/tool" "$@" <&3 3<&- &
+ child=$!
+ exec 3<&-
+ set +e
+ wait "$child"
+ status=$?
+ set -e
+ child=
+ exit "$status"
+}
+action=${1:-verify}
+[ "$#" -eq 0 ] || shift
+case "$action" in
+ verify)
+  [ "$#" -eq 0 ] || fail
+  verify
+  echo 'SCHEMA15_MEDIA_VERIFIED profile=b16-schema15-install-dev1'
+  ;;
+ svc)
+  [ "$#" -gt 0 ] || fail
+  blocked_service "$@"
+  verify
+  service_rc "$@"
+  ;;
+ node)
+  for arg do
+   case "$arg" in --bundle*|-bundle*|--trust-key*|-trust-key*|--installer-sha256*|-installer-sha256*) fail;; esac
+  done
+  verify
+  sh "$node/install.sh" --bundle "$node" --trust-key "$node/review-key.pub" \
+   --trust-key-sha256 "$pin" --installer-sha256 "$installer" "$@"
+  ;;
+ controller|agent)
+  verify
+  case "$action" in controller) expected=@CONTROLLER@;; agent) expected=@AGENT@;; esac
+  native "$node/meshstrata-$action" "$expected" "$@"
+  ;;
+ recovery)
+  [ "$#" -gt 0 ] || fail
+  for arg do
+   case "$arg" in --release-dir*|-release-dir*|--trust-key*|-trust-key*|--controller-binary*|-controller-binary*|--controller-sha256*|-controller-sha256*) fail;; esac
+  done
+  verify
+  case "$1" in
+   backup|restore)
+    native "$recovery/meshstrata-recovery" @RECOVERY@ "$@" -release-dir "$node" \
+     -trust-key "$node/review-key.pub" -trust-key-sha256 "$pin" \
+     -controller-binary "$node/meshstrata-controller" -controller-sha256 @CONTROLLER@
+    ;;
+   keygen|version) native "$recovery/meshstrata-recovery" @RECOVERY@ "$@";;
+   *) fail;;
+  esac
+  ;;
+ *) echo 'usage: sh media.sh verify | svc ACTION [flags] | node [flags] | controller ACTION | agent ACTION | recovery ACTION' >&2; exit 2;;
+esac
