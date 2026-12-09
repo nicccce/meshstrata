@@ -1,0 +1,382 @@
+{
+  "status": "passed_real_final_combination",
+  "client_date": "2026-12-09",
+  "private_index": ".local/b16logpolicy/run9",
+  "private_result_sha256": "6e21489159ea602dfdf024822f48c19f858fcead70bf549d695e006a4207bee6",
+  "seconds": 153.3952196808532,
+  "environment": {
+    "system": "Linux",
+    "architecture": "x86_64",
+    "uid": 0,
+    "isolation": "owned network namespace/cgroup; ordinary CLI; enrolled control_only Agent",
+    "service_install": false
+  },
+  "candidate_scope": "unsigned working-tree dev binaries, not signed deployment media",
+  "versions": {
+    "controller": {
+      "component": "controller",
+      "version": "dev",
+      "commit": "unknown",
+      "build_time": "unknown"
+    },
+    "agent": {
+      "component": "agent",
+      "version": "dev",
+      "commit": "unknown",
+      "build_time": "unknown"
+    }
+  },
+  "roles": {
+    "controller": {
+      "path": "/tmp/meshstrata-logpolicy-final/meshstrata-controller",
+      "sha256": "9e6b5fa31ea9f0228fddebb2edce9327670af5c716cefce322a038a013a3d36d"
+    },
+    "agent": {
+      "path": "/tmp/meshstrata-logpolicy-final/meshstrata-agent",
+      "sha256": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e"
+    }
+  },
+  "index_sha256": "4f4b4e003170a533ff85c320470878eb283c8578e3dc76aeaa48d2cebc63ada5",
+  "ui_manifest_sha256": "e25642b99f2a1aca903fe42bd2954032f917f7bf6f413eac7db1b2f98786beca",
+  "backend_manifest_sha256": "e34aa3bc3af9f1e6d479b44c97cb8d8a09bf33e9b775d135b00fb1b92dcff76d",
+  "matched_manifest_files": 151,
+  "handoffs": {
+    "api": "df03e193a96efea401c62d9aa9210f3076a514e776bbdc01c461327ce6f28a5a",
+    "backend": "ac50b88a1cade43e860270023b209deeb4dc6b2122a4cbc125742f3eeaa8e622",
+    "ui": "bc9f33ec91b801a3c6b23c9e36186ce73ca88232b29c7ee795448c68c2ec573d"
+  },
+  "producer_status_at_start": "built_final_smoke_pending",
+  "final_built_candidate_explicitly_authorized": true,
+  "frontend_mode": "embedded_HTTPS_passthrough",
+  "actual_executables": {
+    "controller": "9e6b5fa31ea9f0228fddebb2edce9327670af5c716cefce322a038a013a3d36d",
+    "agent": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e"
+  },
+  "normal_browser_logins": 1,
+  "browser_phases": 12,
+  "UI_write_attempts": 7,
+  "UI_successful_base_saves": 5,
+  "UI_debug_starts": 1,
+  "UI_expected_stale_revision_rejections": 1,
+  "idle_windows": 24,
+  "idle_seconds_each": 2,
+  "idle_policy_requests": 0,
+  "unique_loaded_assets": 28,
+  "Controller_debug_confirmation_postchecked": true,
+  "stages": [
+    {
+      "stage": "startup_baseline_not_overridden",
+      "configured": false
+    },
+    {
+      "stage": "UI_save",
+      "matched_assets": 28,
+      "writes": 1,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "UI_read",
+      "matched_assets": 25,
+      "writes": 0,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "real_Agent_file_and_tail_match",
+      "records": 3,
+      "files": {
+        "observed_at": 1796748750.7371693,
+        "component": "agent",
+        "files": [
+          {
+            "name": "agent.1796748750263894320.log",
+            "inode": 477225,
+            "bytes": 319,
+            "born_ns": 1796748750263894320,
+            "sha256": "4e44f01b0c762a2217ef7249b2d8f6231e184030cb95e56cda94d495804f19da",
+            "records": 3
+          }
+        ],
+        "bytes": 319,
+        "levels": {
+          "DEBUG": 0,
+          "INFO": 3,
+          "WARN": 0,
+          "ERROR": 0
+        }
+      }
+    },
+    {
+      "stage": "real_size_and_file_count_rotation_pass",
+      "load": {
+        "attempted_real_TLS_failures": 128,
+        "seconds": 0.3477860647253692
+      },
+      "before": {
+        "observed_at": 1796748751.2774873,
+        "component": "controller",
+        "files": [
+          {
+            "name": "controller.1796748751266738128.log",
+            "inode": 477239,
+            "bytes": 970,
+            "born_ns": 1796748751266738128,
+            "sha256": "2cd033c88b97b8c9cb397595e92b3887184714b8972bea406a95ee30bcddd3ce",
+            "records": 10
+          },
+          {
+            "name": "controller.1796748751270265151.log",
+            "inode": 477240,
+            "bytes": 871,
+            "born_ns": 1796748751270265151,
+            "sha256": "1842801a903f4dca3aee9799cc73bc1148e66c03de32ae2e79207207a829cf3a",
+            "records": 9
+          }
+        ],
+        "bytes": 1841,
+        "levels": {
+          "DEBUG": 0,
+          "INFO": 0,
+          "WARN": 0,
+          "ERROR": 19
+        }
+      },
+      "after": {
+        "observed_at": 1796748751.654545,
+        "component": "controller",
+        "files": [
+          {
+            "name": "controller.1796748751641489240.log",
+            "inode": 477250,
+            "bytes": 968,
+            "born_ns": 1796748751641489240,
+            "sha256": "2d5b6bcaeecb79f5f39c9e2c1928b97fbc929eb99a08d9210b42159985d633e4",
+            "records": 10
+          },
+          {
+            "name": "controller.1796748751646277149.log",
+            "inode": 477251,
+            "bytes": 970,
+            "born_ns": 1796748751646277149,
+            "sha256": "83743b46e32af096f4bd9502a9e12acc37562b52e184e3e52ac23d797c6f66ce",
+            "records": 10
+          }
+        ],
+        "bytes": 1938,
+        "levels": {
+          "DEBUG": 0,
+          "INFO": 0,
+          "WARN": 0,
+          "ERROR": 20
+        }
+      }
+    },
+    {
+      "stage": "UI_save",
+      "matched_assets": 25,
+      "writes": 1,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "real_total_and_retention_pass",
+      "bounded": {
+        "observed_at": 1796748760.5619001,
+        "component": "controller",
+        "files": [
+          {
+            "name": "controller.1796748760551605226.log",
+            "inode": 477291,
+            "bytes": 969,
+            "born_ns": 1796748760551605226,
+            "sha256": "bd337435c6352d42e23208d1968026c7f02892977265795c21e33d7c4ae9c554",
+            "records": 10
+          },
+          {
+            "name": "controller.1796748760558503607.log",
+            "inode": 477292,
+            "bytes": 97,
+            "born_ns": 1796748760558503607,
+            "sha256": "a353158bed6676b0da2b20faaed6bef18a0ea873b70cdcb8fd2878964dc760fd",
+            "records": 1
+          }
+        ],
+        "bytes": 1066,
+        "levels": {
+          "DEBUG": 0,
+          "INFO": 0,
+          "WARN": 0,
+          "ERROR": 11
+        }
+      },
+      "real_elapsed_seconds": 6.029881567694247,
+      "test_clock": false,
+      "backdated_files": false
+    },
+    {
+      "stage": "UI_save",
+      "matched_assets": 25,
+      "writes": 1,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "UI_invalid",
+      "matched_assets": 25,
+      "writes": 0,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "UI_conflict",
+      "matched_assets": 25,
+      "writes": 1,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "UI_save",
+      "matched_assets": 25,
+      "writes": 1,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "UI_debug",
+      "matched_assets": 25,
+      "writes": 1,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "final_expiry_consumption_persisted_without_query",
+      "consumed": true,
+      "same_Agent_PID": true,
+      "controller_offline": true
+    },
+    {
+      "stage": "UI_read",
+      "matched_assets": 25,
+      "writes": 0,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "debug_local_expiry_proven",
+      "browser_closed": true,
+      "controller_disconnected": true,
+      "same_Agent_PID_through_expiry": true,
+      "active_restart_preserved_deadline": true,
+      "post_expiry_restart_did_not_reopen": true,
+      "lower_level_event_observed": true,
+      "lower_level_event_suppressed_after_expiry": true
+    },
+    {
+      "stage": "UI_save",
+      "matched_assets": 25,
+      "writes": 1,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "UI_read",
+      "matched_assets": 25,
+      "writes": 0,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "UI_read",
+      "matched_assets": 25,
+      "writes": 0,
+      "idle_no_refresh": true
+    },
+    {
+      "stage": "offline_desired_then_actual_confirmed",
+      "saved_while_offline": true,
+      "offline_not_called_applied": true,
+      "reconnect_latest_confirmed": true
+    }
+  ],
+  "stdout_stderr_bytes": 0,
+  "all_registered_processes_exited": true,
+  "cleanup": {
+    "owned_cgroup_removed": true,
+    "forced_cleanup": false,
+    "low_space_abort": false,
+    "private_browser_RAM_removed": true
+  },
+  "minimum_available_bytes": {
+    "root": 73154560,
+    "tmp": 67952640,
+    "browser_ram": 817078272
+  },
+  "old_results_preserved": [
+    {
+      "run": "run1",
+      "result": "fail",
+      "first_step": "UI_save_five_fields_and_confirm",
+      "sha256": "36b86d1def8a2ffdb454200c1071bad8f4bab670eabf45973a8804d527caeb97"
+    },
+    {
+      "run": "run2",
+      "result": "environment_capacity_abort",
+      "first_step": null,
+      "sha256": "066ca754fa551479c3b7ab54a041d7cd357aa5f9d35230fbfc5520c6d9695037"
+    },
+    {
+      "run": "run3",
+      "result": "fail",
+      "first_step": "ordinary_HTTPS_Controller_and_Agent",
+      "sha256": "5a13dbec302cc4572dfdf633ab88c4177ee5ef56af8b677121386ff74f38ca45"
+    },
+    {
+      "run": "run4",
+      "result": "fail",
+      "first_step": "UI_save_five_fields_and_confirm",
+      "sha256": "1f735fed9d36a555e5b541e93607692bb060f8d595d2c9bc24f424dcc6d36118"
+    },
+    {
+      "run": "run5",
+      "result": "fail",
+      "first_step": "UI_save_five_fields_and_confirm",
+      "sha256": "0e0666a4c81a24dfb09df47a7bd21f3ecb3c0e787269dd61aad035f918135738"
+    },
+    {
+      "run": "run6",
+      "result": "fail",
+      "first_step": "UI_invalid_and_concurrent_save",
+      "sha256": "943e82eafac6d183259ff30be0d849f232630195deecf9eda30a439bd321678c"
+    },
+    {
+      "run": "run7",
+      "result": "fail",
+      "first_step": "real_size_and_file_count_rotation",
+      "sha256": "265671b47731d6293232643ec9b4dc85dcb5d87c05808a613fbee384ff68453c"
+    },
+    {
+      "run": "run8",
+      "result": "fail",
+      "first_step": "UI_debug_then_close_disconnect_and_restart",
+      "sha256": "c7bb7c4eed3bafe0182936ada2a2993b1cfcd44e4dddc09db2195eb3b783f65c"
+    },
+    {
+      "run": "run9",
+      "result": "pass",
+      "first_step": null,
+      "sha256": "6e21489159ea602dfdf024822f48c19f858fcead70bf549d695e006a4207bee6"
+    }
+  ],
+  "not_independently_tested": [
+    "signed package/install or real init managers",
+    "system reboot/cross-boot",
+    "wall-clock rollback/injected clock",
+    "FIFO/persistence failure/ENOSPC",
+    "old Agent negotiation matrix",
+    "frp/journald/container policy",
+    "external T04 or traffic/backup matrix"
+  ],
+  "git_writes": false,
+  "source_sha256": {
+    "preflight.py": "6710d8999d59bfd138b47c099eed9f41bf76af1f127a5a79daf37f66afe86178",
+    "README.md": "d52b25058c7c5d6d87bb419077cbafaaa67a84d0e636e0f1bfc99c8e27b65922",
+    "disk.py": "6fb967118008aebb03e39c10e81804a7555fcc8c16f28edc2d17ae609e7c331c",
+    "journey.mjs": "2b715e3cf13f08f33598c07ff38acfac1d1fd5e43e824db302e433b0bcc0e7cc",
+    "load.py": "3d6ac7f76b4a998f47d1251e621a9ae76dd8a143cf21ef3ccf2d58d948394c3a",
+    "contract.py": "3bd01f47e8e7870702f144c03dfc8ead2fc0177afbe7fd58260640305577e270",
+    "run.py": "471b3292106491b97636a8537f77b9e6e5a801298d4c6898bd0c8f2ef6b9aba5",
+    "fixture.py": "5d12487925cdaaca449b890b4f7805784ea815dce53bfa256189c423d83cf6e3",
+    "execute.py": "9423d51b0b6171a5770415d7d24f9d20b8f4cf2b829ceda30b77648c500193b0",
+    "RESULT.md": "b1dee1757e1ca1fadb6ad668c8702b4fba416f3f002a90f22219fb2b7c277440"
+  }
+}
