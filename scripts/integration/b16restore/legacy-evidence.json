@@ -1,0 +1,66 @@
+{
+  "status": "passed_original_schema12_CLI_only",
+  "private_index": ".local/b16restore/legacy1",
+  "result_sha256": "93ea71e8222c137203c93b41f8cef585abeb3d8c720a16591b8a056c38e61a4b",
+  "seconds": 6.508217555005103,
+  "recovery": {
+    "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/recovery/meshstrata-recovery",
+    "sha256": "e3eeefac70b1e6ebb73c1441c8da071751d01816f7fedd70f76bd8a21a2dcc21"
+  },
+  "controller": {
+    "path": "/root/meshstrata/.local/b16rc-delivery/meshstrata-b16-local-rc1/roles/node/meshstrata-controller",
+    "sha256": "50ca5ce879dd97964b1e47d878d32aad7c84d8c8c0935f0f89577528be11b0aa"
+  },
+  "node_signed_index_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+  "approved_key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+  "schema_versions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "archive_sha256": "4f5b70bea8d0bfe05be83d415b0af6979e2bda4bd81af29b06efd47b8227e008",
+  "old_session_rejected": true,
+  "normal_password_login": true,
+  "source_unchanged": true,
+  "CLI_calls": [
+    {
+      "action": "keygen",
+      "exit_code": 0,
+      "seconds": 0.007155582774430513
+    },
+    {
+      "action": "backup",
+      "exit_code": 0,
+      "seconds": 2.0713058719411492
+    },
+    {
+      "action": "restore",
+      "exit_code": 0,
+      "seconds": 1.9756295648403466
+    }
+  ],
+  "cleanup": {
+    "owned_cgroup_removed": true,
+    "private_RAM_removed": true,
+    "forced_cleanup": false,
+    "low_space_abort": false,
+    "memory_peak_bytes": 180781056,
+    "minimum_available_bytes": {
+      "root": 39407616,
+      "tmp": 61202432,
+      "ram": 877768704
+    }
+  },
+  "new_tool_schema12_compatibility_tested": false,
+  "schema15_recovery_tested": false,
+  "signed_media_install_tested": false
+}

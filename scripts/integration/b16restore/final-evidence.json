@@ -1,0 +1,91 @@
+{
+  "status": "passed_final_signed_recovery_CLI",
+  "private_run_index": ".local/b16restore/final1",
+  "private_result_sha256": "9dc0bc16dcafdbd4a6e4991f88d26ba26686d46f05b8c3ffba3bbd3cdd1b8056",
+  "handoff_sha256": "9f6175782b9154955a28bb4dbc7a6338dd4fbba7886e801c583426ec06bcb0b2",
+  "profile_sha256": "358e382161b53a82ab4af4e2dfa002ef0b3c7fdb73b7bdbd1c99cf1f4a2fada5",
+  "role_sha256": {
+    "controller": "9e6b5fa31ea9f0228fddebb2edce9327670af5c716cefce322a038a013a3d36d",
+    "agent": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e",
+    "recovery": "a9b1ab4a944f6a1aaae60d4757ec0c8797fb6278f731180412f7052ddba600be"
+  },
+  "recovery_signed_index_sha256": "3b7ea02dc7ae0a140bf1a815a9301f8575514ca6f2fcf4e0cf5e7f5538976f6f",
+  "recovery_build": {
+    "component": "recovery",
+    "version": "b16-schema15-recovery-dev1",
+    "commit": "5cf41e3388b0e157867ef76399113be0da96754b+working-tree.dab1c51fd8cd5382",
+    "build_time": "2026-12-09T04:58:01Z"
+  },
+  "node_signed_index_sha256": "c9d37a1dbb90374b35c3e03da48cdc68c49e5c30e06127cdfa112ae7af82910d",
+  "legacy_signed_index_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+  "seconds": 25.222405653912574,
+  "stages": [
+    {
+      "stage": "new_CLI_original_schema12_archive_empty_restore"
+    },
+    {
+      "stage": "new_CLI_schema12_backward_compatibility_pass",
+      "schema": 12,
+      "normal_password_login": true
+    },
+    {
+      "stage": "schema15_normal_Agent_only_and_combined_cold_backup"
+    },
+    {
+      "stage": "cross_profile_and_old_tool_refusal_before_target"
+    },
+    {
+      "stage": "exact_12_15_boundaries_pass",
+      "cross_profiles_rejected": true,
+      "old_tool_rejects15": true,
+      "targets_absent": true
+    },
+    {
+      "stage": "Agent_only_empty_restore_preserves_control_state"
+    },
+    {
+      "stage": "Agent_only_offline_native_policy_pass",
+      "original_bytes": true,
+      "consumed": true,
+      "expired": true,
+      "no_Controller_needed": true
+    },
+    {
+      "stage": "combined_empty_restore_preserves_database_and_both_records"
+    },
+    {
+      "stage": "restored_login_identity_and_exact_debug_replay_pass",
+      "old_session_rejected": true,
+      "same_identity": true,
+      "latest_policy_confirmed": true,
+      "replay_did_not_extend": true
+    },
+    {
+      "stage": "normal_restored_restart_does_not_reopen_debug"
+    },
+    {
+      "stage": "complete",
+      "schema15_Agent_and_combined": true,
+      "schema12_new_tool_compatible": true,
+      "old_tool_and_cross_profiles_refused": true,
+      "restart_did_not_reopen": true
+    }
+  ],
+  "source_unchanged": true,
+  "original_cold_source_path_restored": true,
+  "cleanup": {
+    "owned_cgroup_removed": true,
+    "private_RAM_removed": true,
+    "forced_cleanup": false,
+    "low_space_abort": false,
+    "memory_peak_bytes": 374493184,
+    "minimum_available_bytes": {
+      "root": 32456704,
+      "tmp": 55005184,
+      "ram": 876371968
+    },
+    "original_source_path_repaired_in_parent": false
+  },
+  "previous_run_evidence_sha256": "f42ba3f5cdba6c0a486eb8899e6906d5ab67a63e50f9aa23d096b682e4581181",
+  "signed_media_tested": false
+}

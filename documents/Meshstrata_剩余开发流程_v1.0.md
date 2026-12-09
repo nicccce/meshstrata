@@ -54,7 +54,9 @@
 
 恢复工具已支持数据库版本 12 和 15 的独立发布包。版本 15 备份保留 Controller 与 Agent 已接受的日志策略修订、原 debug 截止及到期标记。组件测试覆盖空目标恢复、过期后重启和有效租约保留原截止；版本 12 的原签名包已通过公开备份和恢复入口。[恢复交付与测试范围](backend-delivery/B16-schema15-recovery.md)
 
-独立验收已准备好版本 15 的真实停机状态，Controller 与 Agent 均已记录修订 3 的 debug 到期。下一步用版本 15 开发签名包走正常 CLI，分别恢复单 Agent 和 Controller 加 Agent，检查身份、限额及重启后的实际日志级别。通过后再制作整套安装候选并验证 Ubuntu 与 Alpine 首装。
+版本 15 本地开发签名包已通过正常 CLI 的两类冷备与空目标恢复。单 Agent 离线启动后仍报告修订 3、debug 已到期、实际级别 info。组合恢复后原节点身份重连，日志限额保持，旧管理会话失效；重放原 debug 请求并再次重启，截止时间保持原值。新工具也成功恢复了原版本 12 工具创建的归档。首次运行耗时 24.42 秒；发布方随后更新了 Recovery，协调方核对最终签名索引并用同一停机源完整复跑，25.22 秒通过。[首次独立验收](../scripts/integration/b16restore/RESULT.md) · [最终工具摘要与复跑结果](../scripts/integration/b16restore/final-evidence.json)
+
+下一批为 Ubuntu/systemd 和 Alpine/OpenRC 的整套介质首装。恢复验收复用的是停机源的 Controller 和 Agent；首装候选需嵌入含旧日志级别兼容修复的页面，并按其实际 Controller 重新核对服务与恢复工具的绑定。
 
 ## 执行与停止规则
 

@@ -1,0 +1,221 @@
+{
+  "status": "passed_independent_schema15_and_legacy12_CLI",
+  "date": "2026-12-09",
+  "private_seed_index": ".local/b16restore/seed1",
+  "private_legacy_index": ".local/b16restore/legacy1",
+  "private_run_index": ".local/b16restore/run1",
+  "private_result_sha256": "9c2bea5ad7f3d005f6025e664298657a189e66dbc3f6a787e59b01d79c586786",
+  "seconds": 24.415919517166913,
+  "environment": {
+    "system": "Linux",
+    "architecture": "x86_64",
+    "uid": 0,
+    "isolation": "owned mount/network namespace and 512MiB cgroup; normal CLI only"
+  },
+  "roles": {
+    "controller": {
+      "path": "/tmp/meshstrata-b16-recovery-release/candidate-v1/release15/meshstrata-controller",
+      "sha256": "9e6b5fa31ea9f0228fddebb2edce9327670af5c716cefce322a038a013a3d36d"
+    },
+    "agent": {
+      "path": "/tmp/meshstrata-b16-recovery-release/candidate-v1/release15/meshstrata-agent",
+      "sha256": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e"
+    },
+    "recovery": {
+      "path": "/tmp/meshstrata-b16-recovery-release/candidate-v1/recovery15/meshstrata-recovery",
+      "sha256": "aa7ada1f25d6018b772e96d94030d9e3de063e5406478e182e371b7c3195875a"
+    }
+  },
+  "versions": {
+    "controller": {
+      "component": "controller",
+      "version": "dev",
+      "commit": "unknown",
+      "build_time": "unknown"
+    },
+    "agent": {
+      "component": "agent",
+      "version": "dev",
+      "commit": "unknown",
+      "build_time": "unknown"
+    },
+    "recovery": {
+      "component": "recovery",
+      "version": "b16-schema15-recovery-dev1",
+      "commit": "5cf41e3388b0e157867ef76399113be0da96754b+working-tree.67195b8f6f23edf4",
+      "build_time": "2026-12-09T04:52:27Z"
+    }
+  },
+  "new_key_file_sha256": "e4b544d929fd8de4e97831fee53c224f605a4f269238d8a1e5ce50609d461cb9",
+  "node15_index_sha256": "c9d37a1dbb90374b35c3e03da48cdc68c49e5c30e06127cdfa112ae7af82910d",
+  "recovery15_package": {
+    "tool_index_sha256": "59535535e12031e36ac5e2b672e9041bc5fb78f9fd412028ead7c6c7c9451c49",
+    "manifest_sha256": "0bb3d53c06fd3016790b55b5f77358886979af4680cce37f0f6a40af5c72170d",
+    "source_digest": "67195b8f6f23edf4790174b5b277015dffe609c18e741d7332ba3bfde6b21d7c",
+    "source_files": 98
+  },
+  "profile_sha256": "9905b45e57e2b3cd6c4fbb5c052cbdf652758f868dd6d546351168fab77e9584",
+  "old12_key_file_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+  "old12_index_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+  "handoff_sha256": "60f3b1f5ad0d5cda381a4e42f9a3532987f8af922531f806fbc0e682131c9efa",
+  "trust_review": "Independent signer/index/source/role-binding checks passed; approved only for this isolated local development recovery QA; never production",
+  "publication_evidence_level": "Node+Recovery signed role packages and profile independently verified; public CLI recovery actually executed; portable media/installer/services not tested",
+  "source_schema15_revision": 3,
+  "source_policy": {
+    "level": "info",
+    "file_bytes": 2048,
+    "files": 3,
+    "total_bytes": 6144,
+    "retention_seconds": 120
+  },
+  "source_configured": true,
+  "source_debug_consumed": true,
+  "source_idempotency_rows": 2,
+  "source_policy_sha256": {
+    "controller": "0e7477b355f2a211a8b95fb0299879bd0c43b9387b4e1a058ddef22fb419de38",
+    "agent": "80883ea7dba025247e4f421c4687ed60e343b20d5042c4e6f1343bca9f886634"
+  },
+  "stages": [
+    {
+      "stage": "new_CLI_original_schema12_archive_empty_restore"
+    },
+    {
+      "stage": "new_CLI_schema12_backward_compatibility_pass",
+      "schema": 12,
+      "normal_password_login": true
+    },
+    {
+      "stage": "schema15_normal_Agent_only_and_combined_cold_backup"
+    },
+    {
+      "stage": "cross_profile_and_old_tool_refusal_before_target"
+    },
+    {
+      "stage": "exact_12_15_boundaries_pass",
+      "cross_profiles_rejected": true,
+      "old_tool_rejects15": true,
+      "targets_absent": true
+    },
+    {
+      "stage": "Agent_only_empty_restore_preserves_control_state"
+    },
+    {
+      "stage": "Agent_only_offline_native_policy_pass",
+      "original_bytes": true,
+      "consumed": true,
+      "expired": true,
+      "no_Controller_needed": true
+    },
+    {
+      "stage": "combined_empty_restore_preserves_database_and_both_records"
+    },
+    {
+      "stage": "restored_login_identity_and_exact_debug_replay_pass",
+      "old_session_rejected": true,
+      "same_identity": true,
+      "latest_policy_confirmed": true,
+      "replay_did_not_extend": true
+    },
+    {
+      "stage": "normal_restored_restart_does_not_reopen_debug"
+    },
+    {
+      "stage": "complete",
+      "schema15_Agent_and_combined": true,
+      "schema12_new_tool_compatible": true,
+      "old_tool_and_cross_profiles_refused": true,
+      "restart_did_not_reopen": true
+    }
+  ],
+  "CLI_calls_grouped_by_tool_profile": [
+    {
+      "action": "restore",
+      "exit_code": 0,
+      "seconds": 2.2671611118130386
+    },
+    {
+      "action": "restore",
+      "exit_code": 1,
+      "seconds": 2.169824954122305
+    },
+    {
+      "action": "keygen",
+      "exit_code": 0,
+      "seconds": 0.009872219990938902
+    },
+    {
+      "action": "backup",
+      "exit_code": 0,
+      "seconds": 2.660144465044141
+    },
+    {
+      "action": "backup",
+      "exit_code": 0,
+      "seconds": 2.656784142833203
+    },
+    {
+      "action": "restore",
+      "exit_code": 1,
+      "seconds": 2.003066228237003
+    },
+    {
+      "action": "restore",
+      "exit_code": 0,
+      "seconds": 1.836795564275235
+    },
+    {
+      "action": "restore",
+      "exit_code": 0,
+      "seconds": 1.9493468231521547
+    },
+    {
+      "action": "restore",
+      "exit_code": 1,
+      "seconds": 1.6583091136999428
+    }
+  ],
+  "archive_sha256": {
+    "agent": "adb6f216cc55c390af288ee6c72d697fe05351e6e56e084b495b1b1e670cd531",
+    "combined": "d08d7fb5432bf22ede340fac1aad92fa24a1d6347926453a03d967d75e26efa2"
+  },
+  "source_unchanged": true,
+  "original_cold_source_path_restored": true,
+  "all_registered_processes_exited": true,
+  "cleanup": {
+    "owned_cgroup_removed": true,
+    "private_RAM_removed": true,
+    "forced_cleanup": false,
+    "low_space_abort": false,
+    "memory_peak_bytes": 370905088,
+    "minimum_available_bytes": {
+      "root": 37117952,
+      "tmp": 58109952,
+      "ram": 874889216
+    },
+    "original_source_path_repaired_in_parent": false
+  },
+  "git_writes": false,
+  "not_tested": [
+    "portable-media relocation/installer/init services",
+    "cross-host or cross-boot restore",
+    "active unconsumed lease CLI backup/restore",
+    "wall-clock rollback injection",
+    "newer live Agent high-water conflict/authority replacement",
+    "B13/location credential data coverage",
+    "customer subscription traffic, backup full matrix or external T04"
+  ],
+  "source_sha256": {
+    "preflight.py": "350abef60da703ad4f14a084a429fdd33edec6614ff83fd5cb04ccde54cbc1bb",
+    "README.md": "5bac29972fefa7b72ceea75d1b3d6855a4cc3d4a57543f04ae1249c69fe74f4e",
+    "checks.py": "f21d13429e9e283b2d6e72f8814d4c5ccee9181bd17c651bf27ce66cb66dfe74",
+    "recovery.py": "e6dbf26a87098cba284626d3b0cc3e03497c9b36d68bc3e5535990ed53afec35",
+    "legacy.py": "0110904a3a84e1aa138d8b7a21cb5de393cf4125779a3b4816d3afda3e39e127",
+    "isolate.py": "ce2c9cf204cbb65e609176a53cf20fa0b3f3fa3bbc2f45a599f2a77d9adda09a",
+    "LEGACY-RESULT.md": "754757dc882e65b1b26726b76da7d97d85c9ce7d216d76b38822331189ca13e4",
+    "legacy-evidence.json": "0b306142bee216fcf610e16e0bb6b2d95012da4d7bff84b2337096a732826e64",
+    "run.py": "fd619e7bae3fd765456c0d73a2aec21fa2f1a3d135b4e43422c90aad2af5784b",
+    "execute.py": "a772eae5b83e7af119baa2ddef8ea0cd99da7aa0b259df381bf80644d8b98813",
+    "seed.py": "5cbbe33879b5b0682ce1fb65dc96f6b3616d77e6740d09f5bbfecf9d8d6020ae",
+    "RESULT.md": "a790575415713b60cb2939911c5445740afd2161ee65dc10fd17a1dd8877a6ba"
+  }
+}
