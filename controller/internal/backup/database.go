@@ -18,6 +18,7 @@ import (
 	"github.com/nicccce/meshstrata/controller/internal/secrets"
 	"github.com/nicccce/meshstrata/internal/config"
 	"github.com/nicccce/meshstrata/internal/domain"
+	"github.com/nicccce/meshstrata/internal/logging"
 	"github.com/nicccce/meshstrata/internal/pki"
 	"github.com/nicccce/meshstrata/internal/secretstore"
 	_ "modernc.org/sqlite"
@@ -69,6 +70,21 @@ func schemaCount(inventory map[string]string) (int, error) {
 		return 0, ErrVersion
 	}
 	return len(names), nil
+}
+
+func releaseSchema(inventory map[string]string) (int, error) {
+	n, err := schemaCount(inventory)
+	if err != nil || n != 12 && n != 15 {
+		return 0, ErrVersion
+	}
+	if n == 15 {
+		for _, name := range []string{"013_b13_node_metadata.sql", "014_b13_location.sql", "015_b16_log_policy.sql"} {
+			if len(inventory["controller/internal/storage/migrations/"+name]) != 64 {
+				return 0, ErrVersion
+			}
+		}
+	}
+	return n, nil
 }
 
 // A read-only connection reads committed WAL frames. VACUUM INTO produces one
@@ -125,6 +141,11 @@ func inspectDB(ctx context.Context, path string, cfg config.Controller, expected
 	}
 	if db.QueryRowContext(ctx, "SELECT value FROM app_metadata WHERE key='instance_id'").Scan(&info.InstanceID) != nil || info.InstanceID == "" || cfg.Secure == nil {
 		return info, ErrInvalid
+	}
+	if expected == 15 {
+		if e = inspectSettings15(ctx, db); e != nil {
+			return info, e
+		}
 	}
 	certPEM, e := os.ReadFile(cfg.Secure.TLSCertFile)
 	if e != nil {
@@ -263,6 +284,27 @@ func inspectDB(ctx context.Context, path string, cfg config.Controller, expected
 		return info, ErrInvalid
 	}
 	return info, nil
+}
+
+func inspectSettings15(ctx context.Context, db *sql.DB) error {
+	var revision int64
+	var configured int
+	var until sql.NullString
+	var policy logging.PolicySpec
+	if db.QueryRowContext(ctx, `SELECT s.revision,s.log_level,s.log_file_bytes,s.log_files,s.log_total_bytes,s.log_retention_seconds,p.configured,p.debug_until FROM settings s JOIN b16_log_policy p ON p.id=s.id WHERE s.id=1`).Scan(&revision, &policy.Level, &policy.FileBytes, &policy.Files, &policy.TotalBytes, &policy.RetentionSeconds, &configured, &until) != nil || revision < 1 || revision > 9007199254740991 || configured < 0 || configured > 1 || !policy.Valid(configured == 0) {
+		return ErrInvalid
+	}
+	if until.Valid {
+		at, err := time.Parse(time.RFC3339Nano, until.String)
+		if err != nil || at.IsZero() || configured != 1 {
+			return ErrInvalid
+		}
+	}
+	var bad int
+	if db.QueryRowContext(ctx, `SELECT COUNT(*) FROM b13_location_settings s LEFT JOIN credentials c ON c.id=s.credential_ref WHERE s.credential_ref IS NOT NULL AND (c.id IS NULL OR c.purpose!='location_api' OR c.revoked_at IS NOT NULL)`).Scan(&bad) != nil || bad != 0 {
+		return ErrInvalid
+	}
+	return nil
 }
 func clearSessions(ctx context.Context, path string) error {
 	db, e := openDB(path, false)

@@ -42,14 +42,34 @@ type Owner struct {
 	GID int `json:"gid"`
 }
 type Component struct {
-	ID          string `json:"id"`
-	Role        string `json:"role"`
-	StateOwner  Owner  `json:"state_owner"`
-	ConfigOwner Owner  `json:"config_owner"`
-	ConfigMode  uint32 `json:"config_mode"`
-	SourceState string `json:"source_state"`
-	NodeID      string `json:"node_id,omitempty"`
+	ID          string             `json:"id"`
+	Role        string             `json:"role"`
+	StateOwner  Owner              `json:"state_owner"`
+	ConfigOwner Owner              `json:"config_owner"`
+	ConfigMode  uint32             `json:"config_mode"`
+	SourceState string             `json:"source_state"`
+	NodeID      string             `json:"node_id,omitempty"`
+	LogPolicy   *LogPolicyPresence `json:"log_policy,omitempty"`
 }
+type LogPolicyPresence struct {
+	Present bool   `json:"present"`
+	SHA256  string `json:"sha256,omitempty"`
+}
+
+func (p *LogPolicyPresence) UnmarshalJSON(raw []byte) error {
+	type presence LogPolicyPresence
+	var value presence
+	var fields map[string]json.RawMessage
+	if strict(raw, &value) != nil || json.Unmarshal(raw, &fields) != nil || fields["present"] == nil || bytes.Equal(bytes.TrimSpace(fields["present"]), []byte("null")) {
+		return ErrInvalid
+	}
+	if !value.Present && value.SHA256 != "" || value.Present && len(value.SHA256) != 64 {
+		return ErrInvalid
+	}
+	*p = LogPolicyPresence(value)
+	return nil
+}
+
 type Entry struct {
 	Path   string `json:"path"`
 	Size   int    `json:"size"`
@@ -67,6 +87,7 @@ type Manifest struct {
 	Components       []Component  `json:"components"`
 	Directories      []string     `json:"directories"`
 	Files            []Entry      `json:"files"`
+	ReleaseSchema    int          `json:"release_schema,omitempty"`
 }
 type bundle struct {
 	Manifest Manifest

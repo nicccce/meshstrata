@@ -38,6 +38,11 @@ type Info struct {
 // ledger/anchor/artifact is preserved. Open requires an existing checkpoint.
 func Validate(ctx context.Context, cfg config.Agent, originalState string) (Info, error) {
 	info := Info{}
+	policy, e := ReadLogPolicy(cfg.StateDir)
+	clear(policy)
+	if e != nil {
+		return info, ErrInvalid
+	}
 	if cfg.Control == nil || cfg.Runtime == nil {
 		return info, ErrInvalid
 	}

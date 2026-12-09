@@ -60,8 +60,8 @@ func release(o Options) (*node.Package, int, error) {
 	if json.Unmarshal(p.Files["source-files.json"], &inv) != nil {
 		return nil, 0, ErrVersion
 	}
-	n, e := schemaCount(inv)
-	if n != 12 {
+	n, e := releaseSchema(inv)
+	if e != nil {
 		return nil, 0, ErrVersion
 	}
 	return p, n, e
@@ -323,6 +323,11 @@ func Backup(ctx context.Context, o Options) (Result, error) {
 		return r, e
 	}
 	defer eraseFiles(p.Files)
+	return backupVerified(ctx, o, p, versions, start)
+}
+
+func backupVerified(ctx context.Context, o Options, p *node.Package, versions int, start time.Time) (Result, error) {
+	r := Result{Action: "backup"}
 	controllerSHA, e := controllerHash(o, p)
 	if e != nil {
 		return r, e
@@ -340,6 +345,9 @@ func Backup(ctx context.Context, o Options) (Result, error) {
 		return r, ErrTarget
 	}
 	b := bundle{Files: map[string][]byte{}, Manifest: Manifest{Contract: contract, ID: randomID(), ReleaseSHA256: p.Digest, BuildCommit: p.Manifest.BuildCommit, ControllerSHA256: controllerSHA, AgentSHA256: node.Hash(p.Files["meshstrata-agent"])}}
+	if versions == 15 {
+		b.Manifest.ReleaseSchema = versions
+	}
 	defer eraseFiles(b.Files)
 	configs := [][]byte{}
 	paths := []string{}
@@ -390,6 +398,9 @@ func Backup(ctx context.Context, o Options) (Result, error) {
 		}
 	}
 	for i, c := range b.Manifest.Components {
+		if e = collectLogPolicy(&b, i, versions); e != nil {
+			return r, e
+		}
 		if e = collectConfig(&b, c, configs[i], p); e != nil {
 			return r, e
 		}
@@ -399,7 +410,7 @@ func Backup(ctx context.Context, o Options) (Result, error) {
 			}
 		}
 	}
-	scratch, e := os.MkdirTemp("/tmp", "msb-")
+	scratch, e := os.MkdirTemp("", "msb-")
 	if e != nil {
 		return r, e
 	}
@@ -575,6 +586,9 @@ func validate(ctx context.Context, root string, m Manifest, versions int) (Datab
 			return info, e
 		}
 	}
+	if e = validateLogPolicies(root, m, versions, info.InstanceID); e != nil {
+		return info, e
+	}
 	for i, c := range m.Components {
 		if offset == 1 && i == 0 {
 			continue
@@ -617,10 +631,16 @@ func layoutValid(b bundle) bool {
 		if !ok || !roots[first] || strings.Contains(name, "/process.lock") || strings.Contains(name, "/runtime/process/") || strings.HasSuffix(name, ".sock") {
 			return false
 		}
+		if strings.Contains(name, "/state/logs/") && name != first+"/state/"+agentbackup.ManagedLogPolicy {
+			return false
+		}
 	}
 	for _, name := range b.Manifest.Directories {
 		first, _, ok := strings.Cut(name, "/")
 		if !ok || !roots[first] || !validRelative(name) {
+			return false
+		}
+		if strings.Contains(name+"/", "/state/logs/") && name != first+"/state/logs" {
 			return false
 		}
 	}
@@ -640,6 +660,14 @@ func Restore(ctx context.Context, o Options) (Result, error) {
 		return r, e
 	}
 	defer eraseFiles(p.Files)
+	return restoreVerified(ctx, o, p, versions, start)
+}
+
+// The public entry authenticates the exact signed release before entering this
+// pipeline. Keeping publication separate also permits small recovery fixtures
+// to exercise empty-target restore without manufacturing a release package.
+func restoreVerified(ctx context.Context, o Options, p *node.Package, versions int, start time.Time) (Result, error) {
+	r := Result{Action: "restore"}
 	key, e := keyFile(o.KeyFile)
 	if e != nil {
 		return r, e
@@ -673,7 +701,7 @@ func Restore(ctx context.Context, o Options) (Result, error) {
 			return r, ErrTarget
 		}
 	}
-	validation, e := os.MkdirTemp("/tmp", "msr-")
+	validation, e := os.MkdirTemp("", "msr-")
 	if e != nil {
 		return r, e
 	}
