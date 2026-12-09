@@ -17,8 +17,8 @@ export interface LogPolicy {
 export interface LogPolicyReport {
   revision: number
   source: 'management' | 'startup_config'
-  policy: Omit<LogPolicy, 'level'> & { level: BaseLogLevel | 'debug' }
-  effective_level: BaseLogLevel | 'debug'
+  policy: Omit<LogPolicy, 'level'> & { level: string }
+  effective_level: string
   debug_until: string | null
   debug_state: string
   observed_at: string
@@ -55,12 +55,28 @@ const limits = {
 }
 export const decodeLogPolicy = d.object<LogPolicy>({ level, ...limits })
 const dropped: d.Decode<string> = value => typeof value === 'string' && /^(?:0|[1-9][0-9]{0,19})$/.test(value) && BigInt(value) <= 18446744073709551615n ? value : invalid()
-const report = d.object<LogPolicyReport>({
-  revision: d.integer(0), source: d.enumOf(['management', 'startup_config']),
-  policy: d.object({ level: runtimeLevel, ...limits }), effective_level: runtimeLevel,
-  debug_until: d.nullable(d.timestamp), debug_state: state, observed_at: d.timestamp,
-  logging: d.object({ state, dropped, code: d.optional(d.pattern(/^[A-Z][A-Z0-9_]{0,63}$/)) }),
-})
+// The logger emits the lowercased output of slog.Level.String(). The named
+// levels are four steps apart, with DEBUG at -4 and ERROR at 8.
+const startupLevel: d.Decode<string> = value => {
+  if (typeof value !== 'string' || value.length > 32) return invalid()
+  if (value === 'error' || /^(debug|info|warn)(\+[1-3])?$/.test(value)) return value
+  const offset = /^(debug-|error\+)([1-9][0-9]{0,18})$/.exec(value)
+  if (!offset) return invalid()
+  const maximum = offset[1] === 'debug-' ? (1n << 63n) - 4n : (1n << 63n) - 1n - 8n
+  return BigInt(offset[2]) <= maximum ? value : invalid()
+}
+function reportFields(level: d.Decode<string>) {
+  return d.object<LogPolicyReport>({
+    revision: d.integer(0), source: d.enumOf(['management', 'startup_config']),
+    policy: d.object({ level, ...limits }), effective_level: level,
+    debug_until: d.nullable(d.timestamp), debug_state: state, observed_at: d.timestamp,
+    logging: d.object({ state, dropped, code: d.optional(d.pattern(/^[A-Z][A-Z0-9_]{0,63}$/)) }),
+  })
+}
+const startupReport = reportFields(startupLevel)
+const managedReport = reportFields(runtimeLevel)
+const report: d.Decode<LogPolicyReport> = value =>
+  d.record(value) && value.source === 'startup_config' ? startupReport(value) : managedReport(value)
 const decodeSettings = d.object<LogSettings>({
   contract: d.enumOf(['meshstrata.log-policy.v1']), revision: d.revision, configured: d.bool,
   policy: d.object({ level: runtimeLevel, ...limits }), debug_until: d.nullable(d.timestamp), debug_state: state,
