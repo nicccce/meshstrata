@@ -1,0 +1,380 @@
+{
+  "status": "passed_new_schema15_medium_both_platforms",
+  "publication_date": "2026-12-10",
+  "execution_scope": "owned local private PID/mount/network namespaces and native managers, shared host kernel; no T04",
+  "candidate": {
+    "status": "verified_new_signed_development_medium",
+    "directory": "/tmp/b16-log-policy-schema15-media/media",
+    "handoff_sha256": "faf84ba231add5ae4373aed1bc0d4752b0785d4e9be825a504a7f40ec7e871f4",
+    "entry_sha256": "7fe20c946243e17dcf02fd6933d9f9ce9e02851f8084a430b5ee9c57e9b355f5",
+    "archive_sha256": "57b81d20edbb2ab925caa97eaf2093306576711898de6f53cc499ec9b0a4e2bf",
+    "public_key_sha256": "d1b9b8c3c3aecb20174a91133abdd7c8cd673755ef90c2ddbd42862f78c4c6cc",
+    "signed_index_sha256": "81f742908ab6e242a222b887d10d84714a23ae4a5bf49a752ec6f82f9e142680",
+    "node_index_sha256": "34c28ea772faf981a1baba42322b77626d19cc32ad2519824f70653cc22693a1",
+    "recovery_index_sha256": "35669e2831ff5d1b3f5df06e2b20a8fe70ccb1a88897be4c073046e214a3e262",
+    "service_index_sha256": "0b6e18bec81867b2be544bbb1e0d58bc90895a7c474570804a3d0948bd19f9b2",
+    "roles": {
+      "agent": {
+        "path": "roles/node/meshstrata-agent",
+        "sha256": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e"
+      },
+      "controller": {
+        "path": "roles/node/meshstrata-controller",
+        "sha256": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df"
+      },
+      "installer": {
+        "path": "roles/node/meshstrata-installer",
+        "sha256": "dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad"
+      },
+      "mihomo": {
+        "path": "roles/node/mihomo",
+        "sha256": "19cbe7ba1523a92ed2d0a30716ea093de57db05b7844db23de2b9c21fd7a1afa"
+      },
+      "recovery": {
+        "path": "roles/recovery/meshstrata-recovery",
+        "sha256": "a9b1ab4a944f6a1aaae60d4757ec0c8797fb6278f731180412f7052ddba600be"
+      },
+      "service": {
+        "path": "roles/service/meshstrata-service",
+        "sha256": "ff9fd118ccf6bd8d9483b347989383df98622eeb92f4d7cbf97abc6c3131f2f5"
+      }
+    },
+    "asset_count": 151,
+    "index_sha256": "8fe293adada9b81b21047d8079e2b80f8b60aef5f42b4fc3c00e438426d05557",
+    "release_schema": 15,
+    "templates": {
+      "meshstrata-controller.service": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+      "meshstrata-controller.openrc": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed"
+    },
+    "development_trust": "independently accepted authenticated handoff pins for this isolated QA only; not production",
+    "host_formal_verify_exit": 0
+  },
+  "platforms": {
+    "ubuntu": {
+      "result": "pass",
+      "private_index": ".local/b16platform/prepare1/ubuntu-run2",
+      "private_result_sha256": "0b965ca6cebae81cbfd8c79321432f4bf76dd8999f1965e303797da9edb1a3f9",
+      "handoff_sha256": "faf84ba231add5ae4373aed1bc0d4752b0785d4e9be825a504a7f40ec7e871f4",
+      "manager": "systemd 255 (255.4-1ubuntu8.19)",
+      "openssl_available": true,
+      "clean_first_install": true,
+      "total_seconds": 229.566757,
+      "first_install_to_current_ready_seconds": 83.976879,
+      "formal_stage_exits": {
+        "platform_verify": 0,
+        "both_first": 3,
+        "formal_both_continuation": 0,
+        "stop_node": 0,
+        "stop_controller": 0,
+        "recovery_keygen": 0,
+        "cold_backup": 0,
+        "empty_restore": 0,
+        "start_controller": 0,
+        "start_node": 0,
+        "final_status": 0
+      },
+      "served_index_sha256": "8fe293adada9b81b21047d8079e2b80f8b60aef5f42b4fc3c00e438426d05557",
+      "loaded_Node_assets_verified": 31,
+      "loaded_Logs_assets_verified": 28,
+      "roles": {
+        "controller": {
+          "account": "meshstrata-controller",
+          "uid": 997,
+          "pid": 1229912,
+          "exe_sha256": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df",
+          "stdout_stderr_null": true,
+          "template_sha256": "64b31f0067d24072e41fc40b2193ff29889bc313cc00d1d81f4dbc365d4ed029",
+          "restarted_exe_sha256": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df",
+          "version": {
+            "component": "controller",
+            "version": "b16-schema15-install-dev1",
+            "commit": "1672e1107d1da9b7e8e86d3f9f9fa69b1c5e08fc+working-tree.6b856ab6c77b3b8f",
+            "build_time": "2026-12-09T08:51:21Z"
+          }
+        },
+        "agent": {
+          "account": "meshstrata-node",
+          "uid": 996,
+          "pid": 1230163,
+          "exe_sha256": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e",
+          "stdout_stderr_null": true,
+          "template_sha256": "d05c4df75e260538e321e5ae3dfec28fc64526e40d6ca3c21eb62f6dae92631c",
+          "restarted_exe_sha256": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e",
+          "version": {
+            "component": "agent",
+            "version": "dev",
+            "commit": "unknown",
+            "build_time": "unknown"
+          }
+        }
+      },
+      "automatic_observation": {
+        "mode": "real",
+        "backendBusyObserved": false,
+        "controlledBusyResponse": false,
+        "controlledPendingSetupReads": 0,
+        "observePosts": 1,
+        "observeAdmission": {
+          "status": 202
+        },
+        "automaticSetupReads": 2,
+        "applyPostsAfterObserve": 0,
+        "applyPostsTotalInThisBrowser": 1,
+        "nodeDetailReadsAfterObserve": 0,
+        "samePage": true,
+        "sameOriginalNode": true,
+        "sameAppliedRevision": 2,
+        "sameOriginalPlan": true,
+        "currentReadyFromRealBackend": true,
+        "readyHelpVisible": true,
+        "routeEntryVisible": true
+      },
+      "schema": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "policy": {
+        "level": "warn",
+        "file_bytes": 2048,
+        "files": 3,
+        "total_bytes": 6144,
+        "retention_seconds": 120
+      },
+      "policy_revision": 2,
+      "native_policy_files": {
+        "controller": {
+          "uid": 997,
+          "sha256": "d8b994d7f604f7acb75bf2a893d168d75a1b87601800309e79ced0cd47e1a42a"
+        },
+        "agent": {
+          "uid": 996,
+          "sha256": "d8b994d7f604f7acb75bf2a893d168d75a1b87601800309e79ced0cd47e1a42a"
+        }
+      },
+      "explicit_Logs_save_requests": 1,
+      "Agent_confirmed_before_and_after_restart": true,
+      "cold_database_configured": 1,
+      "backup_components": 2,
+      "empty_restore_components": 2,
+      "restored_sessions_invalidated": true,
+      "restored_schema_policy_UID_and_identity_binding_checked": true,
+      "restored_identity_bytes_match_original_after_normal_restart": true,
+      "recovery_scope": "formal new-medium CLI creates a data image; restored-image services/login not exercised here",
+      "cold_source_unchanged": true,
+      "cleanup": {
+        "native_init_and_cgroup_removed": true,
+        "forced_residual_cleanup": false,
+        "memory_peak_bytes": 805310464
+      },
+      "normal_service_stop_exits": [
+        0,
+        0
+      ],
+      "product_processes_remaining": false,
+      "host_RAM_mount_flags_unchanged": true,
+      "resources": {
+        "samples": 428,
+        "root_min": 25567232,
+        "ram_min": 664662016,
+        "budget_abort": false
+      }
+    },
+    "alpine": {
+      "result": "pass",
+      "private_index": ".local/b16platform/prepare1/alpine-run1",
+      "private_result_sha256": "67b079c92c9f0a835dd54fc88df9cd895f5f87825eb4d66c1e788123d46c9201",
+      "handoff_sha256": "faf84ba231add5ae4373aed1bc0d4752b0785d4e9be825a504a7f40ec7e871f4",
+      "manager": "rc-service (OpenRC [DOCKER]) 0.62.6",
+      "openssl_available": false,
+      "clean_first_install": true,
+      "total_seconds": 302.588772,
+      "first_install_to_current_ready_seconds": 91.32907,
+      "formal_stage_exits": {
+        "platform_verify": 0,
+        "both_first": 3,
+        "formal_both_continuation": 0,
+        "stop_node": 0,
+        "stop_controller": 0,
+        "recovery_keygen": 0,
+        "cold_backup": 0,
+        "empty_restore": 0,
+        "start_controller": 0,
+        "start_node": 0,
+        "final_status": 0
+      },
+      "served_index_sha256": "8fe293adada9b81b21047d8079e2b80f8b60aef5f42b4fc3c00e438426d05557",
+      "loaded_Node_assets_verified": 31,
+      "loaded_Logs_assets_verified": 28,
+      "roles": {
+        "controller": {
+          "account": "meshstrata-controller",
+          "uid": 100,
+          "pid": 1239434,
+          "exe_sha256": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df",
+          "stdout_stderr_null": true,
+          "template_sha256": "4257f3c71d9282f55671ea06783a5de112ece41046567e4acac08f01ad136bed",
+          "restarted_exe_sha256": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df",
+          "version": {
+            "component": "controller",
+            "version": "b16-schema15-install-dev1",
+            "commit": "1672e1107d1da9b7e8e86d3f9f9fa69b1c5e08fc+working-tree.6b856ab6c77b3b8f",
+            "build_time": "2026-12-09T08:51:21Z"
+          }
+        },
+        "agent": {
+          "account": "meshstrata-node",
+          "uid": 101,
+          "pid": 1239804,
+          "exe_sha256": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e",
+          "stdout_stderr_null": true,
+          "template_sha256": "a72dcfe21c993042f9f40232dd5f35896b2f4c14d766b83099833114a4226111",
+          "restarted_exe_sha256": "0c6e2d4e436bfa8f16bb9b51090eff1b79038d8c9ffa541a7e86465b73ffb59e",
+          "version": {
+            "component": "agent",
+            "version": "dev",
+            "commit": "unknown",
+            "build_time": "unknown"
+          }
+        }
+      },
+      "automatic_observation": {
+        "mode": "real",
+        "backendBusyObserved": true,
+        "controlledBusyResponse": false,
+        "controlledPendingSetupReads": 0,
+        "observePosts": 1,
+        "observeAdmission": {
+          "status": 409,
+          "code": "OBSERVATION_BUSY"
+        },
+        "automaticSetupReads": 2,
+        "applyPostsAfterObserve": 0,
+        "applyPostsTotalInThisBrowser": 1,
+        "nodeDetailReadsAfterObserve": 0,
+        "samePage": true,
+        "sameOriginalNode": true,
+        "sameAppliedRevision": 2,
+        "sameOriginalPlan": true,
+        "currentReadyFromRealBackend": true,
+        "readyHelpVisible": true,
+        "routeEntryVisible": true
+      },
+      "schema": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "policy": {
+        "level": "warn",
+        "file_bytes": 2048,
+        "files": 3,
+        "total_bytes": 6144,
+        "retention_seconds": 120
+      },
+      "policy_revision": 2,
+      "native_policy_files": {
+        "controller": {
+          "uid": 100,
+          "sha256": "9490707de21b8462cf57681c234f2627d2da36d823effc3172e705c7b13a3270"
+        },
+        "agent": {
+          "uid": 101,
+          "sha256": "9490707de21b8462cf57681c234f2627d2da36d823effc3172e705c7b13a3270"
+        }
+      },
+      "explicit_Logs_save_requests": 1,
+      "Agent_confirmed_before_and_after_restart": true,
+      "cold_database_configured": 1,
+      "backup_components": 2,
+      "empty_restore_components": 2,
+      "restored_sessions_invalidated": true,
+      "restored_schema_policy_UID_and_identity_binding_checked": true,
+      "restored_identity_bytes_match_original_after_normal_restart": true,
+      "recovery_scope": "formal new-medium CLI creates a data image; restored-image services/login not exercised here",
+      "cold_source_unchanged": true,
+      "cleanup": {
+        "native_init_and_cgroup_removed": true,
+        "forced_residual_cleanup": false,
+        "memory_peak_bytes": 805310464
+      },
+      "normal_service_stop_exits": [
+        0,
+        0
+      ],
+      "product_processes_remaining": false,
+      "host_RAM_mount_flags_unchanged": true,
+      "resources": {
+        "samples": 538,
+        "root_min": 30879744,
+        "ram_min": 532930560,
+        "budget_abort": false
+      }
+    }
+  },
+  "prior_fixture_failure": {
+    "index": ".local/b16platform/prepare1/ubuntu-run1",
+    "first_step": "candidate_and_capacity",
+    "classification": "exact producer status gate; no product writes",
+    "correction": "accept observed ready handoff status while retaining all byte/signature checks"
+  },
+  "b16restore_unchanged_against_current_HEAD": true,
+  "git_writes": false,
+  "not_tested": [
+    "production trust",
+    "cross-host T04",
+    "in-place upgrade or adoption",
+    "restored-image native service deployment/login/traffic",
+    "new full protocol or debug/rotation matrix"
+  ],
+  "source_sha256": {
+    "candidate.py": "389e049c6467dbd5ef3175d8dc588985aa393954874df6ff829d3873f5e8b0e9",
+    "support.py": "3c62d76a8c4237fc2ea67c972e1cd7198ee3b6871cd2626a81b92caa1fe400a3",
+    "envcheck.py": "2d6c7e74335f378b6ac2038f0259f0412525b035947ee585fcce7be7722b1b77",
+    "init.sh": "ece7af44ab257f2382f381b48eea59652f5571380677ea22b0c6c8dd89bf0510",
+    "environment.py": "895d574d3eb202fa9f950b6b193ee7e7105eed705624ee74789286ba2a663c72",
+    "prepare.py": "25e0856a69a7f389614385975d948715bfc20aff028146b3405a91a9d6293ce0",
+    "run.py": "222225e02baabdd0827510039083079c86a6162b98536455ba3f12a54f9b7a39",
+    "report.py": "fb4ba29b5a78de8cf94deb1beaadd2d7a1ee809052a2324da588176478ac5df8"
+  },
+  "reused_readonly_harness_sha256": {
+    "scripts/integration/coremedia/node-handoff.mjs": "b7a75ffe49f0114fb4a167983efbef76c142df8276bddeb5d5fc6445b3004cf4",
+    "scripts/integration/coremedia/observe-check.mjs": "bb36def5bd25101acffdd6ccf371bde92ca7127cc6fae2952e4d38fc4af8c1bc",
+    "scripts/integration/b16logpolicy/journey.mjs": "2b715e3cf13f08f33598c07ff38acfac1d1fd5e43e824db302e433b0bcc0e7cc",
+    "scripts/integration/b16restore/preflight.py": "17e682f8fa64e34ab01d7665b90ae46ebff6bedb3e9cfbb3f0e1d953640b6c08",
+    "scripts/integration/i04q1a/local.py": "620f5194084d36ce650833bf0e8527039315ca38fec6fc5b8028451a58a30ad7",
+    "scripts/integration/i03c/local.py": "2d6797b4d86896929c64aa650fad2ed61a211a12f4dc3a32e6439ebf9bb37f1e"
+  },
+  "final_readonly_audit": {
+    "both_own_cgroups_absent": true,
+    "all_processes_with_either_owned_root_absent": true,
+    "private_state_retained": true,
+    "public_credentials_plain_and_base64_scan": "pass",
+    "public_files_scanned": 10,
+    "RAM_available_bytes": 608346112
+  }
+}
