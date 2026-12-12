@@ -1,0 +1,233 @@
+{
+  "status": "partial_actual_refusals_pass_no_controller_only_target",
+  "failure": null,
+  "entry_sha256": {
+    "main.py": "7106537c89469454df11dd7fb0a37c41851b6544826866d51f6064e6b433bb31",
+    "profiles.json": "57b51f08044c5d16b612ad6194cf38e91efd70f0177a26c613d0ed9ece66b31a"
+  },
+  "cases": [
+    {
+      "case": "fixed_signed_pair",
+      "exit": 3,
+      "seconds": 19.127703,
+      "status": "blocked",
+      "upgrade_allowed": false,
+      "read_only": true,
+      "writes_performed": false,
+      "checks": [
+        {
+          "check": "source_media_signatures_and_composite_source",
+          "status": "verified"
+        },
+        {
+          "check": "target_media_signatures_and_full_source",
+          "status": "verified"
+        },
+        {
+          "check": "media_signatures_role_bindings_and_exact_migration_prefix",
+          "status": "verified"
+        }
+      ],
+      "blockers": [
+        "CU_UPGRADE_TRANSACTION_MISSING",
+        "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+        "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+        "CU_INSTALLATION_NOT_INSPECTED"
+      ],
+      "database_inspected": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "ubuntu_actual_both_refused",
+      "exit": 3,
+      "seconds": 13.98242,
+      "status": "blocked",
+      "upgrade_allowed": false,
+      "read_only": true,
+      "writes_performed": false,
+      "checks": [
+        {
+          "check": "source_media_signatures_and_composite_source",
+          "status": "verified"
+        },
+        {
+          "check": "target_media_signatures_and_full_source",
+          "status": "verified"
+        },
+        {
+          "check": "media_signatures_role_bindings_and_exact_migration_prefix",
+          "status": "verified"
+        }
+      ],
+      "blockers": [
+        "CU_UPGRADE_TRANSACTION_MISSING",
+        "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+        "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+        "CU_BOTH_ROLE_UNSUPPORTED"
+      ],
+      "database_inspected": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "alpine_actual_both_refused",
+      "exit": 3,
+      "seconds": 9.900809,
+      "status": "blocked",
+      "upgrade_allowed": false,
+      "read_only": true,
+      "writes_performed": false,
+      "checks": [
+        {
+          "check": "source_media_signatures_and_composite_source",
+          "status": "verified"
+        },
+        {
+          "check": "target_media_signatures_and_full_source",
+          "status": "verified"
+        },
+        {
+          "check": "media_signatures_role_bindings_and_exact_migration_prefix",
+          "status": "verified"
+        }
+      ],
+      "blockers": [
+        "CU_UPGRADE_TRANSACTION_MISSING",
+        "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+        "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+        "CU_BOTH_ROLE_UNSUPPORTED"
+      ],
+      "database_inspected": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "new_installation_wrong_source_profile",
+      "exit": 3,
+      "seconds": 7.707038,
+      "status": "blocked",
+      "upgrade_allowed": false,
+      "read_only": true,
+      "writes_performed": false,
+      "checks": [
+        {
+          "check": "source_media_signatures_and_composite_source",
+          "status": "verified"
+        },
+        {
+          "check": "target_media_signatures_and_full_source",
+          "status": "verified"
+        },
+        {
+          "check": "media_signatures_role_bindings_and_exact_migration_prefix",
+          "status": "verified"
+        }
+      ],
+      "blockers": [
+        "CU_UPGRADE_TRANSACTION_MISSING",
+        "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+        "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+        "CU_FOREIGN_INSTALL_INTENT"
+      ],
+      "database_inspected": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "unknown_installation_refused",
+      "exit": 3,
+      "seconds": 7.589581,
+      "status": "blocked",
+      "upgrade_allowed": false,
+      "read_only": true,
+      "writes_performed": false,
+      "checks": [
+        {
+          "check": "source_media_signatures_and_composite_source",
+          "status": "verified"
+        },
+        {
+          "check": "target_media_signatures_and_full_source",
+          "status": "verified"
+        },
+        {
+          "check": "media_signatures_role_bindings_and_exact_migration_prefix",
+          "status": "verified"
+        }
+      ],
+      "blockers": [
+        "CU_UPGRADE_TRANSACTION_MISSING",
+        "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+        "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+        "CU_SOURCE_NOT_MANAGED"
+      ],
+      "database_inspected": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "target_used_as_source_refused",
+      "exit": 3,
+      "seconds": 0.24001,
+      "status": "blocked",
+      "upgrade_allowed": false,
+      "read_only": true,
+      "writes_performed": false,
+      "checks": [],
+      "blockers": [
+        "CU_MEDIA_PIN_MISMATCH"
+      ],
+      "database_inspected": false,
+      "runtime_observed": false
+    }
+  ],
+  "seconds": 60.538199,
+  "original_artifacts_unchanged": true,
+  "snapshot_digest_before": "bf8ac54fb2cbf7b7fcdb7992506e898187d10d84242bd493be9b60686a8f68e3",
+  "snapshot_digest_after": "bf8ac54fb2cbf7b7fcdb7992506e898187d10d84242bd493be9b60686a8f68e3",
+  "snapshot_semantics": "contents, mode, owner, inode, links, mtime and ctime; access time deliberately excluded",
+  "snapshot_entries": {
+    "ubuntu": 89,
+    "alpine": 133,
+    "new_ubuntu": 98
+  },
+  "native_managers_started": false,
+  "upgrade_executed": false,
+  "readonly_mounts_removed": true,
+  "output_private_key_and_sentinel_scan": "pass",
+  "git_writes": false,
+  "missing": "Original-profile complete Controller-only installation; no transformed both fixture counted as applicable",
+  "publication_date": "2026-12-12",
+  "source_profile": "b16-egress-observe-fix-v1",
+  "target_profile": "b16-schema15-install-dev1",
+  "observation_scope": "maintenance-host Python/OpenSSL reading stopped real Ubuntu/Alpine installed artifacts through private readonly views; no native platform CLI or live manager observation",
+  "output_scan_scope": "real private key bytes, PEM body, base64 and hex; controlled secret sentinel; no output bodies published",
+  "database_files": {
+    "ubuntu": {
+      "var/lib/meshstrata-controller/controller.db": "4ec118c03969184ad404cc1027b5d427bf9599bcdc243e97cd84376b5e5a20ef"
+    },
+    "alpine": {
+      "var/lib/meshstrata-controller/controller.db": "79846f4b4ff2877dc2cadbcc3790fc1cedb5595e7ca32c227d15fae1b2703594"
+    },
+    "new_ubuntu": {
+      "var/lib/meshstrata-controller/controller.db": "6ffa952e34b5e0ab85e1b60db911513864eaa042bf8fac3bfad4642b9da20344"
+    }
+  },
+  "verified_pair": {
+    "source_controller": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+    "source_node_index": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+    "source_schema": 12,
+    "target_controller": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df",
+    "target_node_index": "34c28ea772faf981a1baba42322b77626d19cc32ad2519824f70653cc22693a1",
+    "target_schema": 15
+  },
+  "not_verified": [
+    "complete Controller-only installation acceptance",
+    "Controller-only cold schema12 SQL checks",
+    "WAL observation branch",
+    "installation disk budget",
+    "live manager/PID/HTTPS",
+    "actual upgrade/resume/rollback"
+  ],
+  "private_index": ".local/controllerupgrade/run4",
+  "private_result_sha256": "2e1130af59e90e683d15d3f76c217b87747dd6db307b69f40ef4c2386c688c65",
+  "source_sha256": {
+    "qa.py": "9ba25f205cc6bea6c9cb839dfbf909e70e51a93dd75720d82888e165796909a4"
+  }
+}

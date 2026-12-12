@@ -1,0 +1,68 @@
+{
+  "contract": "meshstrata.controller-upgrade-preflight-pair.v1",
+  "source": {
+    "controller_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+    "entry_sha256": "fdf6d265006d5ccb1d0a91ea715b56469881bade7e767d577de52f3566047eb5",
+    "media_index_sha256": "edf13637dae24487ec75baf89f8d54e78172a75a97bdc237c804371def0c3c12",
+    "media_json_sha256": "44a209babe562b8d48ff3b2910cca4090b1c283e0533f875793fd8836451979b",
+    "profile": "b16-egress-observe-fix-v1",
+    "recovery_sha256": "e3eeefac70b1e6ebb73c1441c8da071751d01816f7fedd70f76bd8a21a2dcc21",
+    "roles": {
+      "controller": {
+        "index_sha256": "85c9949952bc1b1de7ee62dff21959541d096012b6fe428f5ec561a1e01a2445",
+        "key_sha256": "d3c3ca788f1da85dfbf1c15eca6f136527c78a2ae948f076310464acfb1f0781",
+        "path": "releases/controller-observe-fix-v1"
+      },
+      "node": {
+        "index_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+        "key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "path": "releases/meshstrata-b16-local-rc1/roles/node"
+      },
+      "recovery": {
+        "index_sha256": "d166c2f72880353fc962b1f3af63b11ceae0783d99631d1c3725e34054169487",
+        "key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+        "path": "releases/meshstrata-b16-local-rc1/roles/recovery"
+      },
+      "service": {
+        "index_sha256": "8dc2f57e0ceb074417a7318a9d94376d20b11b7c293b444b09fae06699eecb3b",
+        "key_sha256": "f81c8216fc051173ff492e8c513dc7e8cfce883730e6332417f13c6cebdb4a14",
+        "path": "releases/egress-service-observe-fix-v1"
+      }
+    },
+    "schema": 12,
+    "service_sha256": "3fc27ae240f273ef6bffc616b28c4b62832f12818a515ad0e9d943783bda1a42"
+  },
+  "target": {
+    "controller_sha256": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df",
+    "entry_sha256": "7fe20c946243e17dcf02fd6933d9f9ce9e02851f8084a430b5ee9c57e9b355f5",
+    "media_index_sha256": "81f742908ab6e242a222b887d10d84714a23ae4a5bf49a752ec6f82f9e142680",
+    "media_json_sha256": "a6307a5361e785530116ee148cc902aa0815b73fa1484890001d9a4ffd2e3c00",
+    "media_key_sha256": "d1b9b8c3c3aecb20174a91133abdd7c8cd673755ef90c2ddbd42862f78c4c6cc",
+    "profile": "b16-schema15-install-dev1",
+    "recovery_sha256": "a9b1ab4a944f6a1aaae60d4757ec0c8797fb6278f731180412f7052ddba600be",
+    "roles": {
+      "controller": {
+        "index_sha256": "34c28ea772faf981a1baba42322b77626d19cc32ad2519824f70653cc22693a1",
+        "key_sha256": "d1b9b8c3c3aecb20174a91133abdd7c8cd673755ef90c2ddbd42862f78c4c6cc",
+        "path": "roles/node"
+      },
+      "node": {
+        "index_sha256": "34c28ea772faf981a1baba42322b77626d19cc32ad2519824f70653cc22693a1",
+        "key_sha256": "d1b9b8c3c3aecb20174a91133abdd7c8cd673755ef90c2ddbd42862f78c4c6cc",
+        "path": "roles/node"
+      },
+      "recovery": {
+        "index_sha256": "35669e2831ff5d1b3f5df06e2b20a8fe70ccb1a88897be4c073046e214a3e262",
+        "key_sha256": "d1b9b8c3c3aecb20174a91133abdd7c8cd673755ef90c2ddbd42862f78c4c6cc",
+        "path": "roles/recovery"
+      },
+      "service": {
+        "index_sha256": "0b6e18bec81867b2be544bbb1e0d58bc90895a7c474570804a3d0948bd19f9b2",
+        "key_sha256": "d1b9b8c3c3aecb20174a91133abdd7c8cd673755ef90c2ddbd42862f78c4c6cc",
+        "path": "roles/service"
+      }
+    },
+    "schema": 15,
+    "service_sha256": "ff9fd118ccf6bd8d9483b347989383df98622eeb92f4d7cbf97abc6c3131f2f5"
+  }
+}
