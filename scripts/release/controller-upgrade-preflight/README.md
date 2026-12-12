@@ -92,3 +92,5 @@ sudo python3 -B scripts/release/controller-upgrade-preflight/test_preflight.py \
 反例覆盖：未知/外来意向、未完成/待配置、both/本机Node、私钥权限与材料变更、服务覆盖、符号链接/FIFO、schema15源库、WAL不可忽略且不触碰、设备空间合并/不足、真公钥下损坏签名/错pin、归档越界/重复/摘要，以及组合源无法解析到受信基线。只操作自有夹具，不修改QA运行实例、原包/私钥/既有ready，不重编角色、不push。
 
 2026-12-12 复跑通过 14 项回归，包括续证目录和中间链、OpenRC 运行状态和按设备估算原版暂存空间。[独立拒绝用例与证据](../../integration/controllerupgrade/README.md)
+
+另在 [Ubuntu 原生单 Controller 实例](../../integration/controllerupgrade/single/README.md)核对了运行中的服务归属和停机后的版本 12 迁移记录。对原版 Recovery 从冷备还原的独立数据库，可使用[离线副本演练](../controller-upgrade-rehearsal/README.md)验证版本 13–15 的迁移。即使演练成功，预检仍会阻断服务切换。

@@ -40,4 +40,4 @@ unshare --mount --propagation private python3 -B scripts/integration/controlleru
   --run .local/controllerupgrade/run5
 ```
 
-该程序只读执行正式预检，所有产物视图均为只读，不启动服务；缺输入、入口字节在测试期间变化或首个拒绝不同均单列，不能作为产品升级失败。脚本当前只覆盖表中边界，单角色预检使用独立的安装实例。
+该程序只读执行正式预检，所有产物视图均为只读，不启动服务；缺输入、入口字节在测试期间变化或首个拒绝不同均单列，不能作为产品升级失败。正式安装的独立 Controller 在运行中和停机后的检查见 [Ubuntu 单角色验收](single/README.md)。

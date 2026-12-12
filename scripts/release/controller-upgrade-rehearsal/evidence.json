@@ -1,0 +1,75 @@
+{
+  "status": "passed_offline_copy_rehearsal",
+  "date": "2026-12-12",
+  "source_profile": "b16-egress-observe-fix-v1",
+  "target_profile": "b16-schema15-install-dev1",
+  "target_node_signed_index_sha256": "34c28ea772faf981a1baba42322b77626d19cc32ad2519824f70653cc22693a1",
+  "frozen_restore": {
+    "fixture_index": ".local/b16restore/legacy1",
+    "archive_sha256": "4f5b70bea8d0bfe05be83d415b0af6979e2bda4bd81af29b06efd47b8227e008",
+    "recovery_sha256": "e3eeefac70b1e6ebb73c1441c8da071751d01816f7fedd70f76bd8a21a2dcc21",
+    "source_node_signed_index_sha256": "7babec439ec1add1fcf2f41645e91f41bfbdb9bb5ce6ea97cfd96d8b10a94e29",
+    "approved_public_key_sha256": "9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678",
+    "new_empty_private_target": true,
+    "controller_components": 1,
+    "admin_sessions_invalidated": true,
+    "archive_and_frozen_input_digests_unchanged_after_restore": true,
+    "exit_code": 0,
+    "seconds": 2.249
+  },
+  "target_migration_review": {
+    "go_storage_sha256": "d93942a4bb0100e93465d6f6d0ed360eca101d2c3e0098472d6d01d8673f14fb",
+    "signed_go_storage_matches_checkout": true,
+    "013_b13_node_metadata.sql": "23c5112e701b671bce2a0e0567c2046240ddb3c285b2e941b7b9978d59601609",
+    "014_b13_location.sql": "3c9e8664303acbe659c66ca062e37d4044ca76877b24dbe368e5455b54475594",
+    "015_b16_log_policy.sql": "a1cde107f14760730e9d28b9efb1da02e83aa8627ca884cf175ca7bc2c7224e6",
+    "reviewed_go_transaction": [
+      "one_connection",
+      "disable_foreign_key_enforcement_before_begin",
+      "one_transaction_for_all_pending_sql_and_history",
+      "foreign_key_check_before_commit",
+      "rollback_on_failure_and_restore_foreign_key_enforcement"
+    ]
+  },
+  "real_restored_database_rehearsal": {
+    "exit_code": 0,
+    "seconds": 7.569,
+    "python": "3.14.4",
+    "sqlite": "3.46.1",
+    "cli": {
+      "contract": "meshstrata.controller-upgrade-rehearsal.v1",
+      "mode": "offline_copy_only",
+      "status": "passed",
+      "source_schema": 12,
+      "copy_schema": 15,
+      "copy_retained": true,
+      "upgrade_allowed": false,
+      "checks": [
+        "fixed_media_and_target_migrations_verified",
+        "source_copy_schema12_integrity_and_foreign_keys_verified",
+        "schema15_integrity_and_foreign_keys_verified",
+        "original_settings_history_schema_and_business_counts_preserved",
+        "schema15_defaults_verified",
+        "source_bytes_and_schema12_unchanged"
+      ]
+    },
+    "independent_checks": {
+      "source_bytes_and_file_stamp_unchanged": true,
+      "source_and_copy_integrity_and_foreign_keys_passed": true,
+      "source_and_copy_have_no_sidecars": true,
+      "copy_mode": "0600",
+      "copy_uses_a_separate_inode": true,
+      "original_tables_independently_compared": 108,
+      "all_original_business_rows_identical": true
+    },
+    "controller_or_agent_started": false,
+    "online_upgrade_or_rollback_exercised": false
+  },
+  "targeted_tests": {
+    "passed": 7,
+    "exit_code": 0,
+    "seconds": 57.353,
+    "script_sha256": "10391e14ed6f3953bc20e779021db9f2ce901e43f6fff842695db1b2a0ca055e",
+    "test_sha256": "35cab0d745cce57f520a821b6a890657828be64b5d0a2be6dc300513df8fa551"
+  }
+}

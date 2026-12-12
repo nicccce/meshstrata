@@ -1,0 +1,202 @@
+{
+  "result": "passed",
+  "entry_pins": {
+    "main.py": "7106537c89469454df11dd7fb0a37c41851b6544826866d51f6064e6b433bb31",
+    "profiles.json": "57b51f08044c5d16b612ad6194cf38e91efd70f0177a26c613d0ed9ece66b31a"
+  },
+  "manager": "systemd 255 (255.4-1ubuntu8.19)",
+  "product_empty_before_install": true,
+  "formal_media_verify_exit": 0,
+  "install": {
+    "exit_code": 0,
+    "requested_role": "controller-only",
+    "state": "controller_installed",
+    "initialized": true,
+    "node_installed": false,
+    "installed_binary_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+    "install_state_sha256": "9fb8a1824ad5872911ee97c7151716956e9cf6506c448c99e870506094267db8"
+  },
+  "https_readyz": 200,
+  "live_executable_path_matched": true,
+  "controller_stopped": true,
+  "shutdown": {
+    "forced_cleanup": false,
+    "cgroup_removed": true,
+    "init_exit": 0
+  },
+  "elapsed_seconds": 55.216,
+  "date": "2026-12-12",
+  "ubuntu": "24.04.3 LTS",
+  "network": "loopback only",
+  "source_profile": "b16-egress-observe-fix-v1",
+  "target_profile": "b16-schema15-install-dev1",
+  "source_schema": 12,
+  "target_schema": 15,
+  "live": {
+    "exit_code": 3,
+    "status": "blocked",
+    "upgrade_allowed": false,
+    "read_only": true,
+    "writes_performed": false,
+    "blockers": [
+      "CU_UPGRADE_TRANSACTION_MISSING",
+      "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+      "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+      "CU_WAL_COLD_VALIDATION_REQUIRED"
+    ],
+    "database": {
+      "cold_validation_required": true,
+      "consistency": "not_read: committed WAL requires later locked cold B18 snapshot",
+      "main_bytes": 4096,
+      "schema": null,
+      "wal_bytes": 1491472
+    },
+    "secret_checks_passed": true,
+    "snapshot": {
+      "files": 40,
+      "differences": [
+        "var/lib/meshstrata-controller/controller.db-shm",
+        "var/lib/meshstrata-controller/controller.db-wal"
+      ],
+      "before_sha256": "ddf004644de13bf80d78d191b5647f71ef6785059efd500344521e1ee12a163d",
+      "after_sha256": "d610982835460e004efae1867a9fdedbc0e2010e1c215ed0abeb997ffd91473a"
+    },
+    "verified_checks": [
+      "source_media_signatures_and_composite_source",
+      "target_media_signatures_and_full_source",
+      "media_signatures_role_bindings_and_exact_migration_prefix",
+      "original_account_intent_config_material_and_service_ownership"
+    ],
+    "installation": {
+      "role": "effective_controller_only",
+      "init": "systemd",
+      "uid": 999,
+      "gid": 999,
+      "material_files": 6
+    },
+    "runtime_verified": true,
+    "running_binary_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+    "disk_estimate": {
+      "enough": true,
+      "estimate_only": true,
+      "devices": [
+        {
+          "required_bytes": 146309805,
+          "available_bytes": 550641664,
+          "demands": [
+            {
+              "bytes": 82208765,
+              "purpose": "staging_and_old_program"
+            },
+            {
+              "bytes": 27555472,
+              "purpose": "encrypted_backup_and_verified_empty_restore"
+            },
+            {
+              "bytes": 36545568,
+              "purpose": "database_migration_reserve"
+            }
+          ]
+        },
+        {
+          "required_bytes": 112396097,
+          "available_bytes": 268435456,
+          "demands": [
+            {
+              "bytes": 108803345,
+              "purpose": "original_profile_tools_and_snapshot"
+            },
+            {
+              "bytes": 3592752,
+              "purpose": "migration_copy_scratch"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "offline": {
+    "exit_code": 3,
+    "status": "blocked",
+    "upgrade_allowed": false,
+    "read_only": true,
+    "writes_performed": false,
+    "blockers": [
+      "CU_UPGRADE_TRANSACTION_MISSING",
+      "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+      "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+      "CU_LIVE_RUNTIME_NOT_OBSERVED"
+    ],
+    "database": {
+      "cold_validation_required": true,
+      "consistency": "observed only; no WAL ignored, no cold consistency claim",
+      "main_bytes": 1335296,
+      "schema": 12,
+      "wal_bytes": 0
+    },
+    "secret_checks_passed": true,
+    "snapshot": {
+      "files": 38,
+      "identical": true,
+      "sha256": "7597f75ce5a2a95c761434c446f3df4825e5dbeb0fe552873f157df9e6234686"
+    },
+    "verified_checks": [
+      "source_media_signatures_and_composite_source",
+      "target_media_signatures_and_full_source",
+      "media_signatures_role_bindings_and_exact_migration_prefix",
+      "original_account_intent_config_material_and_service_ownership"
+    ],
+    "installation": {
+      "role": "effective_controller_only",
+      "init": "systemd",
+      "uid": 999,
+      "gid": 999,
+      "material_files": 6
+    },
+    "runtime_verified": false,
+    "disk_estimate": {
+      "enough": true,
+      "estimate_only": true,
+      "devices": [
+        {
+          "required_bytes": 145508445,
+          "available_bytes": 552194048,
+          "demands": [
+            {
+              "bytes": 82208765,
+              "purpose": "staging_and_old_program"
+            },
+            {
+              "bytes": 27074656,
+              "purpose": "encrypted_backup_and_verified_empty_restore"
+            },
+            {
+              "bytes": 36225024,
+              "purpose": "database_migration_reserve"
+            }
+          ]
+        },
+        {
+          "required_bytes": 111755009,
+          "available_bytes": 268435456,
+          "demands": [
+            {
+              "bytes": 108322529,
+              "purpose": "original_profile_tools_and_snapshot"
+            },
+            {
+              "bytes": 3432480,
+              "purpose": "migration_copy_scratch"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "stopped_root_replay": {
+    "result": "passed",
+    "schema": 12,
+    "same_blockers": true,
+    "same_snapshot": true
+  }
+}

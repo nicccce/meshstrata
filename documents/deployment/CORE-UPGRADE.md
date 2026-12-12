@@ -11,9 +11,10 @@
 | 新装独立 Node | 使用 [B16 RC1 Node 安装入口](B16-RC.md)，由页面提供 setup plan/enrollment_token 受限输入 |
 | 新装 Controller-only / both | 使用 [B17 controller-service-v1 + 固定 B16 RC1](B17-controller-service.md)；两角色为独立服务 |
 | 原 RC4/Q1B 安装器受管的独立 Node → B16，以及本事务回退 | 使用本页 v6-r1；原完整 RC4 与 B16 目录都须保留 |
+| 独立 Controller 从版本 12 到 15 的维护评估 | 先用[只读预检](../../scripts/release/controller-upgrade-preflight/README.md)核对两版介质、服务归属及空间。原版 Recovery 还原的停机库可另做[离线副本演练](../../scripts/release/controller-upgrade-rehearsal/README.md)。两个入口均不放行原位升级。 |
 | 加密冷备、空目标灾难恢复 | 使用归档认可的原版本/profile，见 [B18 恢复范围](B18-recovery.md)、[B16 与 RC4 分开的恢复路径](B16-RC.md)和 [RC4 组合入口](LOCAL-RC.md) |
 
-Controller、整套 both、B17 固定节点成员、同版本重装、无本次事务的任意降级、跨 schema/runtime 迁移和自动快照倒退均不支持。v6-r1 不领养未知安装，不把包内 Controller CLI 当作已安装的 Controller 服务。
+本页 v6-r1 不支持 Controller、整套 both、B17 固定节点成员、同版本重装、无本次事务的任意降级、跨 schema/runtime 迁移和自动快照倒退。v6-r1 不领养未知安装，不把包内 Controller CLI 当作已安装的 Controller 服务。
 
 ## 本机离线文件与信任
 

@@ -60,7 +60,15 @@
 
 签名开发介质 `b16-schema15-install-dev1` 已在 Ubuntu 24.04.3/systemd 和 Alpine 3.22.2/OpenRC 的本地隔离环境完成 Controller 与 Agent 首装。两端均通过正式页面入网、达到 ready，并在服务重启后确认日志策略修订 2 和 warn 级别。两平台均以当前介质完成双角色冷备和空目标恢复，Alpine 使用无 OpenSSL 的验证入口。[平台验收与复跑](../scripts/integration/b16platform/README.md)
 
-下一批为 Controller 单角色升级的只读预检，先判断已安装服务归属、源与目标介质、数据库版本、可用空间及回退条件。实际升级和回退继续单独验收。
+### 2026-12-12 单 Controller 升级预检与离线迁移演练
+
+[只读预检](../scripts/release/controller-upgrade-preflight/README.md)已完成 14 项回归。[独立验收](../scripts/integration/controllerupgrade/README.md)覆盖固定介质组合、未知安装、错误版本及 Ubuntu 和 Alpine 的双角色拒绝等 6 个场景，320 项文件记录前后一致。
+
+[Ubuntu 单角色验收](../scripts/integration/controllerupgrade/single/README.md)使用正式旧介质安装 Controller。运行中 HTTPS 就绪，进程归属和程序摘要匹配，存在未清空的 WAL 时预检将数据库版本报告为未知。正常停机后，离线预检确认迁移记录连续到 12，38 项文件记录前后一致。两次均按预期阻断升级。Alpine 的单角色运行中预检尚待验收。
+
+[离线迁移演练](../scripts/release/controller-upgrade-rehearsal/README.md)已通过 7 项回归。原版 Recovery 从真实旧归档恢复版本 12 数据库后，只在私有副本执行目标签名介质的 013–015 迁移。独立核对 108 张原表的数据一致，原还原库的内容摘要不变。
+
+下一批先在隔离的单 Controller 实例验证维护期写入隔离、原版本加密冷备及空目标恢复。后续再验收受管服务切换、断点恢复和提交前回退。新版开放写入后的修复须保留新增状态及撤销记录，禁止直接覆盖为旧快照。当前未开放 Controller 原位升级。
 
 ## 执行与停止规则
 
