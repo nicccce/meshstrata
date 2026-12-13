@@ -8,6 +8,7 @@ export interface InstallerOptions {
 }
 const ipv4 = (v: string) => /^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(v) && v.split('.').every(n => +n <= 255)
 const endpoint = (v: string) => { const parts = v.split(':'); return parts.length === 2 && ipv4(parts[0]!) && !(+parts[0]!.split('.')[0]! >= 224 && +parts[0]!.split('.')[0]! <= 239) && /^[1-9]\d{0,4}$/.test(parts[1]!) && +parts[1]! <= 65535 }
+export const onlineEndpointValid = (value: string) => endpoint(value) && !value.startsWith('0.0.0.0:')
 const network = (v: string) => {
   const [ip,bits,extra] = v.split('/')
   if (extra !== undefined || !ipv4(ip!) || !/^(?:[0-9]|[12][0-9]|3[0-2])$/.test(bits!)) return false
@@ -39,3 +40,21 @@ export function installerInput(plan: SetupPlanWire, token: string): string {
   return result
 }
 export function splitEntries(value: string) { return value.trim() ? value.trim().split(/[\s,]+/) : [] }
+
+// Only the one-use ticket passes through shell stdin. The root process checks
+// the digest from the authenticated admin response before extracting any files.
+export function onlineCommand(origin: string, ticket: string, digest: string, system: InstallerOptions['system']) {
+  let url: URL
+  try { url = new URL(origin) } catch { return argument() }
+  if (!['systemd','openrc'].includes(system) || url.protocol !== 'https:' || url.origin !== origin || !/^[a-f0-9]{64}$/.test(ticket) || !/^[a-f0-9]{64}$/.test(digest)) return argument()
+  const steps = [
+    'set -eu', 'umask 077', 'PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'export PATH',
+    'test "$(id -u)" = 0', 'd=$(mktemp -d /tmp/meshstrata.XXXXXXXX)',
+    'trap \'rm -rf "$d"\' EXIT', 'cd "$d"',
+    `curl -q -fsS --proto '=https' --max-time 300 --data-binary @- -o bundle.tar ${quote(origin + '/api/v1/node-install')}`,
+    `echo "${digest}  bundle.tar" | sha256sum -c -`,
+    'tar -xf bundle.tar', 'sh ./run.sh',
+  ]
+  const run = system === 'systemd' ? 'if [ "$(id -u)" = 0 ]; then sh -c "$1"; else sudo sh -c "$1"; fi' : ''
+  return `printf %s '${ticket}' | sh -c ${run ? quote(run) + ' sh ' : ''}${quote(steps.join('; '))}`
+}

@@ -506,3 +506,14 @@ A最后归档请求起点至最终实际三池重绑保守上界为 4.295614秒�
 ## 2026-11-27｜I04-Q1-A 本地材料与准备核心
 
 基于固定I04-P1 `08a79bc87154c67a28fee83468ed5e201fef5a18`实现真实setup-plan/get/apply、SQLite幂等/CAS/期限/依赖、规范DNS/Socket完整Pin桥接、节点本地X25519/short-id保管及公共报告outbox、独立mTLS setup-v1协商与旧协议兼容、共享createQuickSetup安全消费；012真实迁移，001–011不改。默认P1能力字节与全局live gate保持；显式v2只声明核心API安装，完整安装/双REALITYjourney仍unavailable。可信分发、一条安装入口和Ubuntu/systemd+Alpine/OpenRC归Q1-B；B09/I04/T04仍待后续。实际检查/失败事实与最终本地commit见[交付](backend-delivery/I04-Q1-A.md)及[证据](backend-delivery/I04-Q1-A-evidence.json)。D07九公开父审文件原hash归档`8e27fdc82fdae9bd6ea95f9e9a0f77f2fdf2e41b`，旧fail不改、私有不提交。未改B10/B11页面及暂存状态，不push/SSH/新会话/子代理/跨会话消息；T02保护和stage3固定产物保持。
+
+## 2026-12-13｜首版快速部署
+
+- **Controller 首装。** 新增 `make quickstart` 和 `quick-controller.py`。管理员提供 HTTPS 证书、域名和 Canary，首次通过可信 HTTPS 初始化账号，随后可前台运行。显式私有 CA 与默认 CA 选择路径均通过首次初始化及重启后登录。早期一次初始化返回通用错误，原因未确认，最终包复验通过。[快速部署指南](deployment/QUICKSTART.md)
+- **子机在线安装。** 页面在计划获认可后生成绑定节点、计划和入网凭据的单次领取码，有效期最长五分钟。子机执行复制的命令，经可信 HTTPS 领取材料，检查摘要并使用既有签名安装器安装、启用服务和入网。管理员随后在控制台检查并应用报告。测试覆盖并发领取、过期、重放及凭据变更。
+- **线路和订阅。** 页面提供单节点直连与双节点组合入口。已应用的节点在安装计划到期后仍可用于建线路，条件是准备内容一致、修订推进可以由发布记录解释，并有当前未过期的节点观测。回归覆盖连续发布、过期后重新观测、实际节点变更和过期首次上报或应用。订阅页面支持下载与 HTTPS 链接返回相同内容的完整 Mihomo YAML。
+- **独立验收。** 最终二进制在干净的隔离 Ubuntu/systemd 中从真实浏览器复制命令并安装子机，服务启动并入网，重放得到 404。控制台在同一出口先后发布直连和两跳组合，两路的匿名 HTTPS 响应均与浏览器下载逐字节一致。Mihomo v1.19.33 的两路 TCP 转发均通过，停对应出口或组合入口后转发中断，恢复服务后重新转发。默认 TUN 配置通过语法检查，实际转发使用隔离回环与显式代理。公网跨机、Alpine 在线安装与实际 TUN 转发待验。
+
+最终归档为本机的 `bin/meshstrata-quickstart-linux-amd64.tar.gz`，SHA-256 为 `b1b1a9d2682dc8274889621b682f1c0e22b990b3d1cd76854f22fe809377f1c2`。包内 Controller 与验收二进制均为 `395fa1142480b65c5e64ebdab28dfb4ee68058d28aa0d9ef662be69e9584aca3`。脱敏原始验收结果 SHA-256 为 `4cc0ee15bfb167459235b632d4da7f03e1e9a77d07ec817f500e0fdb8d4abaf0`，本机留档路径为 `.local/b16platform/qk-final/journey/result.json`。
+
+本批按用户指定分工执行。主会话负责范围、派发、协调及验收判断，GPT-6.2 Sol Medium 会话负责开发、构建和独立验收。后续顺序见[剩余开发流程](Meshstrata_剩余开发流程_v1.0.md#2026-12-13-首版快速部署已交付)。

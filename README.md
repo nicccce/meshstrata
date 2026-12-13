@@ -5,6 +5,10 @@ Agent, SQLite state, an embedded Vue management UI, authenticated node enrollmen
 and mTLS control. The current local RC supports reviewed node setup, route
 publication, complete HTTPS subscriptions, native Mihomo forwarding and revocation.
 
+## 快速部署
+
+Linux amd64 快速部署包提供 Controller HTTPS 首装、直连子机的安装命令，以及直连和组合连接的 Mihomo 配置及 HTTPS 订阅链接。交付目录为 `bin/quickstart/`，完整归档为 `bin/meshstrata-quickstart-linux-amd64.tar.gz`。 [快速部署指南](documents/deployment/QUICKSTART.md)
+
 ## 当前本地交付入口
 
 当前为 **Linux amd64 本地 RC**，不是全量 v1 或对外生产发布。管理员按目标选择入口；

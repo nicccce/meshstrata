@@ -353,3 +353,5 @@ func (s *Service) connection(n *domain.Node) {
 		}
 	}
 }
+
+func (s *Service) CAFingerprint() string { return pki.Fingerprint(s.ca.Certificate) }

@@ -133,6 +133,24 @@ func (q *Queries) SetupPlanMutation(ctx context.Context, arg SetupPlanMutationPa
 	return i, err
 }
 
+const setupPublishedRevisions = `-- name: SetupPublishedRevisions :one
+SELECT count(*) FROM b04_artifacts WHERE node_id=?1 AND format=2
+AND target_revision>?2 AND target_revision<=?3
+`
+
+type SetupPublishedRevisionsParams struct {
+	NodeID          string
+	AppliedRevision int64
+	CurrentRevision int64
+}
+
+func (q *Queries) SetupPublishedRevisions(ctx context.Context, arg SetupPublishedRevisionsParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, setupPublishedRevisions, arg.NodeID, arg.AppliedRevision, arg.CurrentRevision)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const setupPutApplied = `-- name: SetupPutApplied :exec
 INSERT INTO i04_setup_applied(plan_id,node_revision) VALUES(?,?)
 `

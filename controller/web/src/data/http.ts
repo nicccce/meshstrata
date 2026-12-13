@@ -1,5 +1,5 @@
 import type { Decode } from './decoder'
-import { record, problem, businessIssue, array } from './decoder'
+import { downloadLink, record, problem, businessIssue, array } from './decoder'
 import { APIError, argument, invalid, cancelled } from './errors'
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 interface RequestBase { method: Method; path: string; signal: AbortSignal; body?: unknown }
@@ -29,6 +29,9 @@ export function controlledPath(path: string, method: Method): string {
   if (new RegExp(`^/api/v1/nodes/${identity}/logs/policy(?:/refresh)?$`).test(base!)) {
     const expected = base.endsWith('/refresh') ? 'POST' : 'GET'
     return method === expected && query === undefined && extra === undefined ? path : argument()
+  }
+  if (new RegExp(`^/api/v1/nodes/${identity}/install-ticket$`).test(base!)) {
+    return method === 'POST' && query === undefined ? path : argument()
   }
   if (new RegExp(`^/api/v1/nodes/${identity}/logs/tail$`).test(base!)) {
     return method === 'POST' && query === undefined ? path : argument()
@@ -125,4 +128,14 @@ export function createHTTP(options: HTTPOptions = {}): ApiClient {
     },
   }
   return client
+}
+
+// Fetch the exact client-facing configuration, without the administrator cookie.
+export async function subscriptionFile(origin: string, link: unknown, signal: AbortSignal) {
+  const { download_url } = downloadLink(origin)(link)
+  const response = await fetch(download_url, { signal, mode: 'same-origin', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error' })
+  if (!response.ok || response.redirected || response.headers.get('content-type')?.split(';')[0] !== 'application/yaml') throw new APIError({ code: 'CONFIG_UNAVAILABLE' },response.status)
+  const file = await response.blob()
+  if (!file.size || signal.aborted) return invalid()
+  return file
 }

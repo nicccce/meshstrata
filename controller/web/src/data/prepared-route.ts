@@ -5,8 +5,10 @@ import { samePin } from './task-references'
 import { APIError } from './errors'
 export function readyPublicHop(status: SetupStatusWire, nodeId: string, now = Date.now()) {
   const prepared = status.prepared
-  if (status.node_id !== nodeId || status.state !== 'ready' || !prepared || !prepared.preparation.observation?.current || Date.parse(prepared.preparation.observation.expires_at) <= now || !status.expires_at || Date.parse(status.expires_at) <= now) throw new APIError({ code: status.issue?.code ?? 'PREPARATION_NOT_READY' })
-  return { hop: prepared.hop, preparation: prepared.preparation, expiresAt: Math.min(Date.parse(status.expires_at),Date.parse(prepared.preparation.observation.expires_at)) }
+  const observation = prepared?.preparation.observation
+  const expiresAt = Date.parse(observation?.expires_at ?? '')
+  if (status.node_id !== nodeId || status.state !== 'ready' || !prepared || !observation?.current || !(expiresAt > now)) throw new APIError({ code: status.issue?.code ?? 'PREPARATION_NOT_READY' })
+  return { hop: prepared.hop, preparation: prepared.preparation, expiresAt }
 }
 export function samePreparedHop(a: PreparedRealityHop, b: PreparedRealityHop) {
   return a.node_id === b.node_id && a.node_revision === b.node_revision && samePin(a.node_config,b.node_config) && samePin(a.dns,b.dns) && samePin(a.socket,b.socket) && a.dial_ip === b.dial_ip && JSON.stringify(a.endpoint) === JSON.stringify(b.endpoint)

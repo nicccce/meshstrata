@@ -286,11 +286,22 @@ func (s *Service) setupStatus(ctx context.Context, node domain.ID) (SetupStatus,
 		if ae != nil && !errors.Is(ae, sql.ErrNoRows) {
 			return ae
 		}
-		expected := p.NodeRevision
+		current := p.ExpiresAt.After(s.setupNow()) && p.NodeRevision == out.NodeRevision
 		if ae == nil {
-			expected = domain.Revision(applied)
+			current = applied == n.Revision
+			if applied < n.Revision {
+				// Every intervening revision must come from the V2 release path.
+				// A rename, re-enrollment or other node edit leaves a gap.
+				revisions, e := q.SetupPublishedRevisions(ctx, dbgen.SetupPublishedRevisionsParams{
+					NodeID: n.ID, AppliedRevision: applied, CurrentRevision: n.Revision,
+				})
+				if e != nil {
+					return e
+				}
+				current = revisions == n.Revision-applied
+			}
 		}
-		if !p.ExpiresAt.After(s.setupNow()) || expected != out.NodeRevision {
+		if !current {
 			out.State = "stale"
 			out.Issue = &setupIssue{Code: "SETUP_PLAN_STALE"}
 			return nil
@@ -331,7 +342,7 @@ func (s *Service) setupStatus(ctx context.Context, node domain.ID) (SetupStatus,
 		if json.Unmarshal(prep.Dns, &dns) != nil || json.Unmarshal(prep.Sockets, &socks) != nil {
 			return control.ErrSetup
 		}
-		if prep.Revision != applied || !reflect.DeepEqual(dns, report.ApprovedDNS) || !reflect.DeepEqual(socks, report.ApprovedSockets) {
+		if prep.Revision != applied || n.TargetDnsRevision != int64(dns.Pin.Revision) || !reflect.DeepEqual(dns, report.ApprovedDNS) || !reflect.DeepEqual(socks, report.ApprovedSockets) {
 			out.State = "stale"
 			out.Issue = &setupIssue{Code: "SETUP_PLAN_STALE"}
 			return nil
@@ -351,7 +362,7 @@ func (s *Service) setupStatus(ctx context.Context, node domain.ID) (SetupStatus,
 		if json.Unmarshal(inv.Dns, &observedDNS) != nil {
 			return control.ErrSetup
 		}
-		if inv.NodeRevision != applied || !expires.After(s.setupNow()) || !reflect.DeepEqual(dns, observedDNS) {
+		if inv.NodeRevision != n.Revision || inv.DnsDigest != dns.Pin.Digest || !expires.After(s.setupNow()) || !reflect.DeepEqual(dns, observedDNS) {
 			return nil
 		}
 		observed, e := q.I03Sockets(ctx, string(node))

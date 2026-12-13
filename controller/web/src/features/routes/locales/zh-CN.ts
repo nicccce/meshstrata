@@ -1,6 +1,8 @@
 export default {
   live: {
-"readyHelp": "按顺序选择两台已入网节点：入口、出口。分别读取当前 ready 公共材料；Node Default 使用出口节点。保存、审阅和发布前会重新核对节点修订与完整 Pin。","loadReady": "读取当前 ready 公共材料","readyStale": "当前 ready 材料缺失或已过期。请刷新此节点并重新审阅线路。","destinationConfirm": "我确认显式公开主机／拨号地址与准备目标不同。服务端仍会校验；此确认不表示公网可达。",
+"directPath": "直连 · 单节点",
+  "chainPath": "组合连接 · 入口 → 出口",
+  "readyHelp": "直连只选一个出口节点。组合连接按入口、出口的顺序选节点，入口的安装计划须允许该下一跳。切换至直连将保留出口。每一跳都需要当前就绪的公共配置。","loadReady": "读取当前 ready 公共材料","readyStale": "当前 ready 材料缺失或已过期。请刷新此节点并重新审阅线路。","destinationConfirm": "我确认显式公开主机／拨号地址与准备目标不同。服务端仍会校验；此确认不表示公网可达。",
     "true": "是",
     "false": "否",
     "queued": "排队中",

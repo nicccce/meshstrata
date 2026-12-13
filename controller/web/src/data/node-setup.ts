@@ -26,6 +26,10 @@ export function createNodeSetup(services: LiveServices) {
     issue(node: NodeSummary, mutation: ReturnType<typeof newMutation>, signal: AbortSignal) {
       return services.api.request({ method: 'POST', path: resourcePath('nodes',node.id,'enrollment'), signal, body: mutation, decode: value => { const m = decodeEnrollmentMaterial(value); if (m.node_id !== node.id) throw new APIError({ code: 'INVALID_API_RESPONSE' }); return m } })
     },
+    ticket(node: NodeSummary, plan: import('./contracts').PinWire, apiEndpoint: string, signal: AbortSignal) {
+      return services.api.request({ method: 'POST', path: resourcePath('nodes',node.id,'install-ticket'), signal,
+        body: { plan, api_endpoint: apiEndpoint }, decode: d.object({ ticket: d.digest, sha256: d.digest, expires_at: d.timestamp }) })
+    },
     observe(node: NodeSummary, signal: AbortSignal) { return services.api.request({ method: 'POST', path: resourcePath('nodes',node.id,'observe'), signal, body: newMutation(node.revision), decode: d.observationAccepted }) },
   }
 }

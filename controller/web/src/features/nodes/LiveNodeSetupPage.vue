@@ -7,7 +7,7 @@ import { livePageAvailable } from '../../app/access'
 import type { NodeSummary, Page, EnrollmentStatusWire } from '../../data/contracts'
 import { createQuickSetup, decodeSetupChoices, type SetupChoices, type SetupPlanWire, type SetupStatusWire } from '../../data/quick-setup'
 import { createNodeSetup, leaveEnrollment, takeEnrollment, type EnrollmentMaterial } from '../../data/node-setup'
-import { installerCommand, installerInput, installerPlatformSupported, splitEntries, type InstallerOptions } from '../../data/installer'
+import { onlineCommand, onlineEndpointValid, installerCommand, installerInput, installerPlatformSupported, splitEntries, type InstallerOptions } from '../../data/installer'
 import { newMutation } from '../../data/mutation'
 import { samePin } from '../../data/task-references'
 import { pollUntil } from '../../data/operations'
@@ -28,6 +28,9 @@ const creation = reactive({ name: '', control: '', proxy: '' })
 const form = reactive({ listen: '', advertised: '', requested: 0, first: 0, last: 0, destination: '', names: '', bootstrap: '', resolvers: '', canary: '', canaryPort: 0, next: [] as string[] })
 const knownNodes = shallowRef<Page<NodeSummary>>()
 const install = reactive<InstallerOptions>({ system: 'systemd', controller: '', trustKey: '/media/trusted/release.pub', trustHash: '', installerHash: '', caFile: '/media/trusted/controller-ca.pem', caFingerprint: '', apiEndpoint: '', inputFile: '/secure/node-setup.input', protectEndpoints: [], protectNetworks: [], protectInterfaces: [] })
+const onlineAPI = ref(/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) ? location.hostname + ':' + (location.port || '443') : '')
+const approvedOnline = ref(false)
+const manualOnline = shallowRef<{ line: string; expires: number }>()
 const protection = reactive({ endpoints: '', networks: '', interfaces: '' })
 const planMutation = useB10Mutation<SetupPlanWire>(a), applyMutation = useB10Mutation<SetupStatusWire>(a)
 const credentialUnknown = ref(false)
@@ -35,7 +38,11 @@ let pendingCredential: { kind: 'create'; input: typeof creation; mutation: Retur
 const locked = computed(() => a.busy.value || planMutation.unknown.value || applyMutation.unknown.value || credentialUnknown.value)
 const now = ref(Date.now()); let timer: ReturnType<typeof setInterval> | undefined
 const activePlan = computed(() => !!plan.value && !!status.value?.plan && samePin(plan.value.plan,status.value.plan) && plan.value.node_revision === node.value?.revision && Date.parse(plan.value.expires_at) > now.value && !['stale','failed','ready','observing'].includes(status.value.state))
-const currentReady = computed(() => status.value?.state === 'ready' && status.value.node_revision === node.value?.revision && !!status.value.prepared?.preparation.observation?.current && Date.parse(status.value.prepared.preparation.observation.expires_at) > now.value && Date.parse(status.value.expires_at!) > now.value)
+const currentReady = computed(() => {
+  const s = status.value, n = node.value
+  if (!s || !n || s.node_revision !== n.revision) return false
+  try { readyPublicHop(s,n.id,now.value); return true } catch { return false }
+})
 const reportIdentity = computed(() => JSON.stringify([status.value?.node_revision,status.value?.plan,status.value?.report,status.value?.candidate,status.value?.state]))
 const choices = computed<SetupChoices | undefined>(() => { try { return decodeSetupChoices({ protocol: 'vless', listen_address: form.listen, advertise_host: form.advertised, requested_port: form.requested, pool_first: form.first, pool_last: form.last, reality_destination: form.destination, server_names: splitEntries(form.names), dns: { bootstrap: splitEntries(form.bootstrap), resolvers: splitEntries(form.resolvers), ipv6: false }, canary: { host: form.canary, port: form.canaryPort }, allowed_next_nodes: form.next }) } catch { return undefined } })
 const choicesValid = computed(() => choices.value !== undefined)
@@ -44,6 +51,32 @@ const command = computed(() => { if (!platformSupported.value) return ''; if (ma
 const tokenUsable = computed(() => !!material.value && Date.parse(material.value.expires_at) > now.value)
 const planMatchesForm = computed(() => !!plan.value && !!choices.value && JSON.stringify(plan.value.choices) === JSON.stringify(choices.value))
 const canInput = computed(() => platformSupported.value && !!plan.value && installerPlatformSupported(install.system,plan.value.choices) && planMatchesForm.value && activePlan.value && trustApproved.value && inputApproved.value && !!command.value && (reuseIdentity.value || tokenUsable.value))
+const canInstall = computed(() => location.protocol === 'https:' && activePlan.value && planMatchesForm.value && platformSupported.value && status.value?.state === 'awaiting_report' && onlineEndpointValid(onlineAPI.value) && approvedOnline.value)
+watch([onlineAPI,plan,() => install.system],() => { approvedOnline.value = false })
+watch([canInstall,now],() => {
+  if (!canInstall.value || (manualOnline.value && manualOnline.value.expires <= now.value)) manualOnline.value = undefined
+})
+a.scope.signal.addEventListener('abort',() => { manualOnline.value = undefined },{ once: true })
+async function copyOnline() {
+  if (!node.value || !plan.value || !canInstall.value || locked.value) return
+  const n = node.value, pin = plan.value.plan, system = install.system
+  notice.value = ''
+  manualOnline.value = undefined
+  await a.run(async signal => {
+    const result = await nodesAPI.ticket(n,pin,onlineAPI.value,signal)
+    if (signal.aborted || !canInstall.value || Date.parse(result.expires_at) <= Date.now()) return
+    const line = onlineCommand(location.origin,result.ticket,result.sha256,system)
+    try { await navigator.clipboard.writeText(line) }
+    catch {
+      if (signal.aborted) return
+      manualOnline.value = { line, expires: Date.parse(result.expires_at) }
+      notice.value = l('onlineFailed')
+      return
+    }
+    if (signal.aborted) return
+    notice.value = l('onlineCopied') + ' ' + new Date(result.expires_at).toLocaleTimeString()
+  })
+}
 const canApply = computed(() => status.value?.state === 'reported' && !!status.value.plan && !!status.value.report && status.value.node_revision === node.value?.revision && Date.parse(status.value.expires_at!) > now.value && reportApproved.value)
 const canObserve = computed(() => !!node.value && !!status.value?.candidate && ['observing','ready','failed'].includes(status.value.state))
 watch(() => JSON.stringify(form),() => { choicesApproved.value = false })
@@ -243,6 +276,18 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 </fieldset>
 </section>
 <section class="panel">
+<h2>{{ l('onlineTitle') }}</h2>
+<p>{{ l('onlineHelp') }}</p>
+<fieldset :disabled="locked">
+<label>{{ l('onlineEndpoint') }}<input v-model.trim="onlineAPI" placeholder="192.0.2.1:8443" maxlength="21" /></label>
+<p v-if="!activePlan || !planMatchesForm">{{ l('planRequired') }}</p>
+<label class="check"><input type="checkbox" v-model="approvedOnline"/>{{ l('onlineApprove') }}</label>
+<button class="online" :disabled="!canInstall" @click="copyOnline">{{ l('onlineCopy') }}</button>
+<button :disabled="!status || !['awaiting_install','awaiting_report'].includes(status.state)" @click="waitForReport">{{ l('waitOnline') }}</button>
+<label v-if="manualOnline">{{ l('onlineManual') }}<textarea :value="manualOnline.line" readonly autocomplete="off" spellcheck="false" @focus="($event.target as HTMLTextAreaElement).select()" /></label>
+</fieldset>
+</section>
+<section class="panel">
 <h2>{{ l('install') }}</h2>
 <p>{{ l('packageHelp') }}</p>
 <p>{{ l('secretHelp') }}</p>
@@ -326,4 +371,4 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 </template>
 </div>
 </template>
-<style scoped>.setup{display:grid;gap:20px;min-width:0}.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}fieldset{border:0;padding:0;min-width:0}label{display:grid;gap:6px;margin:12px 0}input,select,textarea,button{font:inherit;box-sizing:border-box;max-width:100%;min-height:44px}input,select,textarea{width:100%;border:1px solid var(--color-border);border-radius:5px;padding:9px;background:white;color:var(--color-text)}textarea{resize:vertical}.check{display:flex;align-items:flex-start;gap:10px}.check input{width:20px;min-height:20px;margin-top:3px;flex-shrink:0}button{padding:8px 14px;margin:6px 10px 6px 0;white-space:normal}.pin,code{overflow-wrap:anywhere;font-family:monospace}.panel{min-width:0}p{overflow-wrap:anywhere;line-height:1.7}.actions{display:flex;flex-wrap:wrap;gap:12px}dd{margin-left:0;overflow-wrap:anywhere}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style>
+<style scoped>.online{background:#12665a;color:white;border:0;border-radius:6px;font-weight:600}.online:disabled{opacity:.5}.setup{display:grid;gap:20px;min-width:0}.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}fieldset{border:0;padding:0;min-width:0}label{display:grid;gap:6px;margin:12px 0}input,select,textarea,button{font:inherit;box-sizing:border-box;max-width:100%;min-height:44px}input,select,textarea{width:100%;border:1px solid var(--color-border);border-radius:5px;padding:9px;background:white;color:var(--color-text)}textarea{resize:vertical}.check{display:flex;align-items:flex-start;gap:10px}.check input{width:20px;min-height:20px;margin-top:3px;flex-shrink:0}button{padding:8px 14px;margin:6px 10px 6px 0;white-space:normal}.pin,code{overflow-wrap:anywhere;font-family:monospace}.panel{min-width:0}p{overflow-wrap:anywhere;line-height:1.7}.actions{display:flex;flex-wrap:wrap;gap:12px}dd{margin-left:0;overflow-wrap:anywhere}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style>

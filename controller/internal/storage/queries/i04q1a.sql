@@ -14,6 +14,9 @@ INSERT INTO i04_setup_reports(plan_id,node_id,report_id,digest,report) VALUES(?,
 SELECT node_revision FROM i04_setup_applied WHERE plan_id=?;
 -- name: SetupPutApplied :exec
 INSERT INTO i04_setup_applied(plan_id,node_revision) VALUES(?,?);
+-- name: SetupPublishedRevisions :one
+SELECT count(*) FROM b04_artifacts WHERE node_id=sqlc.arg(node_id) AND format=2
+AND target_revision>sqlc.arg(applied_revision) AND target_revision<=sqlc.arg(current_revision);
 -- name: SetupInterfaces :many
 SELECT * FROM i03_node_interfaces WHERE node_id=? ORDER BY name,address LIMIT 512;
 -- name: SetupLatestDNSRevision :one

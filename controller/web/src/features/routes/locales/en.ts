@@ -1,6 +1,8 @@
 export default {
   live: {
-"readyHelp": "Select two enrolled nodes in order: ingress, then exit. Load current ready public material for each node. Node Default uses the exit node. Saving, review and publishing recheck the selected revisions and complete Pins.","loadReady": "Load current ready public material","readyStale": "Current ready material is missing or expired. Refresh this node and review the route again.","destinationConfirm": "I confirm this explicit public host / dial address differs from the prepared destination. The server will validate it; this does not prove public reachability.",
+"directPath": "Direct · one node",
+  "chainPath": "Chain · ingress → exit",
+  "readyHelp": "For a direct route select the exit only. For a chain select ingress then exit. The ingress plan must allow the next hop. Switching to direct keeps the exit. Each node needs a current ready observation.","loadReady": "Load current ready public material","readyStale": "Current ready material is missing or expired. Refresh this node and review the route again.","destinationConfirm": "I confirm this explicit public host / dial address differs from the prepared destination. The server will validate it; this does not prove public reachability.",
     "true": "Yes",
     "false": "No",
     "queued": "Queued",

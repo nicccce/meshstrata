@@ -26,6 +26,7 @@ try {
   const { liveDestination,livePageAvailable } = await modules.load('app/access')
   const { restoreLiveSession } = await modules.load('app/live-session')
   const { readyPublicHop,samePreparedHop } = await modules.load('data/prepared-route')
+  const { decodeSetupStatus } = await modules.load('data/quick-setup')
   let loggedIn = false
   const flags = { auth:true,nodes:true,tasks:true,preparation:true,routes:true,catalog:true,egress:true,subscriptions:true }
   const live = createLiveContext({ fetcher: async (path,options) => {
@@ -49,10 +50,19 @@ try {
   await router.push('/routes'); assert.equal(router.currentRoute.value.name,'login')
   assert.equal(liveDestination(createDemoContext(),'nodes'),undefined)
   const pin = {id:'socket_'+'1'.repeat(32),revision:1,digest:'a'.repeat(64)}
-  const hop = {node_id:'node_'+'1'.repeat(32),node_revision:2,node_config:pin,socket:pin,dns:{...pin,id:'dns_'+'1'.repeat(32)},dial_ip:'192.0.2.1',endpoint:{host:'192.0.2.1'}}
-  const status = {node_id:hop.node_id,state:'ready',expires_at:new Date(Date.now()+60000).toISOString(),prepared:{hop,preparation:{observation:{current:true,expires_at:new Date(Date.now()+10000).toISOString()}}}}
-  assert.equal(readyPublicHop(status,hop.node_id).hop,hop)
-  for (const value of [{...status,state:'stale'},{...status,expires_at:'2000-01-01T00:00:00Z'},{...status,prepared:{...status.prepared,preparation:{observation:{current:true,expires_at:'2000-01-01T00:00:00Z'}}}}]) assert.throws(()=>readyPublicHop(value,hop.node_id))
+  const endpoint = {host:'192.0.2.1',port:23450,protocol:'vless',cipher:'',server_name:'test.example',reality_public_key:'a'.repeat(43),short_id:'0123'}
+  const dns = {pin:{...pin,id:'dns_'+'1'.repeat(32)},bootstrap:['192.0.2.53'],resolvers:['192.0.2.53'],ipv6:false}
+  const sockets = [{pin,protocol:'vless',pool_first:23450,pool_last:23451,spec:{address:'0.0.0.0',requested_port:23450,transport:'tcp',certificate:null,private_key:null,reality_key:null,reality_destination:'192.0.2.10:443',server_names:['test.example'],short_ids:['0123']}}]
+  const hop = {node_id:'node_'+'1'.repeat(32),node_revision:4,node_config:pin,socket:pin,dns:dns.pin,dial_ip:'192.0.2.1',endpoint}
+  const observation = {revision:4,observed_at:new Date().toISOString(),expires_at:new Date(Date.now()+10000).toISOString(),current:true,capabilities:[]}
+  const preparation = {node_id:hop.node_id,revision:4,prepared_revision:2,dns,sockets,dependencies:[],observation}
+  const status = {contract:'meshstrata.setup.v1',node_id:hop.node_id,node_revision:4,state:'ready',plan:{...pin,id:'setup_'+'1'.repeat(32)},report:{...pin,id:'report_'+'1'.repeat(32)},observed_at:observation.observed_at,expires_at:'2000-01-01T00:00:00Z',candidate:{dns,sockets,endpoint},prepared:{hop,preparation}}
+  const ready = readyPublicHop(decodeSetupStatus(status),hop.node_id)
+  assert.equal(ready.preparation.prepared_revision,2)
+  assert.equal(ready.hop.node_revision,4)
+  assert.equal(ready.expiresAt,Date.parse(observation.expires_at))
+  for (const value of [{...preparation,prepared_revision:5},{...preparation,observation:{...observation,revision:2}}]) assert.throws(()=>decodeSetupStatus({...status,prepared:{hop,preparation:value}}))
+  for (const value of [{...status,state:'stale'},{...status,prepared:{hop,preparation:{...preparation,observation:{...observation,expires_at:'2000-01-01T00:00:00Z'}}}}]) assert.throws(()=>readyPublicHop(value,hop.node_id))
   assert.equal(samePreparedHop(hop,{...hop}),true); assert.equal(samePreparedHop(hop,{...hop,node_revision:3}),false); assert.equal(samePreparedHop(hop,{...hop,socket:{...pin,digest:'b'.repeat(64)}}),false)
   live.dispose()
 } finally { await modules.cleanup() }

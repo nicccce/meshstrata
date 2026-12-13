@@ -5,6 +5,7 @@ import type { PinWire, SubscriptionPreviewWire, SubscriptionWire } from '../../d
 import { useB11, useCursor, useIntent } from '../../data/b11/ui'
 import { authorization, createLinkLease, operationTasks, toUTC } from '../../data/b11/state'
 import { APIError } from '../../data/errors'
+import { subscriptionFile } from '../../data/http'
 import LiveFrame from './LiveFrame.vue'
 import LivePin from './LivePin.vue'
 import LivePager from './LivePager.vue'
@@ -29,6 +30,20 @@ async function copy() {
   if(result==='copied') ui.notice.value=l('copied')
   if(result==='manual') { manual.value=true; manualTimer=setTimeout(closeLink,60000) }
 }
+async function download() {
+  closeLink()
+  const file = await ui.run(async signal => {
+    const link = await b.copyLink(id,secureOrigin.value,signal)
+    return subscriptionFile(secureOrigin.value,link,signal)
+  })
+  if (!file || ui.scope.signal.aborted) return
+  const url = URL.createObjectURL(file), anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = 'meshstrata-' + id + '.yaml'
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url),10000)
+  notice.value = l('fileReady')
+}
 function fillManual(element: unknown) { if(element instanceof HTMLTextAreaElement) { manualInput.value=element; element.value=lease.value } }
 function choose(value: typeof kind.value) { closeLink(); kind.value=value; confirmation.value=false; preview.value=undefined }
 async function submit() {
@@ -49,9 +64,9 @@ onMounted(load)
   <div class="bar"><RouterLink :to="{name:'subscriptions'}">{{ l('back') }}</RouterLink><button :disabled="busy" @click="load">{{ l('load') }}</button><RouterLink v-if="sub && !sub.revoked_at" :to="{name:'subscription-edit',params:{subscriptionId:id}}">{{ l('edit') }}</RouterLink></div>
   <template v-if="sub"><code>{{ sub.id }} / {{ sub.revision }}</code><dl><dt>{{ l('authorization') }}</dt><dd>{{ l(authorization(sub)) }}</dd><dt>{{ l('expiry') }}</dt><dd>{{ date(sub.expires_at) }} · {{ sub.expires_at }}</dd><dt>{{ l('sync') }}</dt><dd>{{ sub.sync }}</dd><dt>{{ l('desired') }}</dt><dd>{{ sub.desired_revision }}</dd><dt>{{ l('confirmed') }}</dt><dd>{{ sub.confirmed_revision ?? l('none') }}</dd><dt>{{ l('profile') }}</dt><dd><LivePin :pin="sub.profile" /></dd></dl>
   <p>{{ l('origin') }}</p><p v-if="!secureOrigin">{{ l('copyUnavailable') }}</p>
-  <div class="bar"><button :disabled="busy || !secureOrigin || authorization(sub)!=='active'" @click="copy">{{ l('copy') }}</button><button :disabled="busy || authorization(sub)!=='active'" @click="showPreview">{{ l('preview') }}</button></div>
+  <div class="bar"><button :disabled="busy || !secureOrigin || authorization(sub)!=='active'" @click="copy">{{ l('copy') }}</button><button :disabled="busy || !secureOrigin || authorization(sub)!=='active' || sub.sync!=='confirmed'" @click="download">{{ l('export') }}</button><button :disabled="busy || authorization(sub)!=='active'" @click="showPreview">{{ l('preview') }}</button></div>
   <div v-if="manual" class="card"><p>{{ l('manual') }}</p><textarea :ref="fillManual" readonly :aria-label="l('copy')" autocomplete="off" spellcheck="false" /><button @click="closeLink">{{ l('close') }}</button></div>
-  <div class="bar"><button disabled>{{ l('fullPreview') }}</button><button disabled>{{ l('export') }}</button></div><p>{{ l('exportUnavailable') }}</p>
+  <p>{{ l('fileHelp') }}</p>
   <article v-if="preview" class="card"><h2>{{ l('preview') }}</h2><pre>{{ JSON.stringify(preview,null,2) }}</pre></article>
   <h2>{{ l('entries') }}</h2><article v-for="entry in sub.entries" :key="entry.id" class="card"><h3>{{ entry.name }}</h3><dl><dt>ID</dt><dd><code>{{ entry.id }}</code></dd><dt>{{ l('entries') }}</dt><dd><code>{{ entry.identity_id }}</code></dd><dt>{{ l('generation') }}</dt><dd>{{ entry.generation }}</dd><dt>{{ l('routes') }}</dt><dd><LivePin :pin="entry.route" /></dd><dt>{{ l('endpoint') }}</dt><dd>{{ entry.protocol ?? l('none') }} · {{ entry.host ?? l('none') }}:{{ entry.port ?? l('none') }}</dd><dt>{{ l('sync') }}</dt><dd>{{ entry.sync }}</dd><dt>{{ l('cleanup') }}</dt><dd>{{ entry.cleanup }}</dd><dt>{{ l('expiry') }}</dt><dd>{{ date(entry.expires_at) }} · {{ entry.expires_at }}</dd><dt>{{ l('revokedAt') }}</dt><dd>{{ entry.revoked_at ?? l('none') }}</dd></dl></article>
   <p>{{ l('cleanupHint') }}</p><h2>{{ l('operations') }}</h2>

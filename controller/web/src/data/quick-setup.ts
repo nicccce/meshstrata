@@ -60,7 +60,7 @@ export const decodeSetupStatus: d.Decode<SetupStatusWire> = value => {
   if (s.candidate && s.candidate.sockets.length !== 1) return invalid()
   if (s.prepared) {
     const { preparation: p, hop: h } = s.prepared
-    if (!s.report || !s.candidate || !s.observed_at || p.node_id !== s.node_id || h.node_id !== s.node_id || p.revision !== s.node_revision || h.node_revision !== s.node_revision || p.prepared_revision !== s.node_revision || !p.observation?.current || p.observation.revision !== s.node_revision || p.observation.observed_at !== s.observed_at || p.sockets.length !== 1 || !same(p.dns.pin,h.dns) || !same(p.sockets[0]!.pin,h.socket) || !same(s.candidate.dns.pin,h.dns) || !same(s.candidate.sockets[0]!.pin,h.socket) || JSON.stringify(h.endpoint) !== JSON.stringify(s.candidate.endpoint)) return invalid()
+    if (!s.report || !s.candidate || !s.observed_at || p.node_id !== s.node_id || h.node_id !== s.node_id || p.revision !== s.node_revision || h.node_revision !== s.node_revision || p.prepared_revision > s.node_revision || !p.observation?.current || p.observation.revision !== s.node_revision || p.observation.observed_at !== s.observed_at || p.sockets.length !== 1 || !same(p.dns.pin,h.dns) || !same(p.sockets[0]!.pin,h.socket) || !same(s.candidate.dns.pin,h.dns) || !same(s.candidate.sockets[0]!.pin,h.socket) || JSON.stringify(h.endpoint) !== JSON.stringify(s.candidate.endpoint)) return invalid()
   }
   return s
 }

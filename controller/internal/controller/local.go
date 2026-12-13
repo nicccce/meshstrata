@@ -120,7 +120,8 @@ func InitializeAdmin(ctx context.Context, cfg config.Controller, input io.Reader
 		return e
 	}
 	defer clear(proof)
-	ca, e := privatefile.Read(s.WebCAFile, 32<<10)
+	// System trust bundles are larger than an individual CA certificate.
+	ca, e := privatefile.Read(s.WebCAFile, 1<<20)
 	if e != nil {
 		return e
 	}

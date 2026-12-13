@@ -227,6 +227,9 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 		for _, action := range []string{"preparation", "observe", "drain-legacy", "switch-v2", "setup-plan", "setup", "setup-apply"} {
 			mux.Handle("/api/v1/nodes/{id}/"+action, businessHTTP)
 		}
+		installer := &nodeInstaller{db: store, cipher: cipher, ca: nodes.CAPEM(), fingerprint: nodes.CAFingerprint(), controller: cfg.ControllerURL, tickets: make(map[[32]byte]installTicket)}
+		mux.Handle("POST /api/v1/nodes/{id}/install-ticket", guard.Write(http.HandlerFunc(installer.issue)))
+		mux.HandleFunc("POST /api/v1/node-install", installer.redeem)
 		sensitive := subs.HTTPHandler()
 		admin = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if _, ok := subscriptions.SensitiveTemplate(r); ok {
