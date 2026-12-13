@@ -305,12 +305,14 @@ def live(root, out, instance, python, secrets_to_check, proof):
     return value
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(maintenance=None):
+    parser = argparse.ArgumentParser(description=maintenance.__doc__ if maintenance else __doc__)
     parser.add_argument('--run', type=Path, required=True)
     parser.add_argument('--offline-only', action='store_true', help='fresh install with stopped preflight only')
     parser.add_argument('--stopped-run', type=Path, help='repeat offline preflight on this runner’s retained stopped root')
     args = parser.parse_args()
+    if maintenance and (args.offline_only or args.stopped_run):
+        parser.error('maintenance requires a fresh installation and live preflight')
     index = args.run.resolve()
     assert index.parent == REPO/'.local/controllerupgrade' and not index.exists()
     assert os.geteuid() == 0 and os.readlink('/proc/self/ns/mnt') != os.readlink('/proc/1/ns/mnt')
@@ -342,7 +344,8 @@ def main():
         print(json.dumps(dict(result='passed', private_index=str(index))))
         return
 
-    qa.write(index/'owner.json', dict(purpose=__doc__, private_output=str(out)))
+    purpose = 'isolated maintenance rehearsal' if maintenance else __doc__
+    qa.write(index/'owner.json', dict(purpose=purpose, private_output=str(out)))
     root = out/'ubuntu-root'
     root.mkdir()
     proof = dict(entry_pins=FILE_PINS, result='failed')
@@ -420,6 +423,11 @@ def main():
                         live_error = error
                         proof['live_preflight_failed'] = True
                         (out/'live-error.log').write_text(traceback.format_exc())
+                if maintenance and live_error is None:
+                    phase = 'isolated_maintenance'
+                    proof['maintenance'] = maintenance(instance, root, out, password)
+                    report = json.dumps(proof['maintenance']).encode()
+                    assert all(secret not in report for secret in secrets_to_check)
                 phase = 'native_controller_stop'
                 instance.run('systemctl', 'stop', UNIT, timeout=35)
                 state = instance.run('systemctl', 'show', UNIT, '--property=ActiveState,MainPID', timeout=10)
@@ -442,10 +450,15 @@ def main():
         proof['elapsed_seconds'] = round(time.monotonic() - begun, 3)
         qa.write(index/'evidence.json', proof)
         print(json.dumps(dict(result=proof['result'], private_index=str(index), phase=phase)))
-        # Retain a successful formal installation for the stopped-root replay.
-        if 'install' not in proof and not os.path.ismount(root) and root.exists():
+        # Only the standalone test retains its formal installation for stopped replay.
+        mounted = [row.split()[4] for row in Path('/proc/self/mountinfo').read_text().splitlines()]
+        safe_to_clean = (not (Path('/sys/fs/cgroup')/out.name).exists() and
+                         not any(Path(path).is_relative_to(root) for path in mounted))
+        if (maintenance or 'install' not in proof) and safe_to_clean and root.exists():
             shutil.rmtree(root)
         shutil.rmtree(out/'tls', ignore_errors=True)
+        if maintenance:
+            assert not root.exists(), 'maintenance root still present'
 
 
 if __name__ == '__main__':

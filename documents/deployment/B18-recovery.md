@@ -62,10 +62,18 @@ state 必须不同且不嵌套，最多16个节点。跨机采集没有远程拉
 `backup_id`、`snapshot_at` 和 `archive_sha256`。业务状态或凭据变更后需新备份，
 不能把不同维护点的 Controller/节点材料任意拼接。
 
-数据库使用只读 SQLite 连接通过 `VACUUM INTO` 生成单文件快照，包含已提交
-WAL，不把 DB/WAL/SHM 分开拼装。先验证 integrity/foreign keys/完整迁移序列，
+当前源码在停机并持有 `process.lock` 时将主库及存在的 WAL 暂存到同一私有目录，
+复核文件身份、大小和变更时间。SQLite 在暂存区重建 SHM 索引并通过
+`VACUUM INTO` 生成包含已提交 WAL 内容的单文件快照。临时卷需要额外容纳主库和
+WAL 的副本。存在 `-journal` 时会拒绝备份，应保留现场并由原版本完成数据库恢复。
+先验证 integrity/foreign keys/完整迁移序列，
 再验证全部已知密文与配置中的当前和历史主密钥，包含撤销历史、管理CA、
 发布 artifact、出口及订阅凭据。Web TLS私钥/证书/批准CA也校验匹配。
+
+已签名的旧版 `b16-egress-observe-fix-v1` 未包含该源码修复。直接冷备时，
+即便以只读方式打开 SQLite，也可能在原状态目录创建 WAL 和 SHM 文件。
+[Ubuntu 维护演练](../../scripts/integration/controllerupgrade/maintenance/README.md)
+记录了这一现象和锁定原状态、隔离暂存输入的验收过程。不要手动删除 SQLite 附属文件。
 
 Controller 归档包括数据库、全部所需主密钥、Web TLS和匹配配置；管理CA私钥
 保存在数据库密文内，依赖其主密钥，不另造CA。节点归档保留原管理身份、

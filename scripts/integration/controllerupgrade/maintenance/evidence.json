@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-13",
+  "platform": "Ubuntu 24.04.3 / isolated systemd, loopback only",
+  "manager": "systemd 255 (255.4-1ubuntu8.19)",
+  "run": "maintenance2",
+  "result": "passed",
+  "elapsed_seconds": 158.778,
+  "entry_pins": {
+    "main.py": "7106537c89469454df11dd7fb0a37c41851b6544826866d51f6064e6b433bb31",
+    "profiles.json": "57b51f08044c5d16b612ad6194cf38e91efd70f0177a26c613d0ed9ece66b31a"
+  },
+  "original_binary_sha256": "76405fe7af272cd588c30108389b1b851c2bdc9f80beeadb309e366d3775b869",
+  "https_readyz": 200,
+  "prior_run": {
+    "run": "maintenance1",
+    "result": "failed",
+    "direct_backup_source_changes": [
+      "var/lib/meshstrata-controller",
+      "var/lib/meshstrata-controller/controller.db-shm",
+      "var/lib/meshstrata-controller/controller.db-wal"
+    ]
+  },
+  "maintenance": {
+    "maintenance_abort_recovered": true,
+    "original_login": 204,
+    "guard": {
+      "installer_lock_verified": true,
+      "controller_stopped_cleanly": true,
+      "start_blocked": true,
+      "controller_pid_absent": true,
+      "controller_ports_closed": true,
+      "start_restriction_removed": true,
+      "original_service_restored": true,
+      "original_binary_verified": true,
+      "installer_lock_released": true
+    },
+    "cold": {
+      "profile": "b16-egress-observe-fix-v1",
+      "recovery_cli": "signed_original",
+      "schema": 12,
+      "backup_input": "verified_staged_state",
+      "keygen_exit": 0,
+      "backup_exit": 0,
+      "restore_exit": 0,
+      "components": 1,
+      "encrypted_backup": true,
+      "wrong_key_exit": 1,
+      "wrong_key_error": "BACKUP_INVALID_OR_WRONG_KEY",
+      "wrong_key_target_absent": true,
+      "empty_target_restored": true,
+      "source_unchanged": true,
+      "source_admin_session_present": true,
+      "restored_admin_sessions": 0,
+      "admin_sessions_invalidated": true,
+      "bootstrap_disabled": true,
+      "identity_and_settings_preserved": true,
+      "master_keys_preserved": true,
+      "tls_material_preserved": true
+    },
+    "original_process_lock_held": true,
+    "migrated_copy": {
+      "target_binary_sha256": "131c166c9a6d70a91385e440969abd1357d31e4e0fb8c30f8177744b5114d6df",
+      "standalone_copy": true,
+      "source_paths_inaccessible": true,
+      "schema_before": 12,
+      "schema_after": 15,
+      "integrity_and_foreign_keys": true,
+      "identity_and_settings_preserved": true,
+      "readyz": 200,
+      "old_session": 401,
+      "admin_login": 204,
+      "new_session": 200
+    },
+    "installed_snapshot_unchanged_during_trial": true,
+    "original_readyz": 200,
+    "original_session_preserved": true,
+    "trial_session_on_original": 401,
+    "installed_upgrade_performed": false,
+    "upgrade_allowed": false
+  },
+  "shutdown": {
+    "forced_cleanup": false,
+    "cgroup_removed": true,
+    "init_exit": 0
+  },
+  "temporary_system_root_removed": true,
+  "live": {
+    "status": "blocked",
+    "exit_code": 3,
+    "blockers": [
+      "CU_UPGRADE_TRANSACTION_MISSING",
+      "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+      "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+      "CU_WAL_COLD_VALIDATION_REQUIRED"
+    ],
+    "snapshot": {
+      "files": 40,
+      "differences": [
+        "var/lib/meshstrata-controller/controller.db-shm",
+        "var/lib/meshstrata-controller/controller.db-wal"
+      ],
+      "before_sha256": "611c28fe5c0bd90a72de263830fa4885b757decf5c499b4c6c0fc1244ad02cee",
+      "after_sha256": "953609df17ad1f7c3f074bf310b7bc31261e60ae9fae4a456c262960470756c0"
+    },
+    "database": {
+      "cold_validation_required": true,
+      "consistency": "not_read: committed WAL requires later locked cold B18 snapshot",
+      "main_bytes": 4096,
+      "schema": null,
+      "wal_bytes": 1495592
+    }
+  },
+  "offline": {
+    "status": "blocked",
+    "exit_code": 3,
+    "blockers": [
+      "CU_UPGRADE_TRANSACTION_MISSING",
+      "CU_SCHEMA_ROLLBACK_UNSUPPORTED",
+      "CU_RESTORED_SERVICE_ADOPTION_UNSUPPORTED",
+      "CU_LIVE_RUNTIME_NOT_OBSERVED"
+    ],
+    "snapshot": {
+      "files": 38,
+      "identical": true,
+      "sha256": "6e82663847e92a25b6bc3a27af32162ba0b7e91665f87586659c4839a6488476"
+    },
+    "database": {
+      "cold_validation_required": true,
+      "consistency": "observed only; no WAL ignored, no cold consistency claim",
+      "main_bytes": 1335296,
+      "schema": 12,
+      "wal_bytes": 0
+    }
+  }
+}

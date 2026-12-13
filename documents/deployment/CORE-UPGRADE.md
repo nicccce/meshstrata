@@ -16,6 +16,8 @@
 
 本页 v6-r1 不支持 Controller、整套 both、B17 固定节点成员、同版本重装、无本次事务的任意降级、跨 schema/runtime 迁移和自动快照倒退。v6-r1 不领养未知安装，不把包内 Controller CLI 当作已安装的 Controller 服务。
 
+[单 Controller 维护演练](../../scripts/integration/controllerupgrade/maintenance/README.md)已在隔离 Ubuntu 实例验证加密冷备、空目标恢复、新版在还原副本上启动及原服务恢复。原安装和数据库仍保留版本 12。生产主机的持久切换和写入后的回退仍未开放。
+
 ## 本机离线文件与信任
 
 下列路径相对本工作机仓库根；`.local/` 由 Git 忽略，是本机离线交付缓存，不是公开下载地址。经批准的离线介质转移完整包并保持各版本目录，不能混换其中的二进制、UI、模板或清单。
