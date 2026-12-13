@@ -7,12 +7,14 @@ import (
 	"crypto/x509"
 	"database/sql"
 	"encoding/hex"
+	"io"
 	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/nicccce/meshstrata/controller/internal/secrets"
@@ -87,11 +89,43 @@ func releaseSchema(inventory map[string]string) (int, error) {
 	return n, nil
 }
 
-// A read-only connection reads committed WAL frames. VACUUM INTO produces one
-// standalone consistent database; the source DB/WAL/SHM are never copied apart
-// and never opened through storage.Open (which would migrate/create state).
-func snapshotDB(ctx context.Context, source, dest string) error {
-	db, e := openDB(source, true)
+// The caller holds process.lock for the stopped Controller. Even a mode=ro
+// SQLite connection can create WAL/SHM files next to a clean WAL-mode DB.
+// Stage the DB and any WAL together under that lock. SQLite rebuilds the WAL
+// index in private scratch and VACUUM INTO exports just the committed rows.
+func snapshotDB(ctx context.Context, source, dest string, uid int) error {
+	files, e := coldInputs(source, uid)
+	if e != nil {
+		return e
+	}
+	work, e := os.MkdirTemp(filepath.Dir(dest), "cold-input-")
+	if e != nil {
+		return e
+	}
+	defer os.RemoveAll(work)
+	input := filepath.Join(work, "controller.db")
+	for suffix, info := range files {
+		if e := ctx.Err(); e != nil {
+			return e
+		}
+		if err := stageColdFile(source+suffix, input+suffix, info); err != nil {
+			return err
+		}
+	}
+	// Recheck the pair together. A WAL appearing/disappearing or a checkpoint
+	// during either copy invalidates the whole input.
+	after, e := coldInputs(source, uid)
+	if e != nil || len(after) != len(files) {
+		return ErrBusy
+	}
+	for name, before := range files {
+		now := after[name]
+		if now == nil || !os.SameFile(now, before) || now.Size() != before.Size() ||
+			now.Sys().(*syscall.Stat_t).Ctim != before.Sys().(*syscall.Stat_t).Ctim {
+			return ErrBusy
+		}
+	}
+	db, e := openDB(input, true)
 	if e != nil {
 		return e
 	}
@@ -101,6 +135,50 @@ func snapshotDB(ctx context.Context, source, dest string) error {
 	}
 	return nil
 }
+
+func coldInputs(source string, uid int) (map[string]os.FileInfo, error) {
+	if _, err := os.Lstat(source + "-journal"); !os.IsNotExist(err) {
+		return nil, ErrUnsafe
+	}
+	files := make(map[string]os.FileInfo, 2)
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		info, err := os.Lstat(source + suffix)
+		if suffix != "" && os.IsNotExist(err) {
+			continue
+		}
+		if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0022 != 0 ||
+			info.Sys().(*syscall.Stat_t).Nlink != 1 || owner(info).UID != uid {
+			return nil, ErrUnsafe
+		}
+		if suffix != "-shm" {
+			files[suffix] = info
+		}
+	}
+	return files, nil
+}
+
+func stageColdFile(source, dest string, expected os.FileInfo) error {
+	src, err := os.OpenFile(source, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return ErrUnsafe
+	}
+	defer src.Close()
+	current, err := src.Stat()
+	if err != nil || !os.SameFile(current, expected) {
+		return ErrUnsafe
+	}
+	out, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	_, err = io.CopyN(out, src, expected.Size())
+	closeErr := out.Close()
+	if err != nil {
+		return err
+	}
+	return closeErr
+}
+
 func inspectDB(ctx context.Context, path string, cfg config.Controller, expected int) (DatabaseInfo, error) {
 	info := DatabaseInfo{}
 	db, e := openDB(path, true)

@@ -417,17 +417,7 @@ func backupVerified(ctx context.Context, o Options, p *node.Package, versions in
 	defer os.RemoveAll(scratch)
 	if hasController(b.Manifest) {
 		snapshot := filepath.Join(scratch, "snapshot.db")
-		for _, suffix := range []string{"", "-wal", "-shm"} {
-			path := filepath.Join(paths[0], "controller.db"+suffix)
-			st, err := os.Lstat(path)
-			if suffix != "" && errors.Is(err, os.ErrNotExist) {
-				continue
-			}
-			if err != nil || !st.Mode().IsRegular() || st.Sys().(*syscall.Stat_t).Nlink != 1 || st.Mode().Perm()&0022 != 0 || owner(st).UID != b.Manifest.Components[0].StateOwner.UID {
-				return r, ErrUnsafe
-			}
-		}
-		if e = snapshotDB(ctx, filepath.Join(paths[0], "controller.db"), snapshot); e != nil {
+		if e = snapshotDB(ctx, filepath.Join(paths[0], "controller.db"), snapshot, b.Manifest.Components[0].StateOwner.UID); e != nil {
 			return r, e
 		}
 		if e = os.Chmod(snapshot, 0600); e != nil {

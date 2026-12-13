@@ -10,6 +10,76 @@ import (
 	"time"
 )
 
+func TestColdWALSnapshotDoesNotCreateSourceSidecars(t *testing.T) {
+	root := t.TempDir()
+	source := filepath.Join(root, "controller.db")
+	db, err := openDB(source, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec("PRAGMA journal_mode=WAL; CREATE TABLE cold(id INTEGER PRIMARY KEY); INSERT INTO cold VALUES(42)"); err != nil {
+		t.Fatal(err)
+	}
+	if err = db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	noSidecars := func() {
+		t.Helper()
+		for _, suffix := range []string{"-wal", "-shm", "-journal"} {
+			if _, err := os.Lstat(source + suffix); !os.IsNotExist(err) {
+				t.Fatalf("unexpected source %s: %v", suffix, err)
+			}
+		}
+	}
+	noSidecars()
+	dest := filepath.Join(root, "snapshot.db")
+	if err := snapshotDB(context.Background(), source, dest, os.Geteuid()); err != nil {
+		t.Fatal(err)
+	}
+	noSidecars()
+	read, err := openDB(dest, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer read.Close()
+	var id int
+	if err := read.QueryRow("SELECT id FROM cold").Scan(&id); err != nil || id != 42 {
+		t.Fatal("cold row missing", err)
+	}
+}
+
+func TestColdSnapshotRejectsUnsafeInputs(t *testing.T) {
+	root := t.TempDir()
+	source := filepath.Join(root, "controller.db")
+	dest := filepath.Join(root, "snapshot.db")
+	if err := os.WriteFile(source, []byte("fixture"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check := func(uid int) {
+		t.Helper()
+		if err := snapshotDB(context.Background(), source, dest, uid); !errors.Is(err, ErrUnsafe) {
+			t.Fatal("unsafe input not refused", err)
+		}
+		if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+			t.Fatal("unexpected snapshot output", err)
+		}
+	}
+	check(os.Geteuid() + 1)
+	for _, suffix := range []string{"-wal", "-shm", "-journal"} {
+		if err := os.Symlink("missing", source+suffix); err != nil {
+			t.Fatal(err)
+		}
+		check(os.Geteuid())
+		if err := os.Remove(source + suffix); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(source+"-journal", []byte("unresolved"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check(os.Geteuid())
+}
+
 func TestWALSnapshotIncludesCommittedRowsWithoutMutatingSource(t *testing.T) {
 	root := t.TempDir()
 	os.Chmod(root, 0700)
@@ -30,8 +100,12 @@ func TestWALSnapshotIncludesCommittedRowsWithoutMutatingSource(t *testing.T) {
 	if e != nil || len(wal) == 0 {
 		t.Fatal("fixture did not create WAL", e)
 	}
+	shm, e := os.ReadFile(source + "-shm")
+	if e != nil {
+		t.Fatal(e)
+	}
 	snapshot := filepath.Join(root, "snapshot.db")
-	if e = snapshotDB(context.Background(), source, snapshot); e != nil {
+	if e = snapshotDB(context.Background(), source, snapshot, os.Geteuid()); e != nil {
 		t.Fatal(e)
 	}
 	read, e := openDB(snapshot, true)
@@ -45,8 +119,9 @@ func TestWALSnapshotIncludesCommittedRowsWithoutMutatingSource(t *testing.T) {
 	}
 	after, _ := os.ReadFile(source)
 	afterWAL, _ := os.ReadFile(source + "-wal")
-	if !bytes.Equal(before, after) || !bytes.Equal(wal, afterWAL) {
-		t.Fatal("read-only snapshot mutated persistent source DB/WAL")
+	afterSHM, _ := os.ReadFile(source + "-shm")
+	if !bytes.Equal(before, after) || !bytes.Equal(wal, afterWAL) || !bytes.Equal(shm, afterSHM) {
+		t.Fatal("snapshot mutated source DB/WAL/SHM")
 	}
 }
 func TestEncryptionAuthenticatesAllBytesAndRecoveryKey(t *testing.T) {
