@@ -517,3 +517,7 @@ A最后归档请求起点至最终实际三池重绑保守上界为 4.295614秒�
 最终归档为本机的 `bin/meshstrata-quickstart-linux-amd64.tar.gz`，SHA-256 为 `b1b1a9d2682dc8274889621b682f1c0e22b990b3d1cd76854f22fe809377f1c2`。包内 Controller 与验收二进制均为 `395fa1142480b65c5e64ebdab28dfb4ee68058d28aa0d9ef662be69e9584aca3`。脱敏原始验收结果 SHA-256 为 `4cc0ee15bfb167459235b632d4da7f03e1e9a77d07ec817f500e0fdb8d4abaf0`，本机留档路径为 `.local/b16platform/qk-final/journey/result.json`。
 
 本批按用户指定分工执行。主会话负责范围、派发、协调及验收判断，GPT-6.2 Sol Medium 会话负责开发、构建和独立验收。后续顺序见[剩余开发流程](Meshstrata_剩余开发流程_v1.0.md#2026-12-13-首版快速部署已交付)。
+
+## 2026-12-14｜下个版本需求草案
+
+登记了公网跨机验收、原订阅采用新版线路、订阅下载时间与平台补验的候选范围及完成条件。优先级和平台选择待确认，本轮只更新规划。[需求草案](Meshstrata_剩余开发流程_v1.0.md#2026-12-14-下个版本需求草案)
