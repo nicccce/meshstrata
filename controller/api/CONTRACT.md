@@ -215,7 +215,9 @@ HTTP 202 返回当前订阅详情。详情的 `route_adoption` 为 `null` 或包
 
 Agent 每个 UTC 分钟向现有节点 mTLS 接口 `POST /control/v1/usage/history` 报送网卡和订阅入口的聚合增量。Controller 从节点证书确定归属。请求带 Unix 分钟编号 `slot`，同一认证节点的同一分钟只入账一次，写入成功或重放均返回 204。网卡和入口分别使用 `network_ok`、`entries_ok` 表达是否读到来源。首次采样、跳过一分钟、计数器重置或切换入口的窗口用空计数对或缺样表达。连接 ID 和目标地址保留在 Agent 本机。`interfaces` 和 `entries` 各最多 128 行，请求体最多 64 KiB。
 
-管理员可用 `GET /api/v1/traffic/history` 查询近 1 小时或 24 小时。`kind` 为 `node`、`subscription` 或 `route`，`sort` 为 `total_desc` 或 `total_asc`。响应按完整范围排序再分页，每页最多 50 行。续页使用 `next_offset` 和响应中的 `end_slot` 作为查询参数。`received_bytes` 和 `transmitted_bytes` 在网卡维度表示收发，在订阅及线路维度表示下载和上传。`sample_count` 统计有效的节点分钟读数，`coverage` 为 `complete`、`partial` 或 `none`。业务短连接可能漏计，数据用于用量比较。
+管理员可用 `GET /api/v1/traffic/history` 查询最近 1 小时、最近 24 小时、本月或创建以来。时间参数选用 `hours=1|24` 或 `period=month|lifetime`，默认最近 24 小时。本月以北京时间（UTC+8）自然月为准，跨月分页沿用首屏的 `end_slot`。`kind` 为 `node`、`subscription` 或 `route`，`sort` 为 `total_desc` 或 `total_asc`。响应按完整范围排序再分页，每页最多 50 行，续页使用 `next_offset` 和首屏的 `end_slot`。
+
+分钟明细保留约 48 小时，清理前在同一事务汇总进月度账本。创建以来累计按对象 ID 汇总所有已保存的样本，本月和累计行可提供该范围的最早有效记录 `recorded_since`。以前已清理及采集开始前的用量无法回填，创建以来有数据时以 `partial` 表达覆盖不确定。月初第一分钟或累计尚无样本时，响应的 `started_at` 可以等于 `ended_at`。`received_bytes` 和 `transmitted_bytes` 在网卡维度表示收发，在订阅及线路维度表示下载和上传。`sample_count` 统计有效的节点分钟读数。业务短连接可能漏计，数据用于用量比较。
 
 ## B16 Settings → Logs 与限时 debug
 

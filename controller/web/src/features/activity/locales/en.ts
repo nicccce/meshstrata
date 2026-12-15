@@ -3,14 +3,16 @@ export default {
     "title": "Estimated usage",
     "estimateHint": "Connection samples estimate traffic. Short connections and data sent between samples may be missed. Gaps indicate incomplete coverage.",
     "nodeHint": "Node counters include other programs using the selected network interface.",
+    "historyHint": "Totals include retained samples. Usage before collection began or in deleted samples is unavailable.",
     "dimension": "View", "node": "Nodes", "subscription": "Subscriptions", "route": "Routes",
     "period": "Time range", "hour": "Last hour", "day": "Last 24 hours",
+    "month": "This month (UTC+8)", "lifetime": "Since creation", "recordedSince": "Earliest recorded sample",
     "sort": "Sort by total", "highest": "Highest first", "lowest": "Lowest first",
     "refresh": "Refresh", "previous": "Previous", "next": "Next", "loading": "Loading usage…",
     "failed": "Could not load usage", "window": "Time range", "empty": "No usage records in this range.",
     "name": "Name", "interface": "Interface", "received": "Received", "transmitted": "Sent",
     "download": "Download", "upload": "Upload", "total": "Total", "coverage": "Coverage", "samples": "Samples",
-    "coverage_complete": "Complete", "coverage_partial": "Gaps", "coverage_none": "Unavailable"
+    "coverage_complete": "Complete", "coverage_partial": "Gaps", "coverage_none": "Unavailable", "coverage_uncertain": "Historical coverage uncertain"
   },
   "liveLogs": {
     "load": "Load Agent logs",

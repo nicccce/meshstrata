@@ -561,6 +561,22 @@ type B16TrafficConfirmedEntry struct {
 	AdoptedAt      sql.NullString
 }
 
+type B16TrafficMonthly struct {
+	Kind              string
+	MonthSlot         int64
+	NodeID            string
+	SubjectID         string
+	InterfaceName     string
+	ReceivedHigh      int64
+	ReceivedLow       int64
+	TransmittedHigh   int64
+	TransmittedLow    int64
+	ObservedSlots     int64
+	CompleteSlots     int64
+	FirstObservedSlot sql.NullInt64
+	LastSlot          int64
+}
+
 type B16TrafficReport struct {
 	Slot   int64
 	NodeID string

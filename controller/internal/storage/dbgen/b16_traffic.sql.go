@@ -200,40 +200,54 @@ func (q *Queries) B16TrafficSubjects(ctx context.Context, kind interface{}) ([]B
 }
 
 const b16TrafficWindow = `-- name: B16TrafficWindow :many
-SELECT node_id, subject_id, interface_name,
-       CAST(sum(received >> 32) AS INTEGER) AS received_high,
-       CAST(sum(received & 4294967295) AS INTEGER) AS received_low,
-       CAST(sum(transmitted >> 32) AS INTEGER) AS transmitted_high,
-       CAST(sum(transmitted & 4294967295) AS INTEGER) AS transmitted_low,
-       CAST(sum(CASE WHEN observed > 0 THEN 1 ELSE 0 END) AS INTEGER) AS observed_slots,
-       CAST(sum(CASE WHEN observed = expected THEN 1 ELSE 0 END) AS INTEGER) AS complete_slots
-FROM b16_traffic_samples
-WHERE kind = ?1 AND slot > ?2 AND slot <= ?3
-GROUP BY node_id, subject_id, interface_name
+SELECT s.node_id, s.subject_id, s.interface_name,
+       CAST(sum(s.received >> 32) AS INTEGER) AS received_high,
+       CAST(sum(s.received & 4294967295) AS INTEGER) AS received_low,
+       CAST(sum(s.transmitted >> 32) AS INTEGER) AS transmitted_high,
+       CAST(sum(s.transmitted & 4294967295) AS INTEGER) AS transmitted_low,
+       CAST(sum(CASE WHEN s.observed > 0 THEN 1 ELSE 0 END) AS INTEGER) AS observed_slots,
+       CAST(sum(CASE WHEN s.observed = s.expected THEN 1 ELSE 0 END) AS INTEGER) AS complete_slots,
+       CAST(coalesce(min(CASE WHEN s.observed > 0 THEN s.slot END), 0) AS INTEGER) AS first_observed_slot
+FROM b16_traffic_samples s
+WHERE s.kind = ?1 AND s.slot > ?2 AND s.slot <= ?3
+GROUP BY s.node_id, s.subject_id, s.interface_name
+UNION ALL
+SELECT m.node_id, m.subject_id, m.interface_name,
+       m.received_high, m.received_low, m.transmitted_high, m.transmitted_low,
+       m.observed_slots, m.complete_slots, coalesce(m.first_observed_slot, 0)
+FROM b16_traffic_monthly m
+WHERE CAST(?4 AS INTEGER) = 1 AND m.kind = ?1
+  AND m.month_slot >= ?2 AND m.last_slot <= ?3
 `
 
 type B16TrafficWindowParams struct {
-	Kind      string
-	StartSlot int64
-	EndSlot   int64
+	Kind           string
+	StartSlot      int64
+	EndSlot        int64
+	IncludeMonthly int64
 }
 
 type B16TrafficWindowRow struct {
-	NodeID          string
-	SubjectID       string
-	InterfaceName   string
-	ReceivedHigh    int64
-	ReceivedLow     int64
-	TransmittedHigh int64
-	TransmittedLow  int64
-	ObservedSlots   int64
-	CompleteSlots   int64
+	NodeID            string
+	SubjectID         string
+	InterfaceName     string
+	ReceivedHigh      int64
+	ReceivedLow       int64
+	TransmittedHigh   int64
+	TransmittedLow    int64
+	ObservedSlots     int64
+	CompleteSlots     int64
+	FirstObservedSlot int64
 }
 
 // Sum the two halves separately to keep SQLite's signed SUM in range.
-// A single node and subject have at most 1440 rows in a requested window.
 func (q *Queries) B16TrafficWindow(ctx context.Context, arg B16TrafficWindowParams) ([]B16TrafficWindowRow, error) {
-	rows, err := q.db.QueryContext(ctx, b16TrafficWindow, arg.Kind, arg.StartSlot, arg.EndSlot)
+	rows, err := q.db.QueryContext(ctx, b16TrafficWindow,
+		arg.Kind,
+		arg.StartSlot,
+		arg.EndSlot,
+		arg.IncludeMonthly,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -251,6 +265,7 @@ func (q *Queries) B16TrafficWindow(ctx context.Context, arg B16TrafficWindowPara
 			&i.TransmittedLow,
 			&i.ObservedSlots,
 			&i.CompleteSlots,
+			&i.FirstObservedSlot,
 		); err != nil {
 			return nil, err
 		}

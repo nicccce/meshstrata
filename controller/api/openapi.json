@@ -8804,7 +8804,19 @@
               ],
               "default": 24
             },
-            "description": "Window length in hours"
+            "description": "Rolling window length in hours. Choose either hours or period."
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "month",
+                "lifetime"
+              ]
+            },
+            "description": "Calendar month in UTC+8 or all retained usage for each subject since creation. Choose either period or hours."
           },
           {
             "name": "sort",
@@ -13437,7 +13449,8 @@
           },
           "started_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Range start, or earliest recorded sample for lifetime. Can equal ended_at when the selected range has no elapsed recorded minutes."
           },
           "ended_at": {
             "type": "string",
@@ -13477,6 +13490,11 @@
                 "sample_count": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "recorded_since": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Start of the earliest effective sample interval for this row in the month or lifetime range."
                 },
                 "coverage": {
                   "type": "string",

@@ -32,14 +32,21 @@ FROM routes r WHERE sqlc.arg(kind) = 'route';
 
 -- name: B16TrafficWindow :many
 -- Sum the two halves separately to keep SQLite's signed SUM in range.
--- A single node and subject have at most 1440 rows in a requested window.
-SELECT node_id, subject_id, interface_name,
-       CAST(sum(received >> 32) AS INTEGER) AS received_high,
-       CAST(sum(received & 4294967295) AS INTEGER) AS received_low,
-       CAST(sum(transmitted >> 32) AS INTEGER) AS transmitted_high,
-       CAST(sum(transmitted & 4294967295) AS INTEGER) AS transmitted_low,
-       CAST(sum(CASE WHEN observed > 0 THEN 1 ELSE 0 END) AS INTEGER) AS observed_slots,
-       CAST(sum(CASE WHEN observed = expected THEN 1 ELSE 0 END) AS INTEGER) AS complete_slots
-FROM b16_traffic_samples
-WHERE kind = sqlc.arg(kind) AND slot > sqlc.arg(start_slot) AND slot <= sqlc.arg(end_slot)
-GROUP BY node_id, subject_id, interface_name;
+SELECT s.node_id, s.subject_id, s.interface_name,
+       CAST(sum(s.received >> 32) AS INTEGER) AS received_high,
+       CAST(sum(s.received & 4294967295) AS INTEGER) AS received_low,
+       CAST(sum(s.transmitted >> 32) AS INTEGER) AS transmitted_high,
+       CAST(sum(s.transmitted & 4294967295) AS INTEGER) AS transmitted_low,
+       CAST(sum(CASE WHEN s.observed > 0 THEN 1 ELSE 0 END) AS INTEGER) AS observed_slots,
+       CAST(sum(CASE WHEN s.observed = s.expected THEN 1 ELSE 0 END) AS INTEGER) AS complete_slots,
+       CAST(coalesce(min(CASE WHEN s.observed > 0 THEN s.slot END), 0) AS INTEGER) AS first_observed_slot
+FROM b16_traffic_samples s
+WHERE s.kind = sqlc.arg(kind) AND s.slot > sqlc.arg(start_slot) AND s.slot <= sqlc.arg(end_slot)
+GROUP BY s.node_id, s.subject_id, s.interface_name
+UNION ALL
+SELECT m.node_id, m.subject_id, m.interface_name,
+       m.received_high, m.received_low, m.transmitted_high, m.transmitted_low,
+       m.observed_slots, m.complete_slots, coalesce(m.first_observed_slot, 0)
+FROM b16_traffic_monthly m
+WHERE CAST(sqlc.arg(include_monthly) AS INTEGER) = 1 AND m.kind = sqlc.arg(kind)
+  AND m.month_slot >= sqlc.arg(start_slot) AND m.last_slot <= sqlc.arg(end_slot);

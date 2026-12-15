@@ -3,14 +3,16 @@ export default {
     "title": "估算用量",
     "estimateHint": "连接采样为估算值，可能漏计短连接和采样间隔内的数据。覆盖缺口表示统计不完整。",
     "nodeHint": "节点网卡计数包含所选网卡上其他程序的流量。",
+    "historyHint": "累计统计包含已保存的样本。采集开始前或已清理的历史用量不在其中。",
     "dimension": "查看维度", "node": "节点", "subscription": "订阅", "route": "线路",
     "period": "时间范围", "hour": "最近 1 小时", "day": "最近 24 小时",
+    "month": "本月（北京时间）", "lifetime": "创建以来", "recordedSince": "最早有效记录",
     "sort": "按合计排序", "highest": "从高到低", "lowest": "从低到高",
     "refresh": "刷新", "previous": "上一页", "next": "下一页", "loading": "正在读取用量…",
     "failed": "无法读取用量", "window": "统计范围", "empty": "该时间范围内没有用量记录。",
     "name": "名称", "interface": "网卡", "received": "接收", "transmitted": "发送",
     "download": "下载", "upload": "上传", "total": "合计", "coverage": "覆盖状态", "samples": "样本数",
-    "coverage_complete": "完整", "coverage_partial": "存在缺口", "coverage_none": "不可用"
+    "coverage_complete": "完整", "coverage_partial": "存在缺口", "coverage_none": "不可用", "coverage_uncertain": "历史覆盖不确定"
   },
   "liveLogs": {
     "load": "读取 Agent 日志",

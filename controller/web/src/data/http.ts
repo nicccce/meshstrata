@@ -26,9 +26,11 @@ export function controlledPath(path: string, method: Method): string {
     if (method !== 'GET' || extra !== undefined || !query) return argument()
     const params = new URLSearchParams(query)
     const keys = [...params.keys()]
-    if (keys.length < 3 || keys.length > 5 || new Set(keys).size !== keys.length || !keys.every(key => ['kind', 'hours', 'sort', 'offset', 'end_slot'].includes(key)) ||
+    const hours = params.get('hours'), period = params.get('period')
+    const validPeriod = period === null ? hours === '1' || hours === '24' : hours === null && (period === 'month' || period === 'lifetime')
+    if (keys.length < 3 || keys.length > 5 || new Set(keys).size !== keys.length || !keys.every(key => ['kind', 'hours', 'period', 'sort', 'offset', 'end_slot'].includes(key)) ||
         !['node', 'subscription', 'route'].includes(params.get('kind') ?? '') ||
-        !['1', '24'].includes(params.get('hours') ?? '') ||
+        !validPeriod ||
         !['total_desc', 'total_asc'].includes(params.get('sort') ?? '') ||
         (params.has('offset') && !/^(0|[1-9][0-9]{0,8})$/.test(params.get('offset')!)) ||
         (params.has('end_slot') && !/^(0|[1-9][0-9]{0,12})$/.test(params.get('end_slot')!))) return argument()

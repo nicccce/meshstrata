@@ -17,10 +17,13 @@ import (
 
 const pageSize = 50
 
+// Match the accounting month used by the SQLite archive trigger.
+var monthZone = time.FixedZone("UTC+8", 8*60*60)
+
 type window struct {
-	kind, sort string
-	start, end int64
-	offset     int
+	kind, sort, period string
+	start, end         int64
+	offset             int
 }
 
 type history struct {
@@ -33,26 +36,29 @@ type history struct {
 }
 
 type summary struct {
-	ID               string `json:"id"`
-	Name             string `json:"name"`
-	Interface        string `json:"interface,omitempty"`
-	ReceivedBytes    string `json:"received_bytes"`
-	TransmittedBytes string `json:"transmitted_bytes"`
-	TotalBytes       string `json:"total_bytes"`
-	SampleCount      int64  `json:"sample_count"`
-	Coverage         string `json:"coverage"`
+	ID               string     `json:"id"`
+	Name             string     `json:"name"`
+	Interface        string     `json:"interface,omitempty"`
+	ReceivedBytes    string     `json:"received_bytes"`
+	TransmittedBytes string     `json:"transmitted_bytes"`
+	TotalBytes       string     `json:"total_bytes"`
+	SampleCount      int64      `json:"sample_count"`
+	Coverage         string     `json:"coverage"`
+	RecordedSince    *time.Time `json:"recorded_since,omitempty"`
 }
 
 type total struct {
 	summary
 	received, transmitted, combined big.Int
 	completeSlots                   map[string]int64
+	firstObserved                   int64
 }
 
 func parseWindow(raw string, now time.Time) (window, bool) {
-	w := window{kind: "node", sort: "total_desc", end: control.TrafficSlot(now)}
+	latest := control.TrafficSlot(now)
+	w := window{kind: "node", sort: "total_desc", end: latest}
 	q, err := url.ParseQuery(raw)
-	if err != nil {
+	if err != nil || q.Has("hours") && q.Has("period") {
 		return w, false
 	}
 	minutes := int64(24 * 60)
@@ -73,6 +79,8 @@ func parseWindow(raw string, now time.Time) (window, bool) {
 			default:
 				return w, false
 			}
+		case "period":
+			w.period = vals[0]
 		case "end_slot":
 			w.end, err = strconv.ParseInt(vals[0], 10, 64)
 		case "offset":
@@ -86,12 +94,24 @@ func parseWindow(raw string, now time.Time) (window, bool) {
 			return w, false
 		}
 	}
-	latest := control.TrafficSlot(now)
-	if w.end < latest-retentionMinutes+minutes || w.end > latest || w.offset < 0 || w.offset > 0 && !q.Has("end_slot") ||
+	if w.end <= 0 || w.end < latest-retentionMinutes || w.end > latest || w.offset < 0 || w.offset > 0 && !q.Has("end_slot") ||
 		w.kind != "node" && w.kind != "subscription" && w.kind != "route" || w.sort != "total_desc" && w.sort != "total_asc" {
 		return w, false
 	}
-	w.start = w.end - minutes
+	switch w.period {
+	case "":
+		w.start = w.end - minutes
+		if w.start < latest-retentionMinutes {
+			return w, false
+		}
+	case "month":
+		end := time.Unix(w.end*60, 0).In(monthZone)
+		w.start = control.TrafficSlot(time.Date(end.Year(), end.Month(), 1, 0, 0, 0, 0, monthZone))
+	case "lifetime":
+		// Object IDs scope the total to each object's recorded history.
+	default:
+		return w, false
+	}
 	return w, true
 }
 
@@ -126,7 +146,10 @@ func summarize(w window, names []dbgen.B16TrafficSubjectsRow, rows []dbgen.B16Tr
 		}
 		found[n.ID] = true
 		t.SampleCount += row.ObservedSlots
-		t.completeSlots[row.NodeID] = row.CompleteSlots
+		t.completeSlots[row.NodeID] += row.CompleteSlots
+		if slot := row.FirstObservedSlot; slot > 0 && (t.firstObserved == 0 || slot < t.firstObserved) {
+			t.firstObserved = slot
+		}
 		addBytes(&t.received, row.ReceivedHigh, row.ReceivedLow)
 		addBytes(&t.transmitted, row.TransmittedHigh, row.TransmittedLow)
 	}
@@ -139,16 +162,14 @@ func summarize(w window, names []dbgen.B16TrafficSubjectsRow, rows []dbgen.B16Tr
 	for _, t := range totals {
 		t.Coverage = "none"
 		if t.SampleCount > 0 {
-			t.Coverage = "complete"
-			for _, n := range expected[t.ID] {
-				if t.completeSlots[n] != w.end-w.start {
-					t.Coverage = "partial"
-				}
+			// Historical sampling cannot establish completeness back to creation.
+			t.Coverage = "partial"
+			if w.period != "lifetime" && completeCoverage(t.completeSlots, expected[t.ID], w.end-w.start) {
+				t.Coverage = "complete"
 			}
-			for _, slots := range t.completeSlots {
-				if slots != w.end-w.start {
-					t.Coverage = "partial"
-				}
+			if w.period != "" && t.firstObserved > 0 {
+				at := time.Unix((t.firstObserved-1)*60, 0).UTC()
+				t.RecordedSince = &at
 			}
 		}
 		t.combined.Add(&t.received, &t.transmitted)
@@ -173,20 +194,40 @@ func summarize(w window, names []dbgen.B16TrafficSubjectsRow, rows []dbgen.B16Tr
 	return items
 }
 
+func completeCoverage(slots map[string]int64, peers []string, minutes int64) bool {
+	for _, node := range peers {
+		if slots[node] != minutes {
+			return false
+		}
+	}
+	for _, observed := range slots {
+		if observed != minutes {
+			return false
+		}
+	}
+	return true
+}
+
 func (s *Service) read(ctx context.Context, w window, now time.Time) (history, error) {
 	out := history{Kind: w.kind, StartedAt: time.Unix(60*w.start, 0).UTC(), EndedAt: time.Unix(60*w.end, 0).UTC(),
 		EndSlot: w.end, Items: []summary{}}
 	var names []dbgen.B16TrafficSubjectsRow
 	var rows []dbgen.B16TrafficWindowRow
 	var peers []dbgen.B16TrafficExpectedPeersRow
+	var includeMonthly int64
+	if w.period != "" {
+		includeMonthly = 1
+	}
 	err := s.db.Read(ctx, func(q *dbgen.Queries) error {
 		var err error
 		names, err = q.B16TrafficSubjects(ctx, w.kind)
 		if err != nil {
 			return err
 		}
-		rows, err = q.B16TrafficWindow(ctx, dbgen.B16TrafficWindowParams{Kind: w.kind, StartSlot: w.start, EndSlot: w.end})
-		if err != nil || w.kind == "node" {
+		rows, err = q.B16TrafficWindow(ctx, dbgen.B16TrafficWindowParams{
+			Kind: w.kind, StartSlot: w.start, EndSlot: w.end, IncludeMonthly: includeMonthly,
+		})
+		if err != nil || w.kind == "node" || w.period == "lifetime" {
 			return err
 		}
 		peers, err = q.B16TrafficExpectedPeers(ctx, dbgen.B16TrafficExpectedPeersParams{Kind: w.kind, Now: stamp(now)})
@@ -196,6 +237,14 @@ func (s *Service) read(ctx context.Context, w window, now time.Time) (history, e
 		return out, err
 	}
 	items := summarize(w, names, rows, peers)
+	if w.period == "lifetime" {
+		out.StartedAt = out.EndedAt
+		for _, item := range items {
+			if item.RecordedSince != nil && item.RecordedSince.Before(out.StartedAt) {
+				out.StartedAt = *item.RecordedSince
+			}
+		}
+	}
 	if w.offset < len(items) {
 		end := min(w.offset+pageSize, len(items))
 		for _, item := range items[w.offset:end] {
