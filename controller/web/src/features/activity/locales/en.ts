@@ -1,4 +1,17 @@
 export default {
+  "traffic": {
+    "title": "Estimated usage",
+    "estimateHint": "Connection samples estimate traffic. Short connections and data sent between samples may be missed. Gaps indicate incomplete coverage.",
+    "nodeHint": "Node counters include other programs using the selected network interface.",
+    "dimension": "View", "node": "Nodes", "subscription": "Subscriptions", "route": "Routes",
+    "period": "Time range", "hour": "Last hour", "day": "Last 24 hours",
+    "sort": "Sort by total", "highest": "Highest first", "lowest": "Lowest first",
+    "refresh": "Refresh", "previous": "Previous", "next": "Next", "loading": "Loading usage…",
+    "failed": "Could not load usage", "window": "Time range", "empty": "No usage records in this range.",
+    "name": "Name", "interface": "Interface", "received": "Received", "transmitted": "Sent",
+    "download": "Download", "upload": "Upload", "total": "Total", "coverage": "Coverage", "samples": "Samples",
+    "coverage_complete": "Complete", "coverage_partial": "Gaps", "coverage_none": "Unavailable"
+  },
   "liveLogs": {
     "load": "Load Agent logs",
     "choose": "Select a node",
@@ -23,7 +36,8 @@ export default {
   "tabs": {
     "events": "Events",
     "releases": "Releases",
-    "logs": "Node Logs"
+    "logs": "Node Logs",
+    "usage": "Estimated usage"
   },
   "filters": {
     "search": "Search name or ID",

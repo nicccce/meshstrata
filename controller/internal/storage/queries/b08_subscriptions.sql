@@ -155,7 +155,7 @@ SELECT * FROM listeners WHERE id = ?;
 SELECT revocation_epoch FROM nodes WHERE id = ?;
 
 -- name: B08LegacyEntryByRoute :one
-SELECT * FROM subscription_entries WHERE subscription_id = ? AND route_id = ? AND revoked_at IS NULL;
+SELECT * FROM subscription_entries WHERE subscription_id = ? AND route_id = ? AND revoked_at IS NULL AND staged = 0;
 
 -- name: B08LegacyEntries :many
 SELECT * FROM subscription_entries WHERE subscription_id = ? ORDER BY position;

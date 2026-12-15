@@ -19,6 +19,7 @@ import (
 
 	channel "github.com/nicccce/meshstrata/agent/internal/control"
 	"github.com/nicccce/meshstrata/agent/internal/enrollment"
+	execution "github.com/nicccce/meshstrata/agent/internal/runtime"
 	"github.com/nicccce/meshstrata/internal/buildinfo"
 	"github.com/nicccce/meshstrata/internal/config"
 	"github.com/nicccce/meshstrata/internal/control"
@@ -91,6 +92,7 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 	controlExit := make(chan error, 1)
 	var client *channel.Client
 	var runtimeClient atomic.Pointer[channel.Client]
+	var trafficRuntime *execution.Runtime
 	var jobs sync.WaitGroup
 	if cfg.Control != nil {
 		identity, enrollmentClient, e := openEnrollment(cfg)
@@ -132,6 +134,7 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 				return err
 			}
 			defer closeRuntime()
+			trafficRuntime = engine
 			options.Runtime = engine
 			options.Usage = engine.QueryUsage
 			options.EnableV2 = cfg.Runtime.EnableV2
@@ -164,6 +167,11 @@ func Run(ctx context.Context, cfg config.Agent, logger *slog.Logger) error {
 		runtimeClient.Store(client)
 		defer func() { runtimeClient.Store(nil); cancel(); client.Close(); jobs.Wait() }()
 		jobs.Add(2)
+		jobs.Add(1)
+		go func() {
+			defer jobs.Done()
+			runTraffic(local, cfg.Control.ControllerURL, enrollmentClient.TLSConfig, trafficRuntime)
+		}()
 		go func() {
 			defer jobs.Done()
 			err := client.Run(local)

@@ -38,12 +38,14 @@ export function createB11(services: LiveServices) {
     subscriptions(q: ListQuery, signal: AbortSignal) { requireCapability(services,'subscriptions'); return read.subscriptions(q,signal) },
     subscription(id: string, signal: AbortSignal) { requireCapability(services,'subscriptions'); return read.subscription(id,signal) },
     routes(q: ListQuery, signal: AbortSignal) { requireCapability(services,'routes'); return read.routes(q,signal) },
+    route(id: string, signal: AbortSignal) { requireCapability(services,'routes'); return read.route(id,signal) },
     subscriptionIntent(input: SubscriptionInput) {
       return intent('subscriptions',input.id ? 'PATCH' : 'POST',input.id ? resourcePath('subscriptions',input.id) : '/api/v1/subscriptions',input.revision,{
         name: input.name, expires_at: D.timestamp(input.expires_at), profile: immutablePin(input.profile), routes: input.routes.map(immutablePin), preferences: input.preferences,
       },D.subscription)
     },
     profileAdoptionIntent(sub: SubscriptionWire, profile: PinWire) { return intent('subscriptions','POST',resourcePath('subscriptions',sub.id,'rule-profile'),sub.revision,{ profile: immutablePin(profile) },D.subscriptionManagement) },
+    routeAdoptionIntent(sub: SubscriptionWire, route: PinWire) { return intent('subscriptions','POST',resourcePath('subscriptions',sub.id,'route-adoptions'),sub.revision,{ route: immutablePin(route) },D.subscription) },
     renewIntent(sub: SubscriptionWire, expiresAt: string) { return intent('subscriptions','POST',resourcePath('subscriptions',sub.id,'renew'),sub.revision,{ expires_at: D.timestamp(expiresAt) },D.subscriptionManagement) },
     resetTokenIntent(sub: SubscriptionWire) { return intent('subscriptions','POST',resourcePath('subscriptions',sub.id,'reset-token'),sub.revision,{},D.subscriptionManagement) },
     deleteIntent(sub: SubscriptionWire) { return intent('subscriptions','DELETE',resourcePath('subscriptions',sub.id),sub.revision,{},D.subscriptionManagement) },

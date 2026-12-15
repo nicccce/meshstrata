@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"strconv"
 	"time"
@@ -205,6 +207,7 @@ type downloadSnapshot struct {
 	sub      dbgen.Subscription
 	revision dbgen.B08Revision
 	entries  []entryWithCipher
+	adoption dbgen.B08RouteAdoption
 }
 
 func (s *Service) loadDownload(ctx context.Context, hash [sha256.Size]byte, loadCipher bool) (snap downloadSnapshot, err error) {
@@ -220,56 +223,71 @@ func (s *Service) loadDownload(ctx context.Context, hash [sha256.Size]byte, load
 		if err != nil || !eligible(sub, now) || !sameHash(sub.DownloadTokenHash, hash[:]) {
 			return downloadError(ctx)
 		}
-		head, err := q.B08Head(ctx, sub.ID)
-		if err != nil || !head.ConfirmedRevision.Valid {
-			return downloadError(ctx)
-		}
-		rev, err := q.B08Revision(ctx, dbgen.B08RevisionParams{SubscriptionID: sub.ID, Revision: head.ConfirmedRevision.Int64})
-		if err != nil {
-			return err
-		}
-		ownExpiry, err := parse(rev.ExpiresAt)
-		if err != nil || !ownExpiry.After(now) {
-			return downloadError(ctx)
-		}
-		entries, err := q.B08RevisionEntries(ctx, dbgen.B08RevisionEntriesParams{SubscriptionID: sub.ID, Revision: rev.Revision})
-		if err != nil {
-			return err
-		}
-		if len(entries) == 0 || len(entries) > stage3.MaxSubscriptionEntries {
-			return downloadError(ctx)
-		}
-		snap.sub, snap.revision = sub, rev
-		for _, i := range entries {
-			if alive, err := routeNodesAvailable(ctx, q, i); err != nil || !alive {
-				return downloadError(ctx)
+		snap, err = loadConfirmed(ctx, q, sub, now, loadCipher)
+		if err == nil && !loadCipher {
+			snap.adoption, err = q.B08LatestRouteAdoption(ctx, sub.ID)
+			if errors.Is(err, sql.ErrNoRows) {
+				err = nil
 			}
-			if i.State != "confirmed" || !i.TaskID.Valid || i.RevokedAt.Valid || i.CleanupState != "none" ||
-				!i.IdentityID.Valid || !i.EntryID.Valid || i.ExpiresAt <= stamp(now) {
-				return downloadError(ctx)
-			}
-			l, err := q.B08LegacyEntryByRoute(ctx, dbgen.B08LegacyEntryByRouteParams{SubscriptionID: sub.ID, RouteID: i.RouteID})
-			if err != nil || l.RevokedAt.Valid || l.ID != i.EntryKey || l.ExpiresAt != i.ExpiresAt || l.ListenerID != i.ListenerID.String {
-				return downloadError(ctx)
-			}
-			identity, err := q.B08LatestIdentity(ctx, l.ID)
-			if err != nil || identity.RevokedAt.Valid || identity.ID != i.IdentityKey || identity.EntryID != l.ID ||
-				identity.Generation != i.Generation || identity.ExpiresAt != i.ExpiresAt || identity.CredentialRef != i.CredentialRef {
-				return downloadError(ctx)
-			}
-			row, err := q.B01GetCredential(ctx, dbgen.B01GetCredentialParams{ID: i.CredentialRef, Purpose: string(secretstore.ProxyEntry)})
-			if err != nil {
-				return err
-			}
-			e := entryWithCipher{row: i}
-			if loadCipher {
-				e.sealed = secretstore.Sealed{KeyID: row.KeyID, Ciphertext: row.Ciphertext}
-			}
-			snap.entries = append(snap.entries, e)
 		}
-		return nil
+		return err
 	})
 	return snap, err
+}
+
+// loadConfirmed applies the same durable eligibility checks for downloads and status.
+func loadConfirmed(ctx context.Context, q *dbgen.Queries, sub dbgen.Subscription, now time.Time, loadCipher bool) (snap downloadSnapshot, err error) {
+	if !eligible(sub, now) {
+		return snap, downloadError(ctx)
+	}
+	head, err := q.B08Head(ctx, sub.ID)
+	if err != nil || !head.ConfirmedRevision.Valid {
+		return snap, downloadError(ctx)
+	}
+	rev, err := q.B08Revision(ctx, dbgen.B08RevisionParams{SubscriptionID: sub.ID, Revision: head.ConfirmedRevision.Int64})
+	if err != nil {
+		return snap, err
+	}
+	ownExpiry, err := parse(rev.ExpiresAt)
+	if err != nil || !ownExpiry.After(now) {
+		return snap, downloadError(ctx)
+	}
+	entries, err := q.B08RevisionEntries(ctx, dbgen.B08RevisionEntriesParams{SubscriptionID: sub.ID, Revision: rev.Revision})
+	if err != nil {
+		return snap, err
+	}
+	if len(entries) == 0 || len(entries) > stage3.MaxSubscriptionEntries {
+		return snap, downloadError(ctx)
+	}
+	snap.sub, snap.revision = sub, rev
+	for _, i := range entries {
+		if alive, err := routeNodesAvailable(ctx, q, i); err != nil || !alive {
+			return snap, downloadError(ctx)
+		}
+		if i.State != "confirmed" || !i.TaskID.Valid || i.RevokedAt.Valid || i.CleanupState != "none" ||
+			!i.IdentityID.Valid || !i.EntryID.Valid || i.ExpiresAt <= stamp(now) {
+			return snap, downloadError(ctx)
+		}
+		l, err := q.B08LegacyEntryByRoute(ctx, dbgen.B08LegacyEntryByRouteParams{SubscriptionID: sub.ID, RouteID: i.RouteID})
+		if err != nil || l.RevokedAt.Valid || l.ID != i.EntryKey || l.ExpiresAt != i.ExpiresAt || l.ListenerID != i.ListenerID.String {
+			return snap, downloadError(ctx)
+		}
+		identity, err := q.B08LatestIdentity(ctx, l.ID)
+		if err != nil || identity.RevokedAt.Valid || identity.ID != i.IdentityKey || identity.EntryID != l.ID ||
+			identity.Generation != i.Generation || identity.ExpiresAt != i.ExpiresAt || identity.CredentialRef != i.CredentialRef {
+			return snap, downloadError(ctx)
+		}
+		row, err := q.B01GetCredential(ctx, dbgen.B01GetCredentialParams{ID: i.CredentialRef, Purpose: string(secretstore.ProxyEntry)})
+		if err != nil {
+			return snap, err
+		}
+		e := entryWithCipher{row: i}
+		if loadCipher {
+			e.sealed = secretstore.Sealed{KeyID: row.KeyID, Ciphertext: row.Ciphertext}
+		}
+		snap.entries = append(snap.entries, e)
+	}
+	return snap, nil
 }
 
 func sameSnapshot(a, b downloadSnapshot) bool {
@@ -333,10 +351,47 @@ func (s *Service) download(ctx context.Context, token string, provider bool) ([]
 	if !ok {
 		return nil, downloadError(ctx)
 	}
-	snap, err := s.loadDownload(ctx, h, true)
-	if err != nil {
-		return nil, downloadError(ctx)
+	for range 2 {
+		snap, err := s.loadDownload(ctx, h, true)
+		if err != nil {
+			return nil, downloadError(ctx)
+		}
+		payload, err := s.renderDownload(ctx, snap, provider)
+		if err != nil {
+			return nil, err
+		}
+		current, err := s.loadDownload(ctx, h, false)
+		if err != nil || ctx.Err() != nil {
+			clear(payload)
+			return nil, downloadError(ctx)
+		}
+		if sameSnapshot(snap, current) {
+			return payload, nil
+		}
+		// The same token still has a confirmed snapshot. Retry once across a
+		// staged route adoption without returning bytes for the old one.
+		clear(payload)
+		if !changedByAdoption(snap, current) {
+			return nil, downloadError(ctx)
+		}
 	}
+	return nil, downloadError(ctx)
+}
+
+func changedByAdoption(before, after downloadSnapshot) bool {
+	a := after.adoption
+	if before.sub.ID != after.sub.ID || before.sub.TokenVersion != after.sub.TokenVersion ||
+		before.sub.DownloadTokenCredentialRef != after.sub.DownloadTokenCredentialRef ||
+		a.SubscriptionID != after.sub.ID || a.Revision != after.sub.Revision || a.FromRevision != before.revision.Revision {
+		return false
+	}
+	if a.State == "confirmed" {
+		return after.revision.Revision == a.Revision
+	}
+	return (a.State == "pending" || a.State == "failed") && after.revision.Revision == a.FromRevision
+}
+
+func (s *Service) renderDownload(ctx context.Context, snap downloadSnapshot, provider bool) ([]byte, error) {
 	input, err := s.generation(ctx, snap)
 	// Strings are a frozen Go contract; clear the owning slice and clear each
 	// originating plaintext byte buffer immediately in openProxy.
@@ -351,11 +406,6 @@ func (s *Service) download(ctx context.Context, token string, provider bool) ([]
 		payload, err = s.o.Client.BuildFull(input)
 	}
 	if err != nil || len(payload) == 0 || len(payload) > stage3.MaxConfigBytes {
-		clear(payload)
-		return nil, downloadError(ctx)
-	}
-	current, err := s.loadDownload(ctx, h, false)
-	if err != nil || !sameSnapshot(snap, current) || ctx.Err() != nil {
 		clear(payload)
 		return nil, downloadError(ctx)
 	}

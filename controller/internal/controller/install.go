@@ -27,9 +27,11 @@ import (
 	"github.com/nicccce/meshstrata/internal/secretstore"
 )
 
-// Deterministic archive of the reviewed B16 Node role, built by quick-node.sh.
-// A writable directory or a replacement key beside the binary cannot change the pin.
-const nodeArchiveSHA = "9728b088f66cd7730d512dae4e73b0c3704c6a3d933cc607cfaa8e89f379c337"
+// Quickstart release builds link their node archive, signing key and installer
+// hashes into the Controller. The defaults are the reviewed B16 Node role.
+var nodeReleasePins = "9728b088f66cd7730d512dae4e73b0c3704c6a3d933cc607cfaa8e89f379c337:" +
+	"9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678:" +
+	"dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad"
 
 type installTicket struct {
 	node     domain.ID
@@ -120,6 +122,19 @@ func (s *nodeInstaller) input(ctx context.Context, t *installTicket) ([]byte, er
 }
 
 func (s *nodeInstaller) bundle(w io.Writer, f *os.File, input []byte, endpoint netip.AddrPort) error {
+	pins := strings.Split(nodeReleasePins, ":")
+	if len(pins) != 3 {
+		return os.ErrInvalid
+	}
+	for _, pin := range pins {
+		if len(pin) != sha256.Size*2 || strings.ToLower(pin) != pin {
+			return os.ErrInvalid
+		}
+		if _, err := hex.DecodeString(pin); err != nil {
+			return os.ErrInvalid
+		}
+	}
+	archiveSHA, keySHA, installerSHA := pins[0], pins[1], pins[2]
 	st, err := f.Stat()
 	if err != nil {
 		return err
@@ -132,14 +147,14 @@ func (s *nodeInstaller) bundle(w io.Writer, f *os.File, input []byte, endpoint n
 	if _, err = io.Copy(io.MultiWriter(tw, hash), f); err != nil {
 		return err
 	}
-	if hex.EncodeToString(hash.Sum(nil)) != nodeArchiveSHA {
+	if hex.EncodeToString(hash.Sum(nil)) != archiveSHA {
 		return os.ErrInvalid
 	}
 	// Use only the configured control origin and a parsed numeric API endpoint.
 	run := fmt.Sprintf(`set -eu
 tar -xzf node.tar.gz
-exec sh ./install.sh --trust-key "$PWD/review-key.pub" --trust-key-sha256 9f76c35df648cd579e126ca5ec32bb39aeeb18c14d0c856258588b5c0e2e2678 --installer-sha256 dfc7704d2a4f6fdcfbcb956e081f7b37539972601522adbc0c4ea448e34509ad --controller '%s' --ca-file "$PWD/ca.pem" --ca-fingerprint '%s' --api-endpoint '%s' --approve-local-policy --input-stdin < setup.input
-`, strings.ReplaceAll(s.controller, "'", "'\\''"), s.fingerprint, endpoint)
+exec sh ./install.sh --trust-key "$PWD/review-key.pub" --trust-key-sha256 '%s' --installer-sha256 '%s' --controller '%s' --ca-file "$PWD/ca.pem" --ca-fingerprint '%s' --api-endpoint '%s' --approve-local-policy --input-stdin < setup.input
+`, keySHA, installerSHA, strings.ReplaceAll(s.controller, "'", "'\\''"), s.fingerprint, endpoint)
 	for _, file := range []struct {
 		name string
 		data []byte

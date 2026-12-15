@@ -7,13 +7,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"github.com/nicccce/meshstrata/controller/internal/stage3"
-	"github.com/nicccce/meshstrata/controller/internal/storage/dbgen"
 	"net/http"
 	"sync"
 	"time"
 
 	channel "github.com/nicccce/meshstrata/controller/internal/control"
+	"github.com/nicccce/meshstrata/controller/internal/stage3"
+	"github.com/nicccce/meshstrata/controller/internal/storage/dbgen"
+	"github.com/nicccce/meshstrata/controller/internal/subscriptions"
 	protocol "github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
 	"github.com/nicccce/meshstrata/internal/httpx"
@@ -117,7 +118,11 @@ func (s *Service) usageScope(ctx context.Context, id domain.ID) (usageScope, err
 		}
 		now := time.Now().UTC()
 		out.Active = out.RevokedAt == nil && now.Before(expiry)
-		entries, err := q.B08RevisionEntries(ctx, dbgen.B08RevisionEntriesParams{SubscriptionID: string(id), Revision: head.DesiredRevision})
+		viewRevision, err := subscriptions.ViewRevision(ctx, q, head)
+		if err != nil {
+			return err
+		}
+		entries, err := q.B08RevisionEntries(ctx, dbgen.B08RevisionEntriesParams{SubscriptionID: string(id), Revision: viewRevision})
 		if err != nil {
 			return err
 		}

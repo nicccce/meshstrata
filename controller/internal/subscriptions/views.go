@@ -116,12 +116,40 @@ func getView(ctx context.Context, q *dbgen.Queries, id string, now time.Time) (v
 	if err != nil {
 		return v, err
 	}
-	r, err := q.B08Revision(ctx, dbgen.B08RevisionParams{SubscriptionID: id, Revision: h.DesiredRevision})
+	v.DesiredRevision = domain.Revision(h.DesiredRevision)
+	if h.ConfirmedRevision.Valid {
+		value := domain.Revision(h.ConfirmedRevision.Int64)
+		v.ConfirmedRevision = &value
+	}
+	visibleRevision, err := ViewRevision(ctx, q, h)
+	if err != nil {
+		return v, err
+	}
+	v.SnapshotRevision = domain.Revision(visibleRevision)
+	a, err := q.B08LatestRouteAdoption(ctx, id)
+	if err == nil {
+		candidate, e := q.B08Intent(ctx, a.NewIntentID)
+		if e != nil {
+			return v, e
+		}
+		view := &stage3.RouteAdoptionView{State: a.State, Revision: domain.Revision(a.Revision), FromRevision: domain.Revision(a.FromRevision), Route: routePin(candidate)}
+		if candidate.TaskID.Valid {
+			task := domain.ID(candidate.TaskID.String)
+			view.TaskID = &task
+		}
+		_, tokenErr := q.B08TokenBySubscription(ctx, id)
+		_, snapshotErr := loadConfirmed(ctx, q, row, now, false)
+		view.ConfirmedAvailable = tokenErr == nil && snapshotErr == nil
+		v.RouteAdoption = view
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return v, err
+	}
+	r, err := q.B08Revision(ctx, dbgen.B08RevisionParams{SubscriptionID: id, Revision: visibleRevision})
 	if err != nil {
 		return v, err
 	}
 	v.Profile = profilePin(r)
-	intents, err := q.B08RevisionEntries(ctx, dbgen.B08RevisionEntriesParams{SubscriptionID: id, Revision: h.DesiredRevision})
+	intents, err := q.B08RevisionEntries(ctx, dbgen.B08RevisionEntriesParams{SubscriptionID: id, Revision: visibleRevision})
 	if err != nil {
 		return v, err
 	}
@@ -144,6 +172,21 @@ func getView(ctx context.Context, q *dbgen.Queries, id string, now time.Time) (v
 		v.Sync = "pending"
 	}
 	return v, nil
+}
+
+// ViewRevision keeps the confirmed snapshot visible while a replacement is staged.
+func ViewRevision(ctx context.Context, q *dbgen.Queries, head dbgen.B08Head) (int64, error) {
+	a, err := q.B08PendingRouteAdoption(ctx, head.SubscriptionID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return head.DesiredRevision, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	if !head.ConfirmedRevision.Valid || head.DesiredRevision != a.Revision || head.ConfirmedRevision.Int64 != a.FromRevision {
+		return 0, problem(domain.RevisionConflict)
+	}
+	return a.FromRevision, nil
 }
 
 // ManagementView is an explicit allowlist for I03's ordinary management DTO.

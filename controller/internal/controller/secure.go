@@ -26,6 +26,7 @@ import (
 	"github.com/nicccce/meshstrata/controller/internal/stage3"
 	"github.com/nicccce/meshstrata/controller/internal/storage"
 	"github.com/nicccce/meshstrata/controller/internal/subscriptions"
+	"github.com/nicccce/meshstrata/controller/internal/traffic"
 	"github.com/nicccce/meshstrata/internal/config"
 	protocol "github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
@@ -149,6 +150,12 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 		return nil, e
 	}
 	var biz *business.Service
+	var history *traffic.Service
+	var recordTraffic func(context.Context, domain.ID, protocol.TrafficReport) error
+	if cfg.EnableV2 {
+		history = traffic.New(store)
+		recordTraffic = history.Record
+	}
 	setupBridge := &business.Service{DB: store, SetupSession: func(node domain.ID) domain.ID {
 		if ch == nil {
 			return ""
@@ -158,8 +165,9 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	}}
 	ch, e = channel.New(channel.Options{
 		EnableResources: true, EnableLogTail: true, EnableUsage: true, EnableLogPolicy: true,
-		Setup:    setupBridge,
-		EnableV2: cfg.EnableV2, Observations: publication,
+		RecordTraffic: recordTraffic,
+		Setup:         setupBridge,
+		EnableV2:      cfg.EnableV2, Observations: publication,
 		Authenticator: nodes, Results: publication, Recovery: publication,
 		Artifacts: publication, ArtifactResolver: publication, RequireRuntime: true,
 	})
@@ -193,6 +201,7 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	mux.Handle("/api/v1/tasks/", publication.ManagementHandler())
 	var admin http.Handler = mux
 	if cfg.EnableV2 {
+		mux.Handle("GET /api/v1/traffic/history", guard.Read(http.HandlerFunc(history.History)))
 		runtime := stage3.Runtime{DB: store}
 		targets, err := egress.NewService(stage3.EgressOptions{Runtime: runtime, Cipher: cipher})
 		if err != nil {

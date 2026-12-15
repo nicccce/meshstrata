@@ -486,6 +486,16 @@ type B08RevisionEntry struct {
 	IntentID       string
 }
 
+type B08RouteAdoption struct {
+	SubscriptionID string
+	Revision       int64
+	FromRevision   int64
+	OldIntentID    string
+	NewIntentID    string
+	State          string
+	ConfirmedAt    sql.NullString
+}
+
 type B13LocationCache struct {
 	Ip        string
 	Country   string
@@ -538,6 +548,34 @@ type B16LogRequest struct {
 	Fingerprint       string
 	OperationRevision int64
 	CreatedAt         string
+}
+
+type B16TrafficConfirmedEntry struct {
+	SubscriptionID string
+	RouteID        string
+	EntryKey       string
+	IdentityKey    string
+	Generation     int64
+	NodeID         string
+	ExpiresAt      interface{}
+	AdoptedAt      sql.NullString
+}
+
+type B16TrafficReport struct {
+	Slot   int64
+	NodeID string
+}
+
+type B16TrafficSample struct {
+	Slot          int64
+	NodeID        string
+	Kind          string
+	SubjectID     string
+	InterfaceName string
+	Received      int64
+	Transmitted   int64
+	Observed      int64
+	Expected      int64
 }
 
 type Credential struct {
@@ -1065,6 +1103,7 @@ type SubscriptionEntry struct {
 	RevokedAt       sql.NullString
 	RevocationEpoch int64
 	CleanupState    string
+	Staged          int64
 }
 
 type SubscriptionGroup struct {

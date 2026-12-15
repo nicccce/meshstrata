@@ -36,6 +36,16 @@ func RevokeRemovedNodeIntent(ctx context.Context, q *dbgen.Queries, node, intent
 	if !affected {
 		return problem(domain.RevisionConflict)
 	}
+	if err := cancelPendingAdoption(ctx, q, i.SubscriptionID, stamp(now)); err != nil {
+		return err
+	}
+	i, err = q.B08Intent(ctx, string(intent))
+	if err != nil {
+		return err
+	}
+	if i.RevokedAt.Valid {
+		return nil
+	}
 	if err := retire(ctx, q, i, stamp(now)); err != nil {
 		return err
 	}

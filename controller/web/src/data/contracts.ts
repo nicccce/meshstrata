@@ -89,6 +89,7 @@ export interface SubscriptionManagementWire {
 export interface SubscriptionWire extends SubscriptionManagementWire {
   preferences: ClientPreferencesWire; desired_revision: Revision; confirmed_revision: Revision | null
   operations: { entry_id: ID; generation: Revision; state: string; cleanup: string; task_id: ID | null; cleanup_task_id: ID | null }[]
+  route_adoption?: { state: 'pending' | 'confirmed' | 'failed'; revision: Revision; from_revision: Revision; route: PinWire; task_id: ID | null; confirmed_available: boolean } | null
 }
 // Safe local-material references only. No path, PEM or private key can be returned.
 export interface MaterialRefWire { id: ID; purpose: 'tls_certificate' | 'tls_private_key' | 'reality_private_key' }

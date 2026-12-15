@@ -190,6 +190,7 @@ func (s *Service) Handler() http.Handler {
 	add("POST /api/v1/subscriptions/{id}/reset-token", true, s.resetToken)
 	add("DELETE /api/v1/subscriptions/{id}", true, s.deleteSubscription)
 	add("POST /api/v1/subscriptions/{id}/rule-profile", true, s.updateSubscriptionProfile)
+	add("POST /api/v1/subscriptions/{id}/route-adoptions", true, s.adoptSubscriptionRoute)
 	add("POST /api/v1/nodes/{id}/setup-plan", true, s.setupPlan)
 	add("GET /api/v1/nodes/{id}/setup", false, s.getSetup)
 	add("POST /api/v1/nodes/{id}/setup-apply", true, s.setupApply)

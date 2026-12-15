@@ -146,7 +146,7 @@ func (s *Service) changeConfig(ctx context.Context, op string, m domain.Mutation
 	if !d.ExpiresAt.After(now) {
 		return empty, invalid("/expires_at")
 	}
-	plan, err := s.prepareConfig(ctx, d, int64(m.ExpectedRevision)+1, old, op == "renew", now)
+	plan, err := s.prepareConfig(ctx, d, int64(m.ExpectedRevision)+1, old, op == "renew", "", now)
 	if err != nil {
 		return empty, localError(ctx, err)
 	}
@@ -187,6 +187,9 @@ func (s *Service) changeConfig(ctx context.Context, op string, m domain.Mutation
 			if err := requireCAS(row, m); err != nil {
 				return empty, err
 			}
+			if err := noPendingAdoption(ctx, q, row.ID); err != nil {
+				return empty, err
+			}
 			if err := affected(q.B08ChangeConfig(ctx, dbgen.B08ChangeConfigParams{
 				ID: string(d.ID), Expected: row.Revision, Name: d.Name, ProfileID: string(d.Profile.ID), ProfileRevision: int64(d.Profile.Revision),
 				ExpiresAt: stamp(d.ExpiresAt), AllRoutesGroup: flag(p.AllRoutesGroup), GroupByExit: flag(p.GroupByExit),
@@ -208,6 +211,9 @@ func getEditing(ctx context.Context, q *dbgen.Queries, id domain.ID, m domain.Mu
 		return v, err
 	}
 	if err = requireCAS(v.sub, m); err != nil {
+		return v, err
+	}
+	if err = noPendingAdoption(ctx, q, string(id)); err != nil {
 		return v, err
 	}
 	v.head, err = q.B08Head(ctx, string(id))
@@ -279,7 +285,7 @@ func (s *Service) route(ctx context.Context, pin control.Pin) (stage3.PublishedR
 	return r, nil
 }
 
-func (s *Service) prepareConfig(ctx context.Context, d stage3.SubscriptionDraft, rev int64, old editing, rotate bool, now time.Time) (plan configPlan, err error) {
+func (s *Service) prepareConfig(ctx context.Context, d stage3.SubscriptionDraft, rev int64, old editing, rotate bool, replacement domain.ID, now time.Time) (plan configPlan, err error) {
 	if err := validDraft(d); err != nil {
 		return plan, err
 	}
@@ -318,7 +324,34 @@ func (s *Service) prepareConfig(ctx context.Context, d stage3.SubscriptionDraft,
 			}
 		}
 		var e preparedEntry
-		if have && routePin(prior) == pin && !rotate {
+		if have && pin.ID == replacement {
+			oldEntry := domain.ID(prior.EntryKey)
+			prior.EntryKey = ""
+			e, err = s.prepareEntry(ctx, d, r, rev, prior, slot, now)
+			slot++
+			if err == nil {
+				policy := r.Tail.Egress.ID
+				if r.EgressIsDefault {
+					policy = ""
+				}
+				exit, err := stage3.ExitGroupName(r.Tail.Hops[len(r.Tail.Hops)-1].NodeID, policy)
+				if err != nil {
+					return plan, err
+				}
+				choices := preview.Preferences.Selections[:0]
+				for _, choice := range preview.Preferences.Selections {
+					if choice.SelectedEntryID == oldEntry {
+						if choice.Name != stage3.AllProxies && choice.Name != exit {
+							continue
+						}
+						choice.SelectedEntryID = e.snapshot.ID
+					}
+					choices = append(choices, choice)
+				}
+				preview.Preferences.Selections = choices
+				p.Preferences = preview.Preferences
+			}
+		} else if have && routePin(prior) == pin && !rotate {
 			if prior.State != "confirmed" || prior.RevokedAt.Valid {
 				return plan, problem(domain.DependencyInUse)
 			}
@@ -560,6 +593,9 @@ func (s *Service) Delete(ctx context.Context, m domain.Mutation, id domain.ID) (
 			return empty, err
 		}
 		at := stamp(now)
+		if err := cancelPendingAdoption(ctx, q, row.ID, at); err != nil {
+			return empty, err
+		}
 		if err := affected(q.B08RevokeSubscription(ctx, dbgen.B08RevokeSubscriptionParams{At: nullable(at), ID: row.ID, Expected: row.Revision})); err != nil {
 			return empty, err
 		}

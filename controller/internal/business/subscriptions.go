@@ -3,13 +3,14 @@ package business
 import (
 	"context"
 	"encoding/json"
+	"net/http"
+	"time"
+
 	"github.com/nicccce/meshstrata/controller/internal/stage3"
 	"github.com/nicccce/meshstrata/controller/internal/storage/dbgen"
 	"github.com/nicccce/meshstrata/controller/internal/subscriptions"
 	"github.com/nicccce/meshstrata/internal/control"
 	"github.com/nicccce/meshstrata/internal/domain"
-	"net/http"
-	"time"
 )
 
 type Choice struct {
@@ -61,10 +62,11 @@ type subscriptionWrite struct {
 }
 type Subscription struct {
 	subscriptions.ManagementView
-	Preferences       Preferences      `json:"preferences"`
-	DesiredRevision   domain.Revision  `json:"desired_revision"`
-	ConfirmedRevision *domain.Revision `json:"confirmed_revision"`
-	Operations        []Operation      `json:"operations"`
+	Preferences       Preferences               `json:"preferences"`
+	DesiredRevision   domain.Revision           `json:"desired_revision"`
+	ConfirmedRevision *domain.Revision          `json:"confirmed_revision"`
+	Operations        []Operation               `json:"operations"`
+	RouteAdoption     *stage3.RouteAdoptionView `json:"route_adoption"`
 }
 type Operation struct {
 	EntryID       domain.ID       `json:"entry_id"`
@@ -80,18 +82,10 @@ func (s *Service) subscription(ctx context.Context, key domain.ID) (Subscription
 	if e != nil {
 		return Subscription{}, e
 	}
-	out := Subscription{ManagementView: subscriptions.ProjectManagement(v), Operations: []Operation{}}
+	out := Subscription{ManagementView: subscriptions.ProjectManagement(v), Operations: []Operation{},
+		DesiredRevision: v.DesiredRevision, ConfirmedRevision: v.ConfirmedRevision, RouteAdoption: v.RouteAdoption}
 	e = s.DB.Read(ctx, func(q *dbgen.Queries) error {
-		h, e := q.B08Head(ctx, string(key))
-		if e != nil {
-			return e
-		}
-		out.DesiredRevision = domain.Revision(h.DesiredRevision)
-		if h.ConfirmedRevision.Valid {
-			v := domain.Revision(h.ConfirmedRevision.Int64)
-			out.ConfirmedRevision = &v
-		}
-		rev, e := q.B08Revision(ctx, dbgen.B08RevisionParams{SubscriptionID: string(key), Revision: h.DesiredRevision})
+		rev, e := q.B08Revision(ctx, dbgen.B08RevisionParams{SubscriptionID: string(key), Revision: int64(v.SnapshotRevision)})
 		if e != nil {
 			return e
 		}
@@ -145,6 +139,27 @@ func (s *Service) getSubscription(_ http.ResponseWriter, r *http.Request) (any, 
 	key, e := id(r)
 	if e != nil {
 		return nil, e
+	}
+	return s.subscription(r.Context(), key)
+}
+
+func (s *Service) adoptSubscriptionRoute(w http.ResponseWriter, r *http.Request) (any, error) {
+	var in struct {
+		domain.Mutation
+		Route control.Pin `json:"route"`
+	}
+	if err := decode(w, r, &in); err != nil {
+		return nil, err
+	}
+	if err := mutation(in.Mutation, false); err != nil {
+		return nil, err
+	}
+	key, err := id(r)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.Subscriptions.AdoptRoute(r.Context(), in.Mutation, key, in.Route); err != nil {
+		return nil, err
 	}
 	return s.subscription(r.Context(), key)
 }

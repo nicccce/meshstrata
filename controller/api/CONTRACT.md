@@ -199,11 +199,23 @@ POST location 使用当前显示 `expected_revision`、服务端选定 `ip` 和 
 
 ## B16 订阅 Query Usage（活跃连接快照）
 
-`POST /api/v1/subscriptions/{subscription_id}/usage/query` 需要管理员、可信 Origin、CSRF，严格 JSON body 为 `{"request_id":"usageq_0123456789abcdef0123456789abcdef"}`，最多512字节，不接受 URL 参数或节点/listener/path 选择。一次有界请求最多10秒，HTTP取消向节点传递取消；仅显式点击触发，不在空闲轮询。Controller 用当前订阅 desired revision、ENTRY 节点、entry/identity/generation 分组，并在返回前重新读取同一订阅范围。查询中范围改变返回409 `USAGE_QUERY_STALE`。
+`POST /api/v1/subscriptions/{subscription_id}/usage/query` 需要管理员、可信 Origin、CSRF，严格 JSON body 为 `{"request_id":"usageq_0123456789abcdef0123456789abcdef"}`，最多512字节，不接受 URL 参数或节点/listener/path 选择。一次有界请求最多10秒，HTTP取消向节点传递取消；仅显式点击触发，不在空闲轮询。Controller 查询订阅详情所展示的入口，按 ENTRY 节点和 entry/identity/generation 分组，并在返回前重新读取同一订阅范围。线路采用待确认时查询原已确认入口。查询中范围改变返回409 `USAGE_QUERY_STALE`。
 
 200 响应为 `meshstrata.subscription.usage.v1`，`semantics=active_connection_snapshot`。逐条包含精确 entry/identity/generation、node、route pin、采样时间以及 active_connections/active_uploaded_bytes/active_downloaded_bytes/active_total_bytes（十进制字符串或null）。`available/complete` 才有 totals；`partial/partial` 保留可信条目且 totals=null；全部缺失为 `unavailable/none`。离线、旧 Agent、绑定不明或未确认意向均不可补0；可信完整空快照可0。history 三字段固定null，history_reason=kernel_active_snapshot_only。连接关闭后字节不再在活跃快照中，不是历史账本、网卡计费或HTTPS请求次数。
 
 扩展通过 `.resources-v1[.logs-v1].usage-v1` 子协议显式协商，绑定认证节点、当前session和内部不复用的wire request ID。Agent 在当前受管运行实例和有效配置中匹配精确身份代际，仅聚合后回传，不发送原始连接记录、地址或凭据；内部中继/出口不参与加总。Unix API peer PID 必须属于该受管实例；TCP-only API 当前不可用。单节点同时最多一次，Controller节点调用同时最多8次；每个订阅同时最多1次，整体8个，最多64条entry、4个节点worker。API请求ID内存缓存最多128项/10分钟，重启丢弃；完成重复ID幂等返回原时间，不再采样，失败/取消ID不可重新使用，新ID最少间隔2秒。错误400/401/403/404及409 BUSY/STALE/CANCELLED、429 RATE_LIMIT、503 CAPACITY 见 OpenAPI。部分或离线用200数据状态表达。
+
+## 在原订阅中采用新版线路
+
+`POST /api/v1/subscriptions/{subscription_id}/route-adoptions` 需要管理员会话、可信 Origin 和 CSRF。请求体包含 `expected_revision`、`idempotency_key` 以及 `route`，其中 `route` 是订阅现有线路的完整已发布 Pin。每次采用一条线路。目标版本必须比现用版本新，且提交时仍是该线路最新已发布版本。并发修改、另一条采用请求待确认或原版本已失效时返回 409。重复提交相同键和相同请求可读取当前进度。
+
+HTTP 202 返回当前订阅详情。详情的 `route_adoption` 为 `null` 或包含候选 `revision`、原 `from_revision`、`route`、`state`、`task_id` 和 `confirmed_available`。在 `pending` 时，订阅详情与原下载链接继续使用已确认的版本。新入口经 Agent 确认后，Controller 原子切换下载修订并登记旧入口清理。候选失败后进入 `failed`，可用的旧修订继续服务。采用动作沿用同一个下载 token，并保留其他线路、规则和仍适用的分组初始选项。候选及详情响应均不包含下载 token。
+
+## 历史估算用量
+
+Agent 每个 UTC 分钟向现有节点 mTLS 接口 `POST /control/v1/usage/history` 报送网卡和订阅入口的聚合增量。Controller 从节点证书确定归属。请求带 Unix 分钟编号 `slot`，同一认证节点的同一分钟只入账一次，写入成功或重放均返回 204。网卡和入口分别使用 `network_ok`、`entries_ok` 表达是否读到来源。首次采样、跳过一分钟、计数器重置或切换入口的窗口用空计数对或缺样表达。连接 ID 和目标地址保留在 Agent 本机。`interfaces` 和 `entries` 各最多 128 行，请求体最多 64 KiB。
+
+管理员可用 `GET /api/v1/traffic/history` 查询近 1 小时或 24 小时。`kind` 为 `node`、`subscription` 或 `route`，`sort` 为 `total_desc` 或 `total_asc`。响应按完整范围排序再分页，每页最多 50 行。续页使用 `next_offset` 和响应中的 `end_slot` 作为查询参数。`received_bytes` 和 `transmitted_bytes` 在网卡维度表示收发，在订阅及线路维度表示下载和上传。`sample_count` 统计有效的节点分钟读数，`coverage` 为 `complete`、`partial` 或 `none`。业务短连接可能漏计，数据用于用量比较。
 
 ## B16 Settings → Logs 与限时 debug
 

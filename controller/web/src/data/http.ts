@@ -22,6 +22,18 @@ const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities|settings/locati
 export function controlledPath(path: string, method: Method): string {
   if (typeof path !== 'string' || path.length > 2048 || /[\\#\x00-\x20]/.test(path)) return argument()
   const [base, query, extra] = path.split('?')
+  if (base === '/api/v1/traffic/history') {
+    if (method !== 'GET' || extra !== undefined || !query) return argument()
+    const params = new URLSearchParams(query)
+    const keys = [...params.keys()]
+    if (keys.length < 3 || keys.length > 5 || new Set(keys).size !== keys.length || !keys.every(key => ['kind', 'hours', 'sort', 'offset', 'end_slot'].includes(key)) ||
+        !['node', 'subscription', 'route'].includes(params.get('kind') ?? '') ||
+        !['1', '24'].includes(params.get('hours') ?? '') ||
+        !['total_desc', 'total_asc'].includes(params.get('sort') ?? '') ||
+        (params.has('offset') && !/^(0|[1-9][0-9]{0,8})$/.test(params.get('offset')!)) ||
+        (params.has('end_slot') && !/^(0|[1-9][0-9]{0,12})$/.test(params.get('end_slot')!))) return argument()
+    return path
+  }
   if (base === '/api/v1/settings/logs' || base === '/api/v1/settings/logs/debug') {
     const allowed = base.endsWith('/debug') ? ['POST', 'DELETE'] : ['GET', 'PUT']
     return allowed.includes(method) && query === undefined && extra === undefined ? path : argument()
@@ -37,6 +49,9 @@ export function controlledPath(path: string, method: Method): string {
     return method === 'POST' && query === undefined ? path : argument()
   }
   if (new RegExp(`^/api/v1/subscriptions/${identity}/usage/query$`).test(base!)) {
+    return method === 'POST' && query === undefined && extra === undefined ? path : argument()
+  }
+  if (new RegExp(`^/api/v1/subscriptions/${identity}/route-adoptions$`).test(base!)) {
     return method === 'POST' && query === undefined && extra === undefined ? path : argument()
   }
   if (!adminPath.test(base!) || extra !== undefined) return argument()

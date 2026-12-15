@@ -76,6 +76,7 @@ type Options struct {
 	EnableUsage      bool
 	EnableLogTail    bool
 	EnableResources  bool
+	RecordTraffic    func(context.Context, domain.ID, protocol.TrafficReport) error
 	Setup            SetupStore
 	EnableV2         bool // explicit opt-in; requires recovered dual-format execution
 	RequireRuntime   bool
@@ -153,6 +154,9 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /control/v1", s.upgrade)
 	mux.HandleFunc("GET /control/v1/tasks/{task_id}/bundle", s.artifact)
+	if s.o.RecordTraffic != nil {
+		mux.HandleFunc("POST "+protocol.TrafficHistoryPath, s.recordTraffic)
+	}
 	return mux
 }
 func reply(w http.ResponseWriter, status int, code string) {

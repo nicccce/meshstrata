@@ -177,5 +177,16 @@ func AuthorizeTaskRollback(ctx context.Context, q *dbgen.Queries, identity domai
 	if err != nil {
 		return err
 	}
-	return retire(ctx, q, i, stamp(now))
+	a, err := q.B08PendingRouteAdoption(ctx, i.SubscriptionID)
+	if err == nil && a.OldIntentID == i.ID {
+		if err := cancelPendingAdoption(ctx, q, i.SubscriptionID, stamp(now)); err != nil {
+			return err
+		}
+	} else if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if err := retire(ctx, q, i, stamp(now)); err != nil {
+		return err
+	}
+	return failAdoption(ctx, q, i, stamp(now))
 }

@@ -368,7 +368,7 @@ export default {
   "preview": "Preview labels / groups / issues",
   "exportUnavailable": "Full YAML preview and full/provider direct export are unavailable in the shared transport. Copy URL is supported.",
   "fullPreview": "Full YAML preview",
-  "fileHelp": "After sync is confirmed, download the full YAML or copy the HTTPS subscription URL. Keep both private.",
+  "fileHelp": "When a confirmed configuration is available, download the full YAML or copy the HTTPS subscription URL. Keep both private.",
   "fileReady": "Download started. Import the file into your Mihomo client.",
   "export": "Download Mihomo config",
   "unavailable": "Events and advanced statistics are unavailable.",
@@ -421,6 +421,15 @@ export default {
   "loaded": "Read successfully",
   "navigation": "Navigation cancels UI requests only.",
   "needsReview": "Review is invalid after a conflict or input change.",
-  "select": "Select"
+  "select": "Select",
+  "routeUpdateAvailable": "A newer route version has been published.",
+  "routeUpdateCheckIncomplete": "Some route versions could not be checked. Refresh to try again.",
+  "routeAdopt": "Adopt this route version",
+  "routeHint": "Confirm to synchronize this route version for the subscription. The subscription URL stays the same.",
+  "routeAdoption": "Route version update",
+  "routeAdoption_pending": "The route version is synchronizing and awaiting confirmation.",
+  "routeAdoption_confirmed": "The route version is confirmed. Refresh the existing subscription URL to obtain the new configuration.",
+  "routeAdoption_failed": "The route version failed to synchronize. Check the related task and refresh the status.",
+  "routePreviousAvailable": "The confirmed configuration is still available to download."
 }
 }

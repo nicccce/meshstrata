@@ -365,12 +365,24 @@ type SubscriptionDraft struct {
 	Preferences       ClientPreferences
 }
 type SubscriptionView struct {
-	Entity    domain.Entity
-	ExpiresAt time.Time
-	RevokedAt *time.Time
-	Profile   control.Pin
-	Entries   []EntryView
-	Sync      string
+	Entity            domain.Entity
+	ExpiresAt         time.Time
+	RevokedAt         *time.Time
+	Profile           control.Pin
+	Entries           []EntryView
+	Sync              string
+	SnapshotRevision  domain.Revision
+	DesiredRevision   domain.Revision
+	ConfirmedRevision *domain.Revision
+	RouteAdoption     *RouteAdoptionView
+}
+type RouteAdoptionView struct {
+	State              string          `json:"state"`
+	Revision           domain.Revision `json:"revision"`
+	FromRevision       domain.Revision `json:"from_revision"`
+	Route              control.Pin     `json:"route"`
+	TaskID             *domain.ID      `json:"task_id"`
+	ConfirmedAvailable bool            `json:"confirmed_available"`
 }
 type SubscriptionDownloadLink struct {
 	DownloadURL string `json:"download_url"`
@@ -378,6 +390,7 @@ type SubscriptionDownloadLink struct {
 type Subscriptions interface {
 	Create(context.Context, domain.Mutation, SubscriptionDraft) (SubscriptionView, error)
 	UpdateConfig(context.Context, domain.Mutation, SubscriptionDraft) (SubscriptionView, error)
+	AdoptRoute(context.Context, domain.Mutation, domain.ID, control.Pin) (SubscriptionView, error)
 	Renew(context.Context, domain.Mutation, domain.ID, time.Time) (SubscriptionView, error)
 	Delete(context.Context, domain.Mutation, domain.ID) (SubscriptionView, error)
 	ResetDownloadToken(context.Context, domain.Mutation, domain.ID) (SubscriptionView, error)

@@ -368,7 +368,7 @@ export default {
   "preview": "预览标签、分组与诊断",
   "exportUnavailable": "共享 transport 尚不支持完整 YAML 预览及完整配置/provider 直接导出；可使用复制 URL。",
   "fullPreview": "完整 YAML 预览",
-  "fileHelp": "同步确认后，可下载完整 YAML 或复制 HTTPS 订阅链接。两者均含访问权限，请妥善保管。",
+  "fileHelp": "已确认配置可用时，可下载完整 YAML 或复制 HTTPS 订阅链接。两者均含访问权限，请妥善保管。",
   "fileReady": "配置下载已开始。可在 Mihomo 客户端导入该文件。",
   "export": "下载 Mihomo 配置",
   "unavailable": "事件与高级统计尚不可用。",
@@ -421,6 +421,15 @@ export default {
   "loaded": "读取成功",
   "navigation": "导航仅取消界面请求。",
   "needsReview": "冲突或输入改变会使审阅失效。",
-  "select": "选择"
+  "select": "选择",
+  "routeUpdateAvailable": "此线路已发布新版本。",
+  "routeUpdateCheckIncomplete": "部分线路版本查询失败，请刷新重试。",
+  "routeAdopt": "采用此线路新版本",
+  "routeHint": "确认后将为此订阅同步所选线路版本。订阅链接保持不变。",
+  "routeAdoption": "线路版本更新",
+  "routeAdoption_pending": "新版线路正在同步，等待确认。",
+  "routeAdoption_confirmed": "新版线路已同步确认。刷新原订阅链接可获取新版配置。",
+  "routeAdoption_failed": "新版线路同步失败。请检查相关任务并重新读取状态。",
+  "routePreviousAvailable": "当前仍可下载已确认的配置。"
 }
 }

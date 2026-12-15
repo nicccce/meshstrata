@@ -156,6 +156,30 @@ func readNetwork() (map[int]netCounter, error) {
 	return parseNetwork(string(b), interfaces)
 }
 
+// NetworkCounter is a local observation of one interface, keyed by kernel index.
+type NetworkCounter struct {
+	Name  string
+	Index int
+	RX    uint64
+	TX    uint64
+	Valid bool
+}
+
+// NetworkCounters returns cumulative interface byte counters without sampling
+// CPU, sleeping, or transmitting the counters to another process.
+func NetworkCounters() ([]NetworkCounter, error) {
+	rows, err := readNetwork()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]NetworkCounter, 0, len(rows))
+	for index, row := range rows {
+		out = append(out, NetworkCounter{Name: row.name, Index: index, RX: row.rx, TX: row.tx, Valid: row.ok})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Index < out[j].Index })
+	return out, nil
+}
+
 func parseNetwork(raw string, interfaces []net.Interface) (map[int]netCounter, error) {
 	lines := strings.Split(raw, "\n")
 	if len(lines) < 3 || !strings.Contains(lines[0], "Inter-") || !strings.Contains(lines[1], "bytes") {

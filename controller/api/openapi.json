@@ -1260,6 +1260,64 @@
         }
       }
     },
+    "/control/v1/usage/history": {
+      "post": {
+        "operationId": "recordTrafficHistory",
+        "summary": "Record one minute of aggregate traffic from an authenticated Agent",
+        "security": [
+          {
+            "NodeMTLS": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrafficHistoryReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored, or an accepted report for this node and slot already exists"
+          },
+          "400": {
+            "description": "Invalid request or sampling slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Traffic history unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/control/v1/tasks/{task_id}/bundle": {
       "get": {
         "operationId": "get__control_v1_tasks_task_id_bundle",
@@ -8709,6 +8767,250 @@
         }
       }
     },
+    "/api/v1/traffic/history": {
+      "get": {
+        "operationId": "readTrafficHistory",
+        "summary": "List estimated node, subscription, or route usage for a fixed period",
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "default": "node",
+              "type": "string",
+              "enum": [
+                "node",
+                "subscription",
+                "route"
+              ]
+            },
+            "description": "Dimension to report"
+          },
+          {
+            "name": "hours",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                24
+              ],
+              "default": 24
+            },
+            "description": "Window length in hours"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "default": "total_desc",
+              "type": "string",
+              "enum": [
+                "total_desc",
+                "total_asc"
+              ]
+            },
+            "description": "Sort all results by total before pagination"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "description": "Offset into the sorted result; nonzero offsets require end_slot"
+          },
+          {
+            "name": "end_slot",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Unix minute returned by the first page to keep the time window fixed"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 50 estimates with coverage and the next offset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrafficHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or sampling slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Traffic history unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/subscriptions/{subscription_id}/route-adoptions": {
+      "post": {
+        "summary": "Adopt one newer published route while preserving the subscription URL",
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subscription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Current subscription and candidate status. The confirmed configuration remains available until cutover.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessSubscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Administrator session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CAS, idempotency or dependency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "route": {
+                    "$ref": "#/components/schemas/Pin"
+                  }
+                },
+                "required": [
+                  "expected_revision",
+                  "idempotency_key",
+                  "route"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "operationId": "adoptSubscriptionRoute"
+      }
+    },
     "/api/v1/subscriptions/{subscription_id}/rule-profile": {
       "post": {
         "summary": "I03-C POST /api/v1/subscriptions/{id}/rule-profile",
@@ -13001,6 +13303,275 @@
         ],
         "additionalProperties": false
       },
+      "TrafficHistoryReport": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Unix minute at which the measured interval ends"
+          },
+          "network_ok": {
+            "type": "boolean"
+          },
+          "entries_ok": {
+            "type": "boolean"
+          },
+          "interfaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 15,
+                  "pattern": "^[A-Za-z0-9_.-]+$"
+                },
+                "received_bytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1125899906842624
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "transmitted_bytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1125899906842624
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "received_bytes",
+                "transmitted_bytes"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 128
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entry_id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "identity_id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "uploaded_bytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1125899906842624
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "downloaded_bytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1125899906842624
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "entry_id",
+                "identity_id",
+                "generation",
+                "uploaded_bytes",
+                "downloaded_bytes"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 128
+          }
+        },
+        "required": [
+          "slot",
+          "network_ok",
+          "entries_ok",
+          "interfaces",
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "TrafficHistoryPage": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "node",
+              "subscription",
+              "route"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end_slot": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Unix minute at which the measured interval ends"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "interface": {
+                  "type": "string"
+                },
+                "received_bytes": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                },
+                "transmitted_bytes": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                },
+                "total_bytes": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                },
+                "sample_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "complete",
+                    "partial",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "received_bytes",
+                "transmitted_bytes",
+                "total_bytes",
+                "sample_count",
+                "coverage"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "started_at",
+          "ended_at",
+          "end_slot",
+          "items",
+          "next_offset"
+        ],
+        "additionalProperties": false
+      },
+      "BusinessRouteAdoption": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "failed"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "from_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "route": {
+            "$ref": "#/components/schemas/Pin"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmed_available": {
+            "type": "boolean",
+            "description": "The active subscription has a confirmed configuration that currently passes download authorization."
+          }
+        },
+        "required": [
+          "state",
+          "revision",
+          "from_revision",
+          "route",
+          "task_id",
+          "confirmed_available"
+        ],
+        "additionalProperties": false
+      },
       "BusinessSubscription": {
         "type": "object",
         "properties": {
@@ -13069,6 +13640,16 @@
               "$ref": "#/components/schemas/BusinessOperation"
             },
             "maxItems": 1024
+          },
+          "route_adoption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BusinessRouteAdoption"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -13084,7 +13665,8 @@
           "preferences",
           "desired_revision",
           "confirmed_revision",
-          "operations"
+          "operations",
+          "route_adoption"
         ],
         "additionalProperties": false
       },

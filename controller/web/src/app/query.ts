@@ -5,7 +5,7 @@ const enums: Record<string, Record<string, string[]>> = {
   'route-detail': { tab: ['overview', 'measurements', 'resources', 'history'] },
   'subscription-new': { step: ['basics', 'routes', 'policy', 'review'] }, 'subscription-edit': { step: ['basics', 'routes', 'policy', 'review'] },
   'subscription-detail': { tab: ['overview', 'entries', 'config', 'usage'] },
-  activity: { tab: ['events', 'releases', 'logs'] }, settings: { section: ['general', 'ports', 'relay', 'location', 'certificates', 'client', 'logs', 'admin'] },
+  activity: { tab: ['events', 'releases', 'logs', 'usage'] }, settings: { section: ['general', 'ports', 'relay', 'location', 'certificates', 'client', 'logs', 'admin'] },
 }
 const refs: Record<string, string[]> = {
  nodes: ['mode', 'location', 'status', 'environment'], 'node-new': ['draftId'], routes: ['nodeId', 'exitNodeId', 'protocol', 'status', 'udp'], 'route-new': ['exitNodeId', 'draftId'], 'route-edit': ['draftId'],

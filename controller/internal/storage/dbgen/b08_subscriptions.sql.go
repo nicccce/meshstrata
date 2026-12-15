@@ -696,7 +696,7 @@ func (q *Queries) B08LatestIdentity(ctx context.Context, entryID string) (EntryI
 }
 
 const b08LegacyEntries = `-- name: B08LegacyEntries :many
-SELECT id, subscription_id, route_id, position, listener_id, expires_at, revoked_at, revocation_epoch, cleanup_state FROM subscription_entries WHERE subscription_id = ? ORDER BY position
+SELECT id, subscription_id, route_id, position, listener_id, expires_at, revoked_at, revocation_epoch, cleanup_state, staged FROM subscription_entries WHERE subscription_id = ? ORDER BY position
 `
 
 func (q *Queries) B08LegacyEntries(ctx context.Context, subscriptionID string) ([]SubscriptionEntry, error) {
@@ -718,6 +718,7 @@ func (q *Queries) B08LegacyEntries(ctx context.Context, subscriptionID string) (
 			&i.RevokedAt,
 			&i.RevocationEpoch,
 			&i.CleanupState,
+			&i.Staged,
 		); err != nil {
 			return nil, err
 		}
@@ -733,7 +734,7 @@ func (q *Queries) B08LegacyEntries(ctx context.Context, subscriptionID string) (
 }
 
 const b08LegacyEntryByRoute = `-- name: B08LegacyEntryByRoute :one
-SELECT id, subscription_id, route_id, position, listener_id, expires_at, revoked_at, revocation_epoch, cleanup_state FROM subscription_entries WHERE subscription_id = ? AND route_id = ? AND revoked_at IS NULL
+SELECT id, subscription_id, route_id, position, listener_id, expires_at, revoked_at, revocation_epoch, cleanup_state, staged FROM subscription_entries WHERE subscription_id = ? AND route_id = ? AND revoked_at IS NULL AND staged = 0
 `
 
 type B08LegacyEntryByRouteParams struct {
@@ -754,6 +755,7 @@ func (q *Queries) B08LegacyEntryByRoute(ctx context.Context, arg B08LegacyEntryB
 		&i.RevokedAt,
 		&i.RevocationEpoch,
 		&i.CleanupState,
+		&i.Staged,
 	)
 	return i, err
 }

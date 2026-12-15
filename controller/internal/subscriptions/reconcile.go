@@ -71,7 +71,19 @@ func currentIdentity(ctx context.Context, q *dbgen.Queries, i dbgen.B08Intent) (
 	if alive, err := routeNodesAvailable(ctx, q, i); err != nil || !alive {
 		return false, err
 	}
-	e, err := q.B08LegacyEntryByRoute(ctx, dbgen.B08LegacyEntryByRouteParams{SubscriptionID: i.SubscriptionID, RouteID: i.RouteID})
+	adoption, adoptionErr := q.B08RouteAdoptionByIntent(ctx, i.ID)
+	var e dbgen.SubscriptionEntry
+	var err error
+	if adoptionErr == nil && adoption.State == "pending" {
+		e, err = q.B08EntryByID(ctx, i.EntryKey)
+		if err == nil && (e.Staged != 1 || e.SubscriptionID != i.SubscriptionID || e.RouteID != i.RouteID) {
+			return false, nil
+		}
+	} else if adoptionErr == nil || errors.Is(adoptionErr, sql.ErrNoRows) {
+		e, err = q.B08LegacyEntryByRoute(ctx, dbgen.B08LegacyEntryByRouteParams{SubscriptionID: i.SubscriptionID, RouteID: i.RouteID})
+	} else {
+		return false, adoptionErr
+	}
 	if err != nil {
 		return false, err
 	}
@@ -139,6 +151,9 @@ func (s *Service) nextWork(ctx context.Context, id string) (w work, err error) {
 			}
 			if !active {
 				if err := retire(ctx, q, i, at); err != nil {
+					return err
+				}
+				if err := failAdoption(ctx, q, i, at); err != nil {
 					return err
 				}
 				i, err = q.B08Intent(ctx, id)
@@ -351,6 +366,22 @@ func commitLease(ctx context.Context, q *dbgen.Queries, i dbgen.B08Intent) error
 	if err != nil {
 		return err
 	}
+	adoption, adoptionErr := q.B08RouteAdoptionByIntent(ctx, i.ID)
+	if adoptionErr == nil && adoption.State == "pending" {
+		if err := q.B08InsertStagedEntry(ctx, dbgen.B08InsertStagedEntryParams{ID: i.EntryKey, SubscriptionID: i.SubscriptionID, RouteID: i.RouteID, Position: i.LegacyPosition, ListenerID: row.ID, ExpiresAt: i.ExpiresAt, RevocationEpoch: epoch}); err != nil {
+			return err
+		}
+		if err := q.B08InsertIdentity(ctx, dbgen.B08InsertIdentityParams{ID: i.IdentityKey, EntryID: i.EntryKey, Generation: i.Generation, CredentialRef: i.CredentialRef, ExpiresAt: i.ExpiresAt}); err != nil {
+			return err
+		}
+		if err := q.B08InsertReference(ctx, dbgen.B08InsertReferenceParams{ID: i.ID, ListenerID: row.ID, EntryID: nullable(i.EntryKey)}); err != nil {
+			return err
+		}
+		return affected(q.B08CommitEntry(ctx, i.ID))
+	}
+	if adoptionErr != nil && !errors.Is(adoptionErr, sql.ErrNoRows) {
+		return adoptionErr
+	}
 	old, err := q.B08LegacyEntryByRoute(ctx, dbgen.B08LegacyEntryByRouteParams{SubscriptionID: i.SubscriptionID, RouteID: i.RouteID})
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
@@ -486,7 +517,10 @@ func (s *Service) acceptRelease(ctx context.Context, w work, task domain.ID, sta
 			return err
 		}
 		if !cur || !eligible(sub, now) || i.ExpiresAt <= stamp(now) {
-			return retire(ctx, q, i, stamp(now))
+			if err := retire(ctx, q, i, stamp(now)); err != nil {
+				return err
+			}
+			return failAdoption(ctx, q, i, stamp(now))
 		}
 		cur, err = currentIdentity(ctx, q, i)
 		if err != nil {
@@ -510,10 +544,89 @@ func failPublish(ctx context.Context, q *dbgen.Queries, i dbgen.B08Intent, now s
 		return err
 	}
 	// Retire the failed candidate, not any still-valid previous snapshot.
-	return retire(ctx, q, i, now)
+	if err := retire(ctx, q, i, now); err != nil {
+		return err
+	}
+	return failAdoption(ctx, q, i, now)
+}
+
+func failAdoption(ctx context.Context, q *dbgen.Queries, i dbgen.B08Intent, at string) error {
+	a, err := q.B08RouteAdoptionByIntent(ctx, i.ID)
+	if errors.Is(err, sql.ErrNoRows) || err == nil && a.State != "pending" {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if i.EntryID.Valid {
+		if _, err := q.B08RemoveEntry(ctx, dbgen.B08RemoveEntryParams{ID: i.EntryKey, At: nullable(at)}); err != nil {
+			return err
+		}
+	}
+	if err := affected(q.B08RestoreDesired(ctx, dbgen.B08RestoreDesiredParams{SubscriptionID: i.SubscriptionID, FromRevision: a.FromRevision, CandidateRevision: a.Revision})); err != nil {
+		return err
+	}
+	return affected(q.B08FinishRouteAdoption(ctx, dbgen.B08FinishRouteAdoptionParams{SubscriptionID: i.SubscriptionID, Revision: a.Revision, State: "failed"}))
+}
+
+func cancelPendingAdoption(ctx context.Context, q *dbgen.Queries, sub, at string) error {
+	a, err := q.B08PendingRouteAdoption(ctx, sub)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	candidate, err := q.B08Intent(ctx, a.NewIntentID)
+	if err != nil {
+		return err
+	}
+	if !candidate.RevokedAt.Valid {
+		if err := retire(ctx, q, candidate, at); err != nil {
+			return err
+		}
+	}
+	return failAdoption(ctx, q, candidate, at)
+}
+
+func (s *Service) expireUnsubmittedAdoption(ctx context.Context, id string) (bool, error) {
+	var expired bool
+	err := s.o.DB.Write(ctx, func(q *dbgen.Queries) error {
+		a, err := q.B08RouteAdoptionByIntent(ctx, id)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if a.State != "pending" {
+			expired = true
+			return nil
+		}
+		i, err := q.B08Intent(ctx, id)
+		if err != nil {
+			return err
+		}
+		now, err := dbNow(ctx, q)
+		if err != nil {
+			return err
+		}
+		at := stamp(now)
+		if i.TaskID.Valid || i.State != "dispatching" || i.RevokedAt.Valid || i.Deadline > at {
+			return nil
+		}
+		expired = true
+		return failPublish(ctx, q, i, at)
+	})
+	return expired, err
 }
 
 func confirmRevision(ctx context.Context, q *dbgen.Queries, sub string, rev int64, at string) error {
+	a, adoptionErr := q.B08RouteAdoption(ctx, dbgen.B08RouteAdoptionParams{SubscriptionID: sub, Revision: rev})
+	if adoptionErr != nil && !errors.Is(adoptionErr, sql.ErrNoRows) {
+		return adoptionErr
+	}
+	pendingAdoption := adoptionErr == nil && a.State == "pending"
 	entries, err := q.B08RevisionEntries(ctx, dbgen.B08RevisionEntriesParams{SubscriptionID: sub, Revision: rev})
 	if err != nil {
 		return err
@@ -523,17 +636,59 @@ func confirmRevision(ctx context.Context, q *dbgen.Queries, sub string, rev int6
 	}
 	for _, i := range entries {
 		if i.State != "confirmed" || i.RevokedAt.Valid || i.ExpiresAt <= at {
+			if pendingAdoption {
+				return cancelPendingAdoption(ctx, q, sub, at)
+			}
 			return nil
 		}
 	}
 	for _, i := range entries {
 		active, err := currentIdentity(ctx, q, i)
+		if errors.Is(err, sql.ErrNoRows) && pendingAdoption {
+			return cancelPendingAdoption(ctx, q, sub, at)
+		}
 		if err != nil {
 			return err
 		}
 		if !active {
+			if pendingAdoption {
+				return cancelPendingAdoption(ctx, q, sub, at)
+			}
 			return problem(domain.RevisionConflict)
 		}
+	}
+	if pendingAdoption {
+		old, err := q.B08Intent(ctx, a.OldIntentID)
+		if err != nil {
+			return err
+		}
+		candidate, err := q.B08Intent(ctx, a.NewIntentID)
+		if err != nil {
+			return err
+		}
+		oldCurrent, err := currentIdentity(ctx, q, old)
+		if errors.Is(err, sql.ErrNoRows) {
+			return cancelPendingAdoption(ctx, q, sub, at)
+		}
+		if err != nil {
+			return err
+		}
+		if !oldCurrent || old.RevokedAt.Valid || old.State != "confirmed" || candidate.State != "confirmed" || candidate.RevokedAt.Valid {
+			return cancelPendingAdoption(ctx, q, sub, at)
+		}
+		if err := retire(ctx, q, old, at); err != nil {
+			return err
+		}
+		if err := affected(q.B08RemoveEntry(ctx, dbgen.B08RemoveEntryParams{ID: old.EntryKey, At: nullable(at)})); err != nil {
+			return err
+		}
+		if err := affected(q.B08PromoteStagedEntry(ctx, dbgen.B08PromoteStagedEntryParams{ID: candidate.EntryKey, SubscriptionID: sub})); err != nil {
+			return err
+		}
+		if err := affected(q.B08ConfirmDesired(ctx, dbgen.B08ConfirmDesiredParams{SubscriptionID: sub, Revision: revision(rev), Now: at})); err != nil {
+			return err
+		}
+		return affected(q.B08FinishRouteAdoption(ctx, dbgen.B08FinishRouteAdoptionParams{SubscriptionID: sub, Revision: rev, State: "confirmed", ConfirmedAt: nullable(at)}))
 	}
 	_, err = q.B08ConfirmDesired(ctx, dbgen.B08ConfirmDesiredParams{SubscriptionID: sub, Revision: revision(rev), Now: at})
 	return err
@@ -608,6 +763,15 @@ func (s *Service) Reconcile(ctx context.Context, id domain.ID) error {
 			}
 			task, err := s.o.Routes.ApplyEntry(ctx, change)
 			if err != nil {
+				var p *domain.Problem
+				if w.kind == domain.Publish && errors.As(err, &p) && p.Code == domain.TaskExpired {
+					// ApplyEntry checks exact task replay before rejecting an expired
+					// request. End the expired adoption and settle its candidate lease.
+					expired, expireErr := s.expireUnsubmittedAdoption(ctx, string(id))
+					if expired || expireErr != nil {
+						return localError(ctx, expireErr)
+					}
+				}
 				return safe(ctx, err)
 			}
 			if err := s.storeTask(ctx, w, task.TaskID); err != nil {
