@@ -19,6 +19,18 @@ export function takeEnrollment(services: LiveServices, nodeId: string) {
 }
 export function createNodeSetup(services: LiveServices) {
   return {
+    defaults(signal: AbortSignal) {
+      return services.api.request({ method: 'GET', path: '/api/v1/settings/node-setup', signal,
+        decode: d.object({
+          canaries: d.array(d.object({ host: d.string, port: d.integer(1,65535) }),8),
+          api_endpoint: d.optional(d.string), builtin: d.optional(d.bool),
+          reality: d.optional(d.object({ destination: d.string, server_name: d.string })),
+        }) })
+    },
+    resolve(name: string, signal: AbortSignal) {
+      return services.api.request({ method: 'POST', path: '/api/v1/settings/node-setup/resolve', signal,
+        body: { name }, decode: d.object({ addresses: d.array(d.string,8) }) })
+    },
     create(name: string, control: string, proxy: string, mutation: ReturnType<typeof newMutation>, signal: AbortSignal) {
       if (!name.trim() || name.length > 128 || !control || !proxy) return argument()
       return services.api.request({ method: 'POST', path: '/api/v1/nodes', signal, body: { ...mutation, name, connection_mode: 'direct', role: 'node', control_address: control, proxy_address: proxy }, decode: decodeEnrollmentMaterial })

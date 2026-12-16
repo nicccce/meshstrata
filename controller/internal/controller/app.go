@@ -87,7 +87,19 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 	if services.business != nil {
 		count++
 	}
+	var probe net.Listener
+	if cfg.Secure.EnableV2 && cfg.Secure.SetupListenAddress != "" {
+		probe, e = net.Listen("tcp4", cfg.Secure.SetupListenAddress)
+		if e != nil {
+			return fmt.Errorf("listen for node setup probes: %w", e)
+		}
+		defer probe.Close()
+		count++
+	}
 	done := make(chan error, count)
+	if probe != nil {
+		go func() { done <- serveSetupProbe(local, probe, services.webTLS.Certificates) }()
+	}
 	go func() { done <- services.logPolicy.Run(local) }()
 	if services.business != nil {
 		go func() { done <- services.business.Run(local) }()

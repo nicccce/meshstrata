@@ -57,7 +57,7 @@ function statusLabel(status: string) {
 
 <template>
   <div class="overview-page" @focusin="updateTime">
-    <PageHeader :title="t('features.overview.OverviewPage.title')" :description="t('features.overview.OverviewPage.goal')">
+    <PageHeader :title="t('features.overview.OverviewPage.title')">
       <template #actions><RouterLink class="primary-link" :to="stage ? stageLocation : pageLocation('route-new')">{{ stage ? t(`features.overview.guide.${stage}.action`) : t('features.overview.createRoute') }}<span aria-hidden="true"> ↗</span></RouterLink></template>
     </PageHeader>
 
@@ -65,7 +65,6 @@ function statusLabel(status: string) {
       <RouterLink v-for="stat in stats" :key="stat.id" class="stat" :to="stat.location">
         <span class="stat-label">{{ t(`features.overview.statistics.${stat.id}`) }}<span aria-hidden="true"> ↗</span></span>
         <strong>{{ number(stat.count) }}</strong>
-        <span class="stat-hint">{{ t(`features.overview.statistics.${stat.id}Hint`) }}</span>
       </RouterLink>
     </div>
 
@@ -77,10 +76,9 @@ function statusLabel(status: string) {
     <div class="work-grid">
       <section class="panel todo-panel" aria-labelledby="todo-title">
         <div class="section-heading"><h2 id="todo-title">{{ t('features.overview.todos.title') }} <span class="count">{{ number(todos.length) }}</span></h2><RouterLink :to="pageLocation('activity', {}, { tab: 'releases' })">{{ t('features.overview.todos.tasks') }}</RouterLink></div>
-        <p class="section-hint">{{ t('features.overview.todos.hint') }}</p>
-        <div class="filters"><div><label for="overview-todo-search">{{ t('features.overview.todos.search') }}</label><NInput :input-props="{ id: 'overview-todo-search' }" v-model:value="search" clearable :maxlength="120" :placeholder="t('features.overview.todos.searchHint')" /></div><div><label for="overview-todo-category">{{ t('features.overview.todos.category') }}</label><NSelect :input-props="{ id: 'overview-todo-category' }" v-model:value="category" :options="categoryOptions" filterable /></div></div>
-        <div class="list-summary"><span>{{ t('features.overview.todos.results', { value: number(filteredTodos.length) }) }}</span><NButton v-if="search || category !== 'all'" text @click="clearFilters">{{ t('common.clear') }}</NButton></div>
-        <EmptyState v-if="!filteredTodos.length" :filtered="!!search || category !== 'all'" :title="t(todos.length ? 'features.overview.todos.noMatches' : 'features.overview.todos.clear')" :description="t(todos.length ? 'features.overview.todos.noMatchesHint' : 'features.overview.todos.clearHint')" @clear="clearFilters" />
+        <div v-if="todos.length" class="filters"><div><label for="overview-todo-search">{{ t('features.overview.todos.search') }}</label><NInput :input-props="{ id: 'overview-todo-search' }" v-model:value="search" clearable :maxlength="120" :placeholder="t('features.overview.todos.searchHint')" /></div><div><label for="overview-todo-category">{{ t('features.overview.todos.category') }}</label><NSelect :input-props="{ id: 'overview-todo-category' }" v-model:value="category" :options="categoryOptions" filterable /></div></div>
+        <div v-if="todos.length" class="list-summary"><span>{{ t('features.overview.todos.results', { value: number(filteredTodos.length) }) }}</span><NButton v-if="search || category !== 'all'" text @click="clearFilters">{{ t('common.clear') }}</NButton></div>
+        <EmptyState v-if="!filteredTodos.length" :filtered="!!search || category !== 'all'" :title="t(todos.length ? 'features.overview.todos.noMatches' : 'features.overview.todos.clear')" :description="todos.length ? t('features.overview.todos.noMatchesHint') : undefined" @clear="clearFilters" />
         <ul v-else class="todo-list">
           <li v-for="todo in visibleTodos" :key="todo.id">
             <div class="todo-top"><span class="category" :class="todo.category">{{ t(`features.overview.todos.categories.${todo.category}`) }}</span><span v-if="todo.detail" class="todo-detail">{{ todo.detail === 'revoke' || todo.detail === 'expiring' ? t(`features.overview.todos.${todo.detail}`) : statusLabel(todo.detail) }}</span></div>
@@ -107,7 +105,7 @@ function statusLabel(status: string) {
     </div>
 
     <SnapshotPanel />
-    <div class="overview-footer"><p>{{ t('features.overview.footer') }}</p><RouterLink :to="pageLocation('settings', {}, { section: 'general' })">{{ t('features.overview.controllerInfo') }} →</RouterLink></div>
+    <div class="overview-footer"><RouterLink :to="pageLocation('settings', {}, { section: 'general' })">{{ t('features.overview.controllerInfo') }} →</RouterLink></div>
   </div>
 </template>
 
@@ -115,18 +113,18 @@ function statusLabel(status: string) {
 .primary-link { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; border-radius: 8px; color: white; background: var(--color-primary); text-decoration: none; }
 .statistics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px; }
 .stat { display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); text-decoration: none; }
-.stat:hover { border-color: var(--color-primary); background: #f4faf6; }
+.stat:hover { border-color: var(--color-primary); background: #fbf7fc; }
 .stat-label { display: flex; justify-content: space-between; font-size: 14px; }
 .stat-label > span { color: var(--color-primary); }
 .stat strong { font-size: 36px; line-height: 1.1; font-weight: 600; }
-.stat-hint { color: var(--color-muted); font-size: 12px; line-height: 1.6; }
-.guide { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #edf5ef; }
+
+.guide { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--tint); }
 .guide h2 { margin: 8px 0; }.guide p { margin: 0; }
 .guide-action { flex-shrink: 0; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
 .work-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .section-heading h2 { margin: 0; }.section-heading > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; }
-.count { font-size: 12px; background: #edf5ef; border-radius: 12px; padding: 4px 8px; margin-left: 6px; color: var(--color-primary); }
+.count { font-size: 12px; background: var(--tint); border-radius: 12px; padding: 4px 8px; margin-left: 6px; color: var(--color-primary); }
 .section-hint { margin: 4px 0 20px; font-size: 12px; }
 .filters { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; }.filters > div { min-width: 0; }.filters label { font-size: 12px; }
 .filters :deep(.n-base-selection-label) { min-height: 44px; }.filters :deep(.n-input__input-el) { height: 44px; }
@@ -134,7 +132,7 @@ function statusLabel(status: string) {
 .todo-list, .event-list, .task-list { list-style: none; padding: 0; margin: 0; }
 .todo-list li { padding: 16px 0; border-top: 1px solid var(--color-border); }
 .todo-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.category { color: var(--color-primary); background: #edf5ef; border-radius: 5px; padding: 3px 8px; font-size: 11px; }
+.category { color: var(--color-primary); background: var(--tint); border-radius: 5px; padding: 3px 8px; font-size: 11px; }
 .category.rollback, .category.failure, .category.expiry { color: #8a4a24; background: #fcf1e8; }
 .todo-detail { font-size: 12px; color: var(--color-muted); }
 .object-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; text-decoration: none; }

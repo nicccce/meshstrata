@@ -1,11 +1,9 @@
 package clientconfig
 
 import (
-	"net/netip"
-	"net/url"
-	"strconv"
-	"strings"
+	"fmt"
 
+	"github.com/nicccce/meshstrata/controller/internal/clientdns"
 	"github.com/nicccce/meshstrata/controller/internal/stage3"
 	"github.com/nicccce/meshstrata/internal/domain"
 )
@@ -20,6 +18,8 @@ type dnsConfig struct {
 	UseSystemHosts bool                `json:"use-system-hosts"`
 	UseHosts       bool                `json:"use-hosts"`
 	PreferH3       bool                `json:"prefer-h3"`
+	FakeIPRange    string              `json:"fake-ip-range,omitempty"`
+	Direct         []string            `json:"direct-nameserver,omitempty"`
 	FakeIPFilter   []string            `json:"fake-ip-filter"`
 	Bootstrap      []string            `json:"default-nameserver"`
 	ProxyServers   []string            `json:"proxy-server-nameserver"`
@@ -34,80 +34,25 @@ type inlineProvider struct {
 	Payload  []string `json:"payload"`
 }
 
-var fakeIP = netip.MustParsePrefix("198.18.0.0/15")
-
-func dnsIP(ip netip.Addr) bool {
-	return ip.Zone() == "" && !ip.Is4In6() && ip.IsGlobalUnicast() && !fakeIP.Contains(ip)
-}
-
-func numeric(s string) bool {
-	a, err := netip.ParseAddr(s)
-	return err == nil && a.Is4() && a.String() == s && dnsIP(a)
-}
-
-func safeToken(s string) bool {
-	return s != "" && !strings.ContainsFunc(s, func(c rune) bool {
-		return !(c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '-' || c == '_' || c == '.')
-	})
-}
-
-func doh(s string) bool {
-	if len(s) > 192 || !strings.HasPrefix(s, "https://") || strings.ContainsAny(s, "?#%\\ \t\r\n") {
-		return false
-	}
-	u, err := url.Parse(s)
-	if err != nil || u.User != nil || !numeric(u.Hostname()) || u.Path == "" || u.Path[0] != '/' {
-		return false
-	}
-	for _, component := range strings.Split(u.Path[1:], "/") {
-		if !safeToken(component) || component == "." || component == ".." {
-			return false
-		}
-	}
-	if u.Port() == "" {
-		return u.Host == u.Hostname()
-	}
-	n, err := strconv.ParseUint(u.Port(), 10, 16)
-	return err == nil && n > 0 && u.Host == u.Hostname()+":"+strconv.FormatUint(n, 10)
-}
-
-func validateServers(servers []string, valid func(string) bool) bool {
-	if len(servers) == 0 || len(servers) > 8 {
-		return false
-	}
-	seen := map[string]bool{}
-	for _, s := range servers {
-		if seen[s] || !valid(s) {
-			return false
-		}
-		seen[s] = true
-	}
-	return true
-}
-
-type selector struct {
-	target string
-	rule   stage3.RuleLine
-}
-
 func (p *plan) compileRules(s stage3.ClientSnapshot) error {
 	noRule := stage3.RuleLine{}
 	prefs := s.Preferences
 	in := prefs.DNS
-	if !validateServers(in.Bootstrap, numeric) {
-		return p.block(dnsPath+"/bootstrap", noRule, domain.InvalidArgument)
-	}
-	if !validateServers(in.ProxyServers, func(s string) bool { return numeric(s) || doh(s) }) {
-		return p.block(dnsPath+"/proxy_servers", noRule, domain.InvalidArgument)
-	}
-	if !validateServers(in.Business, doh) {
-		return p.block(dnsPath+"/business", noRule, domain.InvalidArgument)
+	if field := clientdns.InvalidField(in); field != "" {
+		return p.block(dnsPath+"/"+field, noRule, domain.InvalidArgument)
 	}
 	p.dns = dnsConfig{Enable: true, EnhancedMode: "fake-ip",
 		Bootstrap: append([]string(nil), in.Bootstrap...), FakeIPFilter: []string{}, Fallback: []string{},
 		Policy: map[string][]string{}}
+	if clientDefaults(prefs) {
+		p.dns.UseHosts = true
+		p.dns.FakeIPRange = "198.18.0.1/16"
+		p.dns.FakeIPFilter = []string{"+.lan", "+.local", "+.localhost", "+.test", "localhost.ptlogin2.qq.com",
+			"+.stun.*.*", "+.stun.*.*.*", "+.stun.*.*.*.*", "*.srv.nintendo.net", "+.stun.playstation.net",
+			"xbox.*.*.microsoft.com", "*.*.xboxlive.com", "+.msftncsi.com", "+.msftconnecttest.com"}
+	}
 	for _, server := range in.ProxyServers {
-		if numeric(server) {
+		if clientdns.Numeric(server) {
 			server = "udp://" + server
 		}
 		p.dns.ProxyServers = append(p.dns.ProxyServers, server+"#DIRECT")
@@ -118,131 +63,103 @@ func (p *plan) compileRules(s stage3.ClientSnapshot) error {
 		setDomains[set.Pin.ID] = set.Spec.Domains
 	}
 	if !prefs.BusinessUDP {
-		p.rules = append(p.rules, "NETWORK,udp,REJECT")
+		p.preview.Rules = append(p.preview.Rules, "NETWORK,udp,REJECT")
 	}
-	var exact, suffix, keyword, setTargets = map[string]selector{}, map[string]selector{}, map[string]selector{}, map[string]selector{}
 	mapped := map[string][]string{}
-	domainTargets := map[string]bool{}
-	var keywordTarget string
 	upstreams := func(target string) []string {
 		if a, ok := mapped[target]; ok {
 			return a
 		}
-		a := make([]string, len(in.Business))
-		for i, server := range in.Business {
+		servers := in.Business
+		if target == "DIRECT" && len(in.Direct) > 0 {
+			servers = in.Direct
+		}
+		a := make([]string, len(servers))
+		for i, server := range servers {
 			a[i] = server + "#" + target
 		}
 		mapped[target] = a
 		return a
 	}
-	add := func(m map[string]selector, key string, sel selector) error {
-		if old, ok := m[key]; ok && old.target != sel.target {
-			return p.block("/profile/rules", sel.rule, dnsConflict)
-		}
-		m[key] = sel
-		return nil
+	if len(in.Direct) > 0 {
+		p.dns.Direct = upstreams("DIRECT")
 	}
-	for _, r := range s.Profile.Spec.Rules {
+	// Mihomo's DNS trie uses the most specific match. When domain rules
+	// have different destinations, ordered providers preserve the traffic
+	// rules' first-match semantics, including keywords and pinned sets.
+	ordered := needsOrderedDNS(s.Profile.Spec.Rules)
+	sets := map[string]string{}
+	var lastTarget, lastProvider string
+	for i, r := range s.Profile.Spec.Rules {
 		t, ok := p.target(r.Target)
 		if !ok {
 			return p.block("/profile/rules", r, domain.NotFound)
 		}
-		if r.Kind == "IP-CIDR" || r.Kind == "IP-CIDR6" {
-			// An IP-only predicate cannot pick a DNS egress. Eager resolution
-			// here would additionally change the point of resolution for TCP.
-			p.issue("/profile/rules", r, dnsNotInferred)
-			if !r.NoResolve || prefs.BusinessUDP {
-				return p.block("/profile/rules", r, domain.NotImplemented)
-			}
-			p.rules = append(p.rules, r.Kind+","+r.Value+","+t+",no-resolve")
-			continue
-		}
-		// Domain/MATCH business DNS never gets a direct resolver. REJECT
-		// can deliberately block a DoH dial. An explicit route must be a
-		// representable DNS dialer name, never an interface/options string.
-		if t == "DIRECT" || !safeToken(t) {
-			return p.block("/profile/rules", r, domain.NotImplemented)
-		}
-		if r.Kind == "MATCH" {
-			p.dns.Business = upstreams(t)
-			p.rules = append(p.rules, "MATCH,"+t)
-			continue
-		}
-		domainTargets[t] = true
-		sel := selector{t, r}
+		line := r.Kind + "," + r.Value + "," + t
 		switch r.Kind {
-		case "DOMAIN":
-			if err := add(exact, r.Value, sel); err != nil {
-				return err
+		case "IP-CIDR", "IP-CIDR6", "GEOIP", "DST-PORT", "SRC-PORT", "NETWORK":
+			// These predicates apply to connections. They cannot select a
+			// resolver before the address, port or protocol is known.
+			p.issue("/profile/rules", r, dnsNotInferred)
+			if r.NoResolve {
+				line += ",no-resolve"
 			}
-			p.dns.Policy[r.Value] = upstreams(t)
-		case "DOMAIN-SUFFIX":
-			if err := add(suffix, r.Value, sel); err != nil {
-				return err
-			}
-			p.dns.Policy["+."+r.Value] = upstreams(t)
-		case "DOMAIN-KEYWORD":
-			if keywordTarget != "" && keywordTarget != t {
-				return p.block("/profile/rules", r, dnsConflict)
-			}
-			keywordTarget = t
-			if _, seen := keyword[r.Value]; !seen {
-				name := "b07_keyword_" + strconv.Itoa(r.Line)
-				keyword[r.Value] = sel
-				p.extras[name] = inlineProvider{"inline", "classical", []string{"DOMAIN-KEYWORD," + r.Value}}
-				p.dns.Policy["rule-set:"+name] = upstreams(t)
-			}
+		case "MATCH":
+			p.dns.Business = upstreams(t)
+			line = "MATCH," + t
 		case "RULE-SET":
-			name := "b07_set_" + r.Value
-			if old, seen := setTargets[name]; seen {
-				if old.target != t {
-					return p.block("/profile/rules", r, dnsConflict)
+			name, seen := sets[r.Value]
+			if !seen {
+				name = "b07_set_" + r.Value
+				if ordered {
+					name = dnsProvider(i)
 				}
-			} else {
-				setTargets[name] = sel
-				domains := setDomains[r.DomainSet.ID]
-				for _, d := range domains {
-					if err := add(exact, d, sel); err != nil {
-						return err
-					}
-				}
-				p.extras[name] = inlineProvider{"inline", "domain", append([]string(nil), domains...)}
+				sets[r.Value] = name
+				p.extras[name] = inlineProvider{"inline", "domain", append([]string(nil), setDomains[r.DomainSet.ID]...)}
 				p.dns.Policy["rule-set:"+name] = upstreams(t)
+				lastProvider = ""
 			}
-			p.rules = append(p.rules, "RULE-SET,"+name+","+t)
-			continue
-		}
-		p.rules = append(p.rules, r.Kind+","+r.Value+","+t)
-	}
-	// The kernel combines trie entries and matcher providers with different
-	// precedence. Only emit overlapping predicates when they agree on target.
-	// Keyword overlap across heterogeneous domains is conservatively rejected.
-	if keywordTarget != "" && len(domainTargets) > 1 {
-		for _, r := range s.Profile.Spec.Rules {
-			if r.Kind == "DOMAIN-KEYWORD" {
-				return p.block("/profile/rules", r, dnsConflict)
+			line = "RULE-SET," + name + "," + t
+		case "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "GEOSITE":
+			key, behavior := r.Value, "domain"
+			if r.Kind == "DOMAIN-SUFFIX" {
+				key = "+." + key
+			} else if r.Kind == "DOMAIN-KEYWORD" || r.Kind == "GEOSITE" {
+				key, behavior = r.Kind+","+r.Value, "classical"
 			}
-		}
-	}
-	var conflictAt stage3.RuleLine
-	for _, selectors := range []map[string]selector{exact, suffix} {
-		for name, selected := range selectors {
-			for d := name; d != ""; {
-				if other, ok := suffix[d]; ok && other.target != selected.target {
-					r := selected.rule
-					if other.rule.Line > r.Line {
-						r = other.rule
-					}
-					if conflictAt.Line == 0 || r.Line < conflictAt.Line {
-						conflictAt = r
-					}
+			if !ordered && behavior == "domain" {
+				p.dns.Policy[key] = upstreams(t)
+			} else {
+				// Batch adjacent predicates without reordering across targets.
+				if lastTarget != t || p.extras[lastProvider].Behavior != behavior {
+					lastProvider, lastTarget = dnsProvider(i), t
+					p.extras[lastProvider] = inlineProvider{Type: "inline", Behavior: behavior}
+					p.dns.Policy["rule-set:"+lastProvider] = upstreams(t)
 				}
-				_, d, _ = strings.Cut(d, ".")
+				provider := p.extras[lastProvider]
+				provider.Payload = append(provider.Payload, key)
+				p.extras[lastProvider] = provider
 			}
 		}
-	}
-	if conflictAt.Line > 0 {
-		return p.block("/profile/rules", conflictAt, dnsConflict)
+		p.preview.Rules = append(p.preview.Rules, line)
 	}
 	return nil
+}
+
+// encoding/json orders map keys lexically. Keep policy keys in source order
+// even when there are more than ten providers.
+func dnsProvider(index int) string { return fmt.Sprintf("b07_dns_%05d", index) }
+
+func needsOrderedDNS(rules []stage3.RuleLine) bool {
+	var first stage3.RuleTarget
+	for _, r := range rules {
+		switch r.Kind {
+		case "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "GEOSITE", "RULE-SET":
+			if first != (stage3.RuleTarget{}) && r.Target != first {
+				return true
+			}
+			first = r.Target
+		}
+	}
+	return false
 }

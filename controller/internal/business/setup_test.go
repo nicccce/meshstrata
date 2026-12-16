@@ -32,7 +32,7 @@ func TestSetupPlanReportApplyCASExpiryAndSafeDTO(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	choices := control.SetupChoices{Protocol: domain.VLESS, ListenAddress: "127.0.0.1", PoolFirst: 19000, PoolLast: 19002, AdvertiseHost: "127.0.0.1", RealityDestination: "127.0.0.1:19443", ServerNames: []string{"test.local"}, DNS: control.SetupDNS{Bootstrap: []string{"127.0.0.1"}, Resolvers: []string{"127.0.0.1"}}, Canary: control.SetupCanary{Host: "127.0.0.1", Port: 19444}, AllowedNextNodes: []domain.ID{}}
+	choices := control.SetupChoices{Protocol: domain.VLESS, ListenAddress: "127.0.0.1", PoolFirst: 19000, PoolLast: 19002, AdvertiseHost: "127.0.0.1", RealityDestination: "127.0.0.1:19443", ServerNames: []string{"test.local"}, DNS: control.SetupDNS{Bootstrap: []string{"127.0.0.1"}, Resolvers: []string{"127.0.0.1"}}, Canary: control.SetupCanary{Host: "127.0.0.1", Port: 19444}, AllowedNextNodes: []domain.ID{other}}
 	s.SetupProbes = []netip.AddrPort{netip.MustParseAddrPort("127.0.0.1:19444")}
 	path := "/api/v1/nodes/" + string(node)
 	request(t, h, "GET", path+"/setup", nil, 200)
@@ -180,6 +180,9 @@ func TestSetupPlanReportApplyCASExpiryAndSafeDTO(t *testing.T) {
 	checkStatus("observing", 4)
 	recordInventory(4, now.Add(time.Minute))
 	ready := checkStatus("ready", 4)
+	if len(ready.Prepared.AllowedNextNodes) != 1 || ready.Prepared.AllowedNextNodes[0] != other {
+		t.Fatal("missing approved relay destination")
+	}
 	if ready.Prepared.Hop.NodeRevision != 4 || ready.Prepared.Preparation.PreparedRevision != 2 || ready.Prepared.Hop.Socket != socks[0].Pin || ready.Prepared.Hop.DNS != dns.Pin || ready.ExpiresAt == nil || ready.ExpiresAt.After(now) {
 		t.Fatalf("release changed prepared pins or install deadline: %+v", ready)
 	}

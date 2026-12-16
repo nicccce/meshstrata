@@ -265,7 +265,7 @@ func TestGenerationRejectsInvalidOrForeignBinding(t *testing.T) {
 
 func TestDNSLimitationsAndOutputBound(t *testing.T) {
 	b, _ := NewBuilder(stage3.ClientOptions{})
-	in, _, exit := input(t)
+	in, _, _ := input(t)
 	in.Snapshot.Preferences.Mode = "system_proxy"
 	in.Snapshot.Entries[0].Sync = "pending"
 	p, err := b.Preview(in.Snapshot)
@@ -277,19 +277,10 @@ func TestDNSLimitationsAndOutputBound(t *testing.T) {
 	if err != nil || decoded(t, got)["mixed-port"] != float64(7890) || decoded(t, got)["tun"].(fields)["enable"] != false {
 		t.Fatal("system proxy did not use restricted local ingress")
 	}
-	for _, source := range []string{
-		"DOMAIN-SUFFIX,example.net," + exit + "\nDOMAIN,www.example.net,All-Proxies\nMATCH,All-Proxies",
-		"DOMAIN,www.example.net," + exit + "\nDOMAIN,www.example.net,All-Proxies\nMATCH,All-Proxies",
-		"DOMAIN-KEYWORD,net," + exit + "\nDOMAIN-SUFFIX,example.net,All-Proxies\nMATCH,All-Proxies",
-		"IP-CIDR,203.0.113.0/24,REJECT\nMATCH,All-Proxies",
-		"MATCH,DIRECT",
-		"MATCH," + string(id("route", 42)),
-	} {
-		profile(t, &in, source)
-		preview, err := b.Preview(in.Snapshot)
-		if err == nil || len(preview.Issues) < 2 || preview.Issues[len(preview.Issues)-1].Line == 0 {
-			t.Fatal("unrepresentable policy did not return a located issue")
-		}
+	profile(t, &in, "MATCH,"+string(id("route", 42)))
+	preview, err := b.Preview(in.Snapshot)
+	if err == nil || len(preview.Issues) < 2 || preview.Issues[len(preview.Issues)-1].Line != 1 {
+		t.Fatal("foreign route did not return a located issue")
 	}
 	var src strings.Builder
 	for i := range 2000 {
@@ -309,7 +300,8 @@ func TestDNSLimitationsAndOutputBound(t *testing.T) {
 	}
 }
 
-func TestPinnedMihomoOfflineSyntax(t *testing.T) {
+func pinnedMihomo(t *testing.T) string {
+	t.Helper()
 	binary := os.Getenv("B07_MIHOMO_BINARY")
 	if binary == "" {
 		t.Skip("requires the cached B03-locked binary")
@@ -322,6 +314,11 @@ func TestPinnedMihomoOfflineSyntax(t *testing.T) {
 	if hex.EncodeToString(digest[:]) != mihomo.LinuxAMD64SHA256 {
 		t.Fatal("cached kernel hash does not match B03 lock")
 	}
+	return binary
+}
+
+func TestPinnedMihomoOfflineSyntax(t *testing.T) {
+	binary := pinnedMihomo(t)
 	in, _, _ := input(t)
 	for i := range in.Snapshot.Entries {
 		e := &in.Snapshot.Entries[i]
@@ -407,4 +404,170 @@ func TestTwoPoliciesAtOneTerminalUseSeparateExitGroups(t *testing.T) {
 		!reflect.DeepEqual(f["dns"].(fields)["nameserver"], []any{"https://1.0.0.1/dns-query#REJECT"}) {
 		t.Fatal("custom and default exits mixed, or explicit reject fallback lost")
 	}
+}
+
+func TestDirectAndProxyRules(t *testing.T) {
+	b, _ := NewBuilder(stage3.ClientOptions{})
+	in, set, _ := input(t)
+	const resolver = "https://1.0.0.1/dns-query#"
+	for _, tc := range []struct {
+		source string
+		rules  []string
+		dns    string
+		policy map[string]string
+	}{
+		{"MATCH,DIRECT", []string{"MATCH,DIRECT"}, "DIRECT", nil},
+		{"DOMAIN-SUFFIX,cn,DIRECT\nIP-CIDR,10.0.0.0/8,DIRECT,no-resolve\nMATCH,PROXY",
+			[]string{"DOMAIN-SUFFIX,cn,DIRECT", "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve", "MATCH,All-Proxies"},
+			"All-Proxies", map[string]string{"+.cn": "DIRECT"}},
+		{"DOMAIN,app.test,PROXY\nIP-CIDR,192.0.2.0/24,PROXY\nMATCH,DIRECT",
+			[]string{"DOMAIN,app.test,All-Proxies", "IP-CIDR,192.0.2.0/24,All-Proxies", "MATCH,DIRECT"},
+			"DIRECT", map[string]string{"app.test": "All-Proxies"}},
+		{"GEOSITE,CN,DIRECT\nGEOIP,CN,DIRECT\nDST-PORT,1234,REJECT\nMATCH,PROXY",
+			[]string{"GEOSITE,cn,DIRECT", "GEOIP,CN,DIRECT", "DST-PORT,1234,REJECT", "MATCH,All-Proxies"},
+			"All-Proxies", map[string]string{"rule-set:b07_dns_00000": "DIRECT"}},
+	} {
+		profile(t, &in, tc.source)
+		got, err := b.BuildFull(in)
+		if err != nil {
+			t.Fatal(tc.source, err)
+		}
+		preview, err := b.Preview(in.Snapshot)
+		want := append([]string{"NETWORK,udp,REJECT"}, tc.rules...)
+		if err != nil || !reflect.DeepEqual(preview.Rules, want) {
+			t.Fatalf("preview = %+v %v", preview, err)
+		}
+		var cfg struct {
+			Rules []string
+			DNS   dnsConfig
+			Mode  string
+		}
+		if err := json.Unmarshal(got, &cfg); err != nil {
+			t.Fatal(err)
+		}
+		if cfg.Mode != "rule" || !reflect.DeepEqual(cfg.Rules, want) || !reflect.DeepEqual(cfg.DNS.Business, []string{resolver + tc.dns}) || len(cfg.DNS.Policy) != len(tc.policy) || len(cfg.DNS.Fallback) != 0 {
+			t.Fatalf("bad rule or DNS output for %q: %+v", tc.source, cfg)
+		}
+		for key, target := range tc.policy {
+			if !reflect.DeepEqual(cfg.DNS.Policy[key], []string{resolver + target}) {
+				t.Fatalf("bad DNS for %s", key)
+			}
+		}
+	}
+	profile(t, &in, "DOMAIN,app.example,PROXY\nDOMAIN-SUFFIX,example,DIRECT\nDOMAIN-KEYWORD,app,REJECT\nRULE-SET,"+string(set.Pin.ID)+",DIRECT\nMATCH,PROXY", set)
+	full, err := b.BuildFull(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := decoded(t, full)
+	policy := f["dns"].(fields)["nameserver-policy"].(fields)
+	providers := f["rule-providers"].(fields)
+	for i, target := range []string{"All-Proxies", "DIRECT", "REJECT", "DIRECT"} {
+		name := dnsProvider(i)
+		if !reflect.DeepEqual(policy["rule-set:"+name], []any{resolver + target}) || providers[name] == nil {
+			t.Fatal("wrong DNS priority", policy)
+		}
+	}
+	if !reflect.DeepEqual(providers[dnsProvider(1)].(fields)["payload"], []any{"+.example"}) || f["rules"].([]any)[4] != "RULE-SET,"+dnsProvider(3)+",DIRECT" {
+		t.Fatal("domain or pinned set is not bound to its ordered provider")
+	}
+	in.Snapshot.Preferences.AllRoutesGroup = false
+	if out, err := b.BuildFull(in); out != nil || err == nil {
+		t.Fatal("PROXY with no group must not silently go direct")
+	}
+}
+
+func TestAutomaticClientGroupsAndSplitDNS(t *testing.T) {
+	in, _, _ := input(t)
+	prefs := &in.Snapshot.Preferences
+	prefs.Mode, prefs.GroupByExit, prefs.AutoSelect = "system_proxy", false, true
+	prefs.DNS = stage3.ClientDNS{
+		Bootstrap: []string{"223.5.5.5", "119.29.29.29"}, ProxyServers: []string{"223.5.5.5"},
+		Direct: []string{"https://dns.alidns.com/dns-query", "tls://dot.pub:853"}, Business: []string{"https://dns.cloudflare.com/dns-query"},
+	}
+	for i, label := range []string{"香港1", "香港1", "DIRECT", "自动选择"} {
+		in.Snapshot.Entries[i].Name = label
+	}
+	profile(t, &in, "DOMAIN-SUFFIX,googleapis.cn,PROXY\nDOMAIN-SUFFIX,cn,DIRECT\nDOMAIN-KEYWORD,adservice,REJECT\nMATCH,PROXY")
+	b, _ := NewBuilder(stage3.ClientOptions{})
+	preview, err := b.Preview(in.Snapshot)
+	if err != nil || len(preview.ClientGroups) != 3 {
+		t.Fatal("missing preview groups", err)
+	}
+	full, err := b.BuildFull(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg struct {
+		Groups  []group `json:"proxy-groups"`
+		Proxies []struct{ Name string }
+		DNS     dnsConfig
+	}
+	if err = json.Unmarshal(full, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	if len(cfg.Groups) != 3 || len(cfg.Proxies) != 4 {
+		t.Fatal("incorrect group or proxy count")
+	}
+	var names []string
+	seen := map[string]bool{"DIRECT": true, automatic: true, failover: true, stage3.AllProxies: true}
+	for _, proxy := range cfg.Proxies {
+		if seen[proxy.Name] {
+			t.Fatal("duplicate or reserved name", proxy.Name)
+		}
+		names = append(names, proxy.Name)
+		seen[proxy.Name] = true
+	}
+	main, auto, backup := cfg.Groups[0], cfg.Groups[1], cfg.Groups[2]
+	if names[0] != "香港1" || main.Type != "select" || main.DefaultSelected != automatic || !reflect.DeepEqual(main.Proxies, append([]string{automatic, failover, "DIRECT"}, names...)) ||
+		auto.Type != "url-test" || backup.Type != "fallback" || auto.Tolerance != 50 || auto.Interval != 300 || backup.Interval != 300 ||
+		!reflect.DeepEqual(auto.Proxies, names) || !reflect.DeepEqual(backup.Proxies, names) ||
+		!reflect.DeepEqual(preview.ClientGroups[0].Proxies, main.Proxies) {
+		t.Fatal("unexpected default or group members")
+	}
+	d := cfg.DNS
+	if !reflect.DeepEqual(d.Business, []string{"https://dns.cloudflare.com/dns-query#All-Proxies"}) ||
+		!reflect.DeepEqual(d.Direct, []string{"https://dns.alidns.com/dns-query#DIRECT", "tls://dot.pub:853#DIRECT"}) ||
+		!reflect.DeepEqual(d.Policy["rule-set:"+dnsProvider(0)], d.Business) || !reflect.DeepEqual(d.Policy["rule-set:"+dnsProvider(1)], d.Direct) ||
+		len(d.FakeIPFilter) == 0 || len(d.Fallback) != 0 {
+		t.Fatal("unexpected resolver mapping")
+	}
+	t.Run("manual", func(t *testing.T) {
+		manual := in
+		manual.Snapshot.Preferences.AutoSelect = false
+		data, err := b.BuildFull(manual)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var result struct {
+			Groups []group `json:"proxy-groups"`
+			DNS    dnsConfig
+		}
+		if err := json.Unmarshal(data, &result); err != nil {
+			t.Fatal(err)
+		}
+		if len(result.Groups) != 1 || result.Groups[0].DefaultSelected != names[0] ||
+			!reflect.DeepEqual(result.Groups[0].Proxies, append(names, "DIRECT")) || !reflect.DeepEqual(result.DNS, d) {
+			t.Fatal("manual selection changed route labels, DIRECT or DNS")
+		}
+	})
+	for _, invalid := range []string{"tls://dot.pub:0", "https://1.1.1.1/dns-query#DIRECT", "https://user@doh.pub/query", "https://127.0.0.1/query", "https://bogus..host/query"} {
+		prefs.DNS.Direct = []string{invalid}
+		if _, err = b.Preview(in.Snapshot); err == nil {
+			t.Fatal("accepted invalid direct resolver", invalid)
+		}
+	}
+	t.Run("native", func(t *testing.T) {
+		binary := pinnedMihomo(t)
+		dir := t.TempDir()
+		path := filepath.Join(dir, "config.yaml")
+		if err := os.WriteFile(path, full, 0600); err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
+		defer cancel()
+		if err := exec.CommandContext(ctx, binary, "-t", "-d", dir, "-f", path).Run(); err != nil {
+			t.Fatal("Mihomo rejected automatic groups", err)
+		}
+	})
 }

@@ -67,10 +67,13 @@ func controllerRecoveryFixture(t *testing.T, schema int) (Options, *node.Package
 	exec("PRAGMA foreign_keys=OFF")
 	exec("CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY)")
 	files, _ := filepath.Glob("../storage/migrations/*.sql")
-	if len(files) != 15 {
-		t.Fatal("schema fixture requires exactly current 001–015")
+	if len(files) < schema {
+		t.Fatal("missing migrations for historical fixture")
 	}
 	for i, path := range files[:schema] {
+		if !strings.HasPrefix(filepath.Base(path), fmt.Sprintf("%03d_", i+1)) {
+			t.Fatal("migration gap in fixture", path)
+		}
 		raw, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)

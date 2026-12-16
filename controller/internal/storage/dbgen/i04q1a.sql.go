@@ -52,6 +52,18 @@ func (q *Queries) SetupInterfaces(ctx context.Context, nodeID string) ([]I03Node
 	return items, nil
 }
 
+const setupLastAppliedPlan = `-- name: SetupLastAppliedPlan :one
+SELECT p.plan FROM i04_setup_plans p JOIN i04_setup_applied a ON a.plan_id=p.id
+WHERE p.node_id=? ORDER BY a.node_revision DESC LIMIT 1
+`
+
+func (q *Queries) SetupLastAppliedPlan(ctx context.Context, nodeID string) ([]byte, error) {
+	row := q.db.QueryRowContext(ctx, setupLastAppliedPlan, nodeID)
+	var plan []byte
+	err := row.Scan(&plan)
+	return plan, err
+}
+
 const setupLatestDNSRevision = `-- name: SetupLatestDNSRevision :one
 SELECT CAST(coalesce(max(revision),0) AS INTEGER) AS revision FROM node_dns_revisions WHERE node_id=?
 `

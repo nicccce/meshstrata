@@ -2,7 +2,7 @@
 import { computed, h, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NInput, useDialog, useMessage } from 'naive-ui'
+import { NAlert, NButton, NInput, NRadio, NRadioGroup, NSelect, NSpace, useDialog, useMessage } from 'naive-ui'
 import { pageLocation, entityLocation } from '../../../app/router'
 import { resetEpoch, useWorkspace } from '../../../demo/workspace'
 import { useDraft } from '../../../composables/useDraft'
@@ -11,6 +11,8 @@ import { useFormat } from '../../../composables/useFormat'
 import type { Draft, Node } from '../../../domain'
 import { automaticLocation, enrollmentSteps, environments, newNodeForm, protocolDefaults, validAccessAddress, type EnrollmentStep } from '../node-model'
 import { enrollmentCommand } from '../enrollment-command'
+import HelpTip from '../../../components/HelpTip.vue'
+import SetupProgress from './SetupProgress.vue'
 
 const props = defineProps<{ draftId: string }>()
 const { t } = useI18n()
@@ -54,6 +56,7 @@ const busy = computed(() => waiting.value || task.state.value === 'running')
 let waitGeneration = 0
 const finishing = ref(false)
 const showValidation = ref(false)
+const advanced = ref(false)
 const statusMessage = ref('')
 const copyFeedback = ref('')
 const relay = computed(() => workspace.nodes.find(node => node.id === workspace.settings.relayNodeId))
@@ -79,7 +82,10 @@ const validation = computed(() => {
   return issues
 })
 function fieldError(field: string) { return showValidation.value ? validation.value.find(issue => issue.field === field) : undefined }
-function focusField(field: string) { document.getElementById(field)?.focus() }
+function focusField(field: string) {
+  if (field === 'enroll-country') advanced.value = true
+  requestAnimationFrame(() => document.getElementById(field)?.focus())
+}
 
 const tokenKey = `${props.draftId}:node-enrollment`
 const token = computed(() => sessionSecrets.get(tokenKey) ?? '')
@@ -96,6 +102,7 @@ const checkNames = ['registration', 'identity', 'versions', 'location'] as const
 const verified = computed(() => checkNames.every(key => checks.value[key] === 'success'))
 const hasFailure = computed(() => checkNames.some(key => checks.value[key] === 'failed'))
 const outcome = ref<'success' | 'failure' | 'expired'>(workspace.scenario === 'error' || workspace.scenario === 'offline' ? 'failure' : workspace.scenario === 'stale' ? 'expired' : 'success')
+const outcomeOptions = computed(() => [{ value: 'success', label: tr('wizard.outcomeSuccess') }, { value: 'failure', label: tr('wizard.outcomeFailure') }, { value: 'expired', label: tr('wizard.outcomeExpired') }])
 function clearToken() { sessionSecrets.delete(tokenKey); expiresAt.value = '' }
 function stopWaiting() { waitGeneration++; waiting.value = false; task.cancel() }
 function resetChecks() { checks.value = { registration: 'pending', identity: 'pending', versions: 'pending', location: 'pending' } }
@@ -235,33 +242,49 @@ async function finish() {
 
 <template>
   <div class="enrollment">
-    <nav class="steps" :aria-label="tr('wizard.summary')">
-      <NButton v-for="(item, index) in enrollmentSteps" :key="item" :type="step === item ? 'primary' : 'default'" :aria-current="step === item ? 'step' : undefined" :disabled="busy || finishing" @click="item === 'verify' ? beginWaiting() : goStep(item)"><span class="step-number">{{ index + 1 }}</span>{{ tr(`wizard.${item}`) }}</NButton>
-    </nav>
+    <div class="panel wizard-progress">
+      <SetupProgress :label="tr('live.progress')" :steps="['create','configure','execute','review'].map(item => tr(`live.steps.${item}`))"
+        :current="step === 'basics' ? 0 : step === 'install' ? commandReady ? 2 : 1 : 3" :complete="verified" />
+    </div>
     <div class="wizard-layout">
       <form class="wizard-main" @submit.prevent="continueStep">
         <NAlert v-if="showValidation && validation.length" type="error" :show-icon="false" class="notice" :title="tr('wizard.validationTitle')">
           <ul class="validation-list"><li v-for="issue in validation" :key="issue.key"><button type="button" class="text-button" @click="focusField(issue.field)">{{ tr(`wizard.${issue.key}`) }}</button></li></ul>
         </NAlert>
         <section v-if="step === 'basics'" class="panel">
-          <h2>{{ tr('wizard.step', { number: 1, name: tr('wizard.basics') }) }}</h2>
-          <div class="field"><label for="enroll-name">{{ tr('wizard.name') }}</label><NInput v-model:value="draft.name" :maxlength="100" :placeholder="tr('wizard.namePlaceholder')" :status="fieldError('enroll-name') ? 'error' : undefined" :input-props="{ id: 'enroll-name', 'aria-required': true, 'aria-invalid': !!fieldError('enroll-name'), 'aria-describedby': 'name-error' }" /><p v-if="fieldError('enroll-name')" id="name-error" class="field-error">{{ tr(`wizard.${fieldError('enroll-name')!.key}`) }}</p></div>
-          <fieldset class="mode-options"><legend>{{ tr('list.mode') }}</legend><label v-for="item in (['direct', 'reverse'] as const)" :key="item" :class="{ chosen: form.mode === item }"><input v-model="form.mode" type="radio" :value="item" name="connection-mode" />{{ tr(`mode.${item}`) }}</label></fieldset>
-          <div v-if="form.mode === 'direct'" class="field"><label for="enroll-address">{{ tr('wizard.address') }}</label><NInput v-model:value="form.address" :maxlength="253" :placeholder="tr('wizard.addressPlaceholder')" :status="fieldError('enroll-address') ? 'error' : undefined" :input-props="{ id: 'enroll-address', 'aria-required': true, 'aria-invalid': !!fieldError('enroll-address'), 'aria-describedby': 'address-help address-error', autocomplete: 'off' }" /><p id="address-help" class="help">{{ tr('wizard.addressHelp') }}</p><p v-if="fieldError('enroll-address')" id="address-error" class="field-error">{{ tr(`wizard.${fieldError('enroll-address')!.key}`) }}</p></div>
+          <h2>{{ tr('live.basics') }}</h2>
+          <div class="field"><div class="field-label"><label for="enroll-name">{{ tr('wizard.name') }}</label><HelpTip :text="tr('wizard.nameHelp')" /></div><NInput v-model:value="draft.name" :maxlength="100" :placeholder="tr('wizard.namePlaceholder')" :status="fieldError('enroll-name') ? 'error' : undefined" :input-props="{ id: 'enroll-name', 'aria-required': true, 'aria-invalid': !!fieldError('enroll-name'), 'aria-describedby': 'name-error' }" /><p v-if="fieldError('enroll-name')" id="name-error" class="field-error">{{ tr(`wizard.${fieldError('enroll-name')!.key}`) }}</p></div>
+          <div class="field">
+            <div id="enroll-mode-label" class="field-label">{{ tr('list.mode') }}</div>
+            <NRadioGroup v-model:value="form.mode" name="connection-mode" aria-labelledby="enroll-mode-label">
+              <NSpace><NRadio value="direct">{{ tr('mode.direct') }}</NRadio><NRadio value="reverse">{{ tr('mode.reverse') }}</NRadio></NSpace>
+            </NRadioGroup>
+          </div>
+          <div v-if="form.mode === 'direct'" class="field">
+            <div class="field-label"><label for="enroll-address">{{ tr('wizard.address') }}</label><HelpTip :text="tr('wizard.addressHelp')" /></div>
+            <NInput v-model:value="form.address" :maxlength="253" :placeholder="tr('wizard.addressPlaceholder')" :status="fieldError('enroll-address') ? 'error' : undefined" :input-props="{ id: 'enroll-address', 'aria-required': true, 'aria-invalid': !!fieldError('enroll-address'), 'aria-describedby': fieldError('enroll-address') ? 'address-error' : undefined, autocomplete: 'off' }" />
+            <p v-if="fieldError('enroll-address')" id="address-error" class="field-error">{{ tr(`wizard.${fieldError('enroll-address')!.key}`) }}</p>
+          </div>
           <div v-else id="enroll-relay" class="relay-card" tabindex="-1">
             <h3>{{ tr('wizard.relayTitle') }}</h3><p>{{ tr('wizard.reverseHelp') }}</p>
             <RouterLink v-if="relay" :to="entityLocation('node', relay.id)">{{ relay.name }}</RouterLink><strong v-else>{{ tr('wizard.relayMissing') }}</strong>
             <ul class="relay-conditions"><li v-for="condition in relayConditions" :key="condition.key"><span>{{ tr(`wizard.${condition.key}`) }}</span><strong :class="{ 'field-error': !condition.passed }">{{ tr(`wizard.${condition.passed ? 'conditionPassed' : 'conditionFailed'}`) }}</strong></li></ul>
-            <p class="help">{{ tr('wizard.relayFixed') }}</p><p class="help">{{ tr('wizard.reverseLimits') }}</p><NButton v-if="!relayReady" @click="openRelaySettings">{{ tr('wizard.settings') }}</NButton>
+            <NButton v-if="!relayReady" @click="openRelaySettings">{{ tr('wizard.settings') }}</NButton>
           </div>
-          <div class="field"><label for="enroll-environment">{{ tr('list.environment') }}</label><select id="enroll-environment" v-model="form.environment"><option v-for="item in environments" :key="item" :value="item">{{ tr(`environment.${item}`) }}</option></select></div>
-          <div class="field-grid"><div class="field"><label for="enroll-country">{{ tr('wizard.country') }}</label><NInput v-model:value="form.location" :maxlength="80" :input-props="{ id: 'enroll-country', 'aria-describedby': 'manual-help' }" /></div><div class="field"><label for="enroll-city">{{ tr('wizard.city') }}</label><NInput v-model:value="form.city" :maxlength="80" :input-props="{ id: 'enroll-city', 'aria-describedby': 'manual-help' }" /></div></div>
-          <p id="manual-help" class="help">{{ tr('wizard.manualHelp') }}</p>
+          <details class="connection-details" :open="advanced" @toggle="advanced = ($event.target as HTMLDetailsElement).open">
+            <summary>{{ tr('wizard.optionalDetails') }}</summary>
+            <div class="field">
+              <div id="enroll-environment-label" class="field-label">{{ tr('list.environment') }}</div>
+              <NSelect v-model:value="form.environment" :options="environments.map(item => ({ label: tr(`environment.${item}`), value: item }))" aria-labelledby="enroll-environment-label" />
+            </div>
+            <div class="field-grid">
+              <div class="field"><div class="field-label"><label for="enroll-country">{{ tr('wizard.country') }}</label><HelpTip :text="tr('wizard.manualHelp')" /></div><NInput v-model:value="form.location" :maxlength="80" :input-props="{ id: 'enroll-country' }" /></div>
+              <div class="field"><label for="enroll-city">{{ tr('wizard.city') }}</label><NInput v-model:value="form.city" :maxlength="80" :input-props="{ id: 'enroll-city' }" /></div>
+            </div>
+          </details>
         </section>
         <section v-else-if="step === 'install'" class="panel install-panel">
           <h2>{{ tr('wizard.installTitle') }}</h2>
-          <p>{{ tr('wizard.installHelp') }}</p>
-          <ol class="install-instructions"><li>{{ tr('wizard.copyStep') }}</li><li>{{ tr('wizard.pasteStep') }}</li><li>{{ tr('wizard.waitStep') }}</li></ol>
           <NAlert type="info" :show-icon="false" class="notice">{{ tr('wizard.commandPreviewNotice') }}</NAlert>
           <div v-if="!commandReady" class="command-empty">
             <strong>{{ tr('wizard.commandEmpty') }}</strong><p>{{ tr(tokenExpired ? 'wizard.expired' : 'wizard.commandEmptyHelp') }}</p>
@@ -269,8 +292,7 @@ async function finish() {
           </div>
           <template v-else>
             <div class="command-heading"><label for="install-command">{{ tr('wizard.command') }}</label><span>{{ tr('wizard.validFor', { minutes: remainingMinutes }) }}</span></div>
-            <NInput :value="command" type="textarea" readonly class="command-input" :autosize="{ minRows: 5, maxRows: 12 }" :input-props="{ id: 'install-command', spellcheck: false, autocomplete: 'off', 'aria-describedby': 'command-help' }" />
-            <p id="command-help" class="help">{{ tr('wizard.commandHelp') }}</p>
+            <NInput :value="command" type="textarea" readonly class="command-input" :autosize="{ minRows: 5, maxRows: 12 }" :input-props="{ id: 'install-command', spellcheck: false, autocomplete: 'off' }" />
             <div class="actions command-actions"><NButton type="primary" @click="copyCommand">{{ tr('wizard.copyCommand') }}</NButton><NButton @click="selectCommand">{{ tr('wizard.selectCommand') }}</NButton><NButton @click="generateToken">{{ tr('wizard.regenerate') }}</NButton></div>
             <p class="manual-wait"><NButton text @click="beginWaiting">{{ tr('wizard.alreadyPasted') }} →</NButton></p>
           </template>
@@ -279,7 +301,7 @@ async function finish() {
             <div class="field"><label for="example-fingerprint">{{ tr('wizard.fingerprint') }}</label><NInput :value="'DEMO-NOT-A-TRUST-ANCHOR'" readonly :input-props="{ id: 'example-fingerprint' }" /></div>
             <div class="field"><label for="example-token">{{ tr('wizard.token') }}</label><NInput :value="token" readonly :placeholder="tr('wizard.tokenEmpty')" :input-props="{ id: 'example-token', autocomplete: 'off' }" /><p v-if="expiresAt" class="help">{{ tr('wizard.expires', { time: date(expiresAt) }) }}</p><p class="help">{{ tr('wizard.tokenHelp') }}</p></div>
           </details>
-          <details class="demo-options"><summary>{{ tr('wizard.demoOptions') }}</summary><div class="field"><label for="install-outcome">{{ tr('wizard.outcome') }}</label><select id="install-outcome" v-model="outcome"><option value="success">{{ tr('wizard.outcomeSuccess') }}</option><option value="failure">{{ tr('wizard.outcomeFailure') }}</option><option value="expired">{{ tr('wizard.outcomeExpired') }}</option></select></div></details>
+          <details class="demo-options"><summary>{{ tr('wizard.demoOptions') }}</summary><div class="field"><div id="install-outcome-label" class="field-label">{{ tr('wizard.outcome') }}</div><NSelect v-model:value="outcome" :options="outcomeOptions" aria-labelledby="install-outcome-label" /></div></details>
         </section>
         <section v-else class="panel waiting-panel">
           <div class="waiting-heading"><span class="waiting-symbol" :class="{ active: busy, failed: hasFailure || tokenExpired }" aria-hidden="true">{{ verified ? '✓' : busy ? '…' : '○' }}</span><div><h2>{{ tr(verified ? 'wizard.nodeOnline' : 'wizard.waitTitle') }}</h2><p>{{ tr(verified ? 'wizard.onlineHelp' : busy ? 'wizard.waitActive' : hasFailure ? 'wizard.waitFailed' : 'wizard.waitIdle') }}</p></div></div>
@@ -287,7 +309,7 @@ async function finish() {
           <NAlert v-if="!token && !tokenExpired && !verified" type="info" :show-icon="false" class="notice">{{ tr('wizard.tokenLost') }}</NAlert>
           <ol class="verification" aria-live="polite" :aria-busy="busy"><li v-for="key in checkNames" :key="key"><div><strong>{{ tr(`wizard.${key}`) }}</strong><small v-if="checks[key] === 'success' && key === 'versions'">{{ tr('wizard.metadata') }}</small><small v-if="checks[key] === 'success' && key === 'location'">{{ tr(`wizard.${form.location.trim() || form.city?.trim() ? 'manualPreserved' : 'autoApplied'}`) }}</small></div><span :class="['check-state', checks[key]]">{{ tr(`wizard.${checks[key]}`) }}</span></li></ol>
           <div class="actions"><NButton v-if="!verified && !tokenExpired && !busy" type="primary" :disabled="!commandReady" @click="simulateRegistration(hasFailure)">{{ tr(`wizard.${hasFailure ? 'retry' : 'register'}`) }}</NButton><NButton v-if="(!token || tokenExpired) && !verified" :disabled="busy" @click="regenerate">{{ tr('wizard.retryExpired') }}</NButton><NButton v-if="busy" @click="cancelSimulation">{{ tr('wizard.cancelTask') }}</NButton><NButton v-if="!busy && token" @click="goStep('install')">{{ tr('wizard.viewCommand') }}</NButton></div>
-          <details v-if="!verified" class="demo-options"><summary>{{ tr('wizard.demoOptions') }}</summary><div class="field"><label for="registration-outcome">{{ tr('wizard.outcome') }}</label><select id="registration-outcome" v-model="outcome" :disabled="busy"><option value="success">{{ tr('wizard.outcomeSuccess') }}</option><option value="failure">{{ tr('wizard.outcomeFailure') }}</option><option value="expired">{{ tr('wizard.outcomeExpired') }}</option></select></div></details>
+          <details v-if="!verified" class="demo-options"><summary>{{ tr('wizard.demoOptions') }}</summary><div class="field"><div id="registration-outcome-label" class="field-label">{{ tr('wizard.outcome') }}</div><NSelect v-model:value="outcome" :disabled="busy" :options="outcomeOptions" aria-labelledby="registration-outcome-label" /></div></details>
         </section>
         <p v-if="copyFeedback" role="status" class="help copy-feedback">{{ copyFeedback }}</p>
         <NAlert v-if="statusMessage" :type="verified ? 'success' : ['identityFailure', 'expired', 'tokenRequired', 'duplicateId'].includes(statusMessage) ? 'warning' : 'info'" :show-icon="false" class="notice" role="status">{{ tr(`wizard.${statusMessage}`) }}</NAlert>
@@ -299,32 +321,32 @@ async function finish() {
       <aside class="panel summary" :aria-label="tr('wizard.summary')">
         <h2>{{ tr('wizard.summary') }}</h2><dl><dt>{{ tr('wizard.name') }}</dt><dd>{{ draft.name.trim() || tr('list.untitled') }}</dd><dt>{{ tr('list.mode') }}</dt><dd>{{ tr(`mode.${form.mode}`) }}</dd><dt>{{ tr('wizard.address') }}</dt><dd>{{ form.mode === 'direct' ? form.address || tr('list.unknown') : tr('list.noAddress') }}</dd><dt v-if="form.mode === 'reverse'">{{ tr('wizard.relayTitle') }}</dt><dd v-if="form.mode === 'reverse'">{{ relay?.name || tr('wizard.relayMissing') }}</dd><dt>{{ tr('list.location') }}</dt><dd>{{ [form.location, form.city].filter(Boolean).join(' · ') || tr('wizard.locationAuto') }}</dd><dt>{{ tr('list.environment') }}</dt><dd>{{ tr(`environment.${form.environment || 'weak_regulation'}`) }}</dd></dl>
         <p class="draft-state" aria-live="polite">{{ tr(`wizard.${dirty ? 'unsaved' : 'clean'}`) }}</p><div class="draft-actions"><NButton :disabled="busy || finishing" @click="saveDraft">{{ tr('wizard.save') }}</NButton><NButton :disabled="!dirty || busy || finishing" @click="discardChanges">{{ tr('wizard.discard') }}</NButton></div>
-        <p v-if="form.mode === 'reverse'" class="help">{{ tr('wizard.reverseLimits') }}</p>
+
       </aside>
     </div>
   </div>
 </template>
 
 <style scoped>
-.install-instructions { padding-left: 20px; line-height: 1.9; color: var(--color-muted); margin: 20px 0; }
-.command-empty { padding: 28px 20px; border: 1px dashed var(--color-border); border-radius: 8px; background: #f7faf8; }
+.wizard-progress { padding: 20px 24px; }
+.field-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.field-label label { margin: 0; }
+.command-empty { padding: 28px 20px; border: 1px dashed var(--color-border); border-radius: 8px; background: #fbf8fc; }
 .command-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .command-heading label { font-weight: 600; margin: 0; }.command-heading span { font-size: 12px; color: var(--color-muted); }
 .command-input { margin-top: 12px; }.command-input :deep(textarea) { font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
 .connection-details, .demo-options { border-top: 1px solid var(--color-border); margin-top: 24px; }.connection-details .field:first-of-type, .demo-options .field { margin-top: 8px; }
 .manual-wait { margin: 20px 0 0; }.waiting-heading { display: flex; align-items: start; gap: 16px; }.waiting-heading h2 { margin: 0 0 8px; }.waiting-heading p { margin: 0; }
-.waiting-symbol { display: inline-flex; width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; background: #eaf3ed; color: #206553; font-size: 24px; }
-.waiting-symbol.active { border: 2px dashed #5b9478; }.waiting-symbol.failed { color: #a1372d; background: #fff0e9; }.check-state.running { color: #206553; border: 1px solid #5b9478; }
+.waiting-symbol { display: inline-flex; width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; background: #f6edf7; color: var(--color-primary); font-size: 24px; }
+.waiting-symbol.active { border: 2px dashed var(--color-primary); }.waiting-symbol.failed { color: #a1372d; background: #fff0e9; }.check-state.running { color: var(--color-primary); border: 1px solid var(--color-primary); }
 .enrollment, .wizard-layout, .wizard-main, .install-panel, .waiting-panel { min-width: 0; }.manual-wait :deep(.n-button__content) { white-space: normal; text-align: left; }
 .command-actions :deep(button), .manual-wait :deep(button), .waiting-panel .actions :deep(button) { min-height: 44px; }
-.steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:24px; }.steps :deep(button) { min-height:48px; }.step-number { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border:1px solid currentColor; border-radius:50%; margin-right:12px; }
 .wizard-layout { display:grid; grid-template-columns:minmax(0,880px) minmax(240px,300px); align-items:start; gap:24px; }.wizard-main { min-width:0; }.summary { position:sticky; top:24px; padding:24px; }.summary dd { margin-bottom:20px; font-family:inherit; }.summary dt { font-size:12px; }.summary h2 { font-size:16px; }
 .field { margin-top:24px; }.field-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }.help { font-size:12px; line-height:1.7; margin-top:8px; }.field-error { color:#a1372d; font-size:12px; line-height:1.6; }.notice { margin-bottom:24px; }.validation-list { padding-left:20px; margin:4px 0; }.validation-list button { text-align:left; padding:8px 0; }
-.mode-options { border:0; padding:0; display:flex; flex-wrap:wrap; gap:12px; margin:24px 0 0; }.mode-options legend { margin-bottom:8px; }.mode-options label { display:flex; align-items:center; gap:8px; padding:14px 18px; border:1px solid var(--color-border); border-radius:8px; margin:0; cursor:pointer; }.mode-options label.chosen { border-color:var(--color-primary); background:#eff7f1; }.mode-options input { accent-color:var(--color-primary); }
-select { width:100%; min-height:40px; border:1px solid var(--color-border); border-radius:4px; padding:8px 12px; background:white; font:inherit; color:var(--color-text); }.relay-card { padding:20px; background:#f5f8f4; border:1px solid var(--color-border); border-radius:8px; margin-top:24px; }.relay-card h3 { margin:0; font-size:15px; }.relay-conditions { list-style:none; padding:0; }.relay-conditions li { display:flex; justify-content:space-between; gap:16px; padding:8px 0; font-size:12px; }.relay-conditions strong { flex-shrink:0; }
+.relay-card { padding:20px; background:#fbf8fc; border:1px solid var(--color-border); border-radius:8px; margin-top:24px; }.relay-card h3 { margin:0; font-size:15px; }.relay-conditions { list-style:none; padding:0; }.relay-conditions li { display:flex; justify-content:space-between; gap:16px; padding:8px 0; font-size:12px; }.relay-conditions strong { flex-shrink:0; }
 .copy-row { display:flex; align-items:start; gap:8px; }.copy-row :deep(.n-input) { min-width:0; }.copy-row :deep(button) { flex-shrink:0; }.copy-example { margin-top:12px; }
 .verification { list-style:none; padding:0; margin-top:24px; }.verification li { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 0; border-bottom:1px solid var(--color-border); }.verification small { display:block; margin-top:6px; color:var(--color-muted); }.check-state { background:#f1f3f0; padding:5px 9px; border-radius:5px; font-size:12px; white-space:nowrap; }.check-state.success { color:#206553; background:#eaf3ed; }.check-state.failed,.check-state.expiredState { color:#a1372d; background:#fff0e9; }
 .wizard-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:24px; }.wizard-footer .actions { margin:0; }.draft-actions { display:flex; flex-direction:column; align-items:stretch; gap:12px; }.draft-state { font-size:12px; }
 @media(max-width:1080px) { .wizard-layout { grid-template-columns:minmax(0,1fr); }.summary { position:static; }.summary dl { display:grid; grid-template-columns:minmax(100px,1fr) 2fr; gap:12px; }.summary dd,.summary dt { margin:0; }.draft-actions { flex-direction:row; flex-wrap:wrap; } }
-@media(max-width:600px) { .steps { gap:6px; }.steps :deep(.n-button__content) { white-space:normal; }.step-number { width:20px; height:20px; margin-right:6px; flex-shrink:0; }.field-grid { grid-template-columns:1fr; gap:0; }.copy-row { flex-direction:column; }.verification li { align-items:start; }.wizard-footer :deep(button),.field :deep(button),.draft-actions :deep(button),select { min-height:44px; }.wizard-footer { align-items:stretch; }.wizard-footer .actions { flex:1; justify-content:flex-end; }.relay-conditions li { flex-direction:column; gap:4px; }.summary { padding:20px 16px; } }
+@media(max-width:600px) { .field-grid { grid-template-columns:1fr; gap:0; }.copy-row { flex-direction:column; }.verification li { align-items:start; }.wizard-footer :deep(button),.field :deep(button),.draft-actions :deep(button) { min-height:44px; }.wizard-footer { align-items:stretch; }.wizard-footer .actions { flex:1; justify-content:flex-end; }.relay-conditions li { flex-direction:column; gap:4px; }.summary { padding:20px 16px; } }
 </style>

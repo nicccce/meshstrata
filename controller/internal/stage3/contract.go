@@ -303,7 +303,8 @@ type GroupChoice struct {
 type ClientDNS struct {
 	Bootstrap    []string // numeric IPs
 	ProxyServers []string // literal IP or HTTPS-to-literal; bootstrap only
-	Business     []string // literal HTTPS endpoints; bound to rule targets by builder
+	Business     []string // encrypted resolvers bound to rule targets by the builder
+	Direct       []string `json:",omitempty"` // absent in existing pinned snapshots
 }
 type ClientPreferences struct {
 	Mode           string // tun (default), system_proxy
@@ -311,6 +312,7 @@ type ClientPreferences struct {
 	BusinessUDP    bool
 	AllRoutesGroup bool
 	GroupByExit    bool
+	AutoSelect     bool `json:",omitempty"` // omit zero values to preserve existing subscription digests
 	Selections     []GroupChoice
 	DNS            ClientDNS
 }
@@ -341,10 +343,18 @@ type ProxyLabel struct {
 	DisplayName string
 	EntryID     domain.ID
 }
+type ClientGroup struct {
+	Name            string   `json:"name"`
+	Type            string   `json:"type"`
+	Proxies         []string `json:"proxies"`
+	DefaultSelected string   `json:"default_selected,omitempty"`
+}
 type Preview struct {
-	ProxyLabels []ProxyLabel // stable generated name to original display label
-	Groups      []GroupChoice
-	Issues      []Issue
+	ClientGroups []ClientGroup
+	ProxyLabels  []ProxyLabel // stable generated name to original display label
+	Groups       []GroupChoice
+	Rules        []string // compiled client rules, including the UDP guard
+	Issues       []Issue
 	// No YAML containing usable credentials. A preview has no download authority.
 }
 type RulesOptions struct{ Runtime }

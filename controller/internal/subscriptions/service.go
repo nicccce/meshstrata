@@ -19,6 +19,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/nicccce/meshstrata/controller/internal/clientdns"
 	"github.com/nicccce/meshstrata/controller/internal/stage3"
 	"github.com/nicccce/meshstrata/controller/internal/storage/dbgen"
 	"github.com/nicccce/meshstrata/internal/control"
@@ -47,7 +48,7 @@ func NewService(o stage3.SubscriptionsOptions) (*Service, error) {
 			return nil, invalid("")
 		}
 	}
-	if !httpsURL(o.PublicOrigin, false) {
+	if !httpsOrigin(o.PublicOrigin) {
 		return nil, invalid("/public_origin")
 	}
 	if o.Now == nil {
@@ -77,17 +78,14 @@ func nilValue(v any) bool {
 	return false
 }
 
-func httpsURL(raw string, numeric bool) bool {
+func httpsOrigin(raw string) bool {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil ||
 		u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || strings.ContainsAny(raw, "#\\%") {
 		return false
 	}
 	host := u.Hostname()
-	if !numeric && u.Path != "" || numeric && (len(raw) > 512 || strings.ContainsAny(u.Path, ", \t\r\n") || strings.ContainsFunc(u.Path, unicode.IsControl)) {
-		return false
-	}
-	if !ipValid(host) && (numeric || !control.DomainName(host)) {
+	if u.Path != "" || (!ipValid(host) && !control.DomainName(host)) {
 		return false
 	}
 	// Parse rejects malformed numeric ports; also disallow empty or out-of-range ports.
@@ -350,26 +348,8 @@ func validPreferences(p stage3.ClientPreferences) error {
 	if p.IPv6 || p.BusinessUDP {
 		return invalid("/preferences")
 	}
-	dns := p.DNS
-	for _, list := range []struct {
-		values []string
-		path   string
-		valid  func(string) bool
-	}{
-		{dns.Bootstrap, "/preferences/dns/bootstrap", ipValid},
-		{dns.ProxyServers, "/preferences/dns/proxy_servers", func(s string) bool { return ipValid(s) || httpsURL(s, true) }},
-		{dns.Business, "/preferences/dns/business", func(s string) bool { return httpsURL(s, true) }},
-	} {
-		seen := map[string]bool{}
-		if len(list.values) == 0 || len(list.values) > 16 {
-			return invalid(list.path)
-		}
-		for _, v := range list.values {
-			if !list.valid(v) || seen[v] {
-				return invalid(list.path)
-			}
-			seen[v] = true
-		}
+	if field := clientdns.InvalidField(p.DNS); field != "" {
+		return invalid("/preferences/dns/" + field)
 	}
 	if len(p.Selections) > stage3.MaxSubscriptionEntries+1 {
 		return invalid("/preferences/selections")

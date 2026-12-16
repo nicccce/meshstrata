@@ -52,8 +52,9 @@ quickstart-package:
 	chmod 0644 "$(QUICKSTART_DIR)/meshstrata-node.tar.gz"
 	install -m 0755 scripts/release/quick-controller.py "$(QUICKSTART_DIR)/quick-controller.py"
 	install -m 0644 documents/deployment/QUICKSTART.md "$(QUICKSTART_DIR)/README.md"
-	cd "$(QUICKSTART_DIR)" && sha256sum meshstrata-controller meshstrata-node.tar.gz quick-controller.py README.md > SHA256SUMS
-	tar -C bin -czf "$(QUICKSTART_ARCHIVE).tmp" quickstart/meshstrata-controller quickstart/meshstrata-node.tar.gz quickstart/quick-controller.py quickstart/README.md quickstart/SHA256SUMS
+	install -m 0644 documents/deployment/NODE-UNINSTALL.md "$(QUICKSTART_DIR)/NODE-UNINSTALL.md"
+	cd "$(QUICKSTART_DIR)" && sha256sum meshstrata-controller meshstrata-node.tar.gz quick-controller.py README.md NODE-UNINSTALL.md > SHA256SUMS
+	tar -C bin -czf "$(QUICKSTART_ARCHIVE).tmp" quickstart/meshstrata-controller quickstart/meshstrata-node.tar.gz quickstart/quick-controller.py quickstart/README.md quickstart/NODE-UNINSTALL.md quickstart/SHA256SUMS
 	mv "$(QUICKSTART_ARCHIVE).tmp" "$(QUICKSTART_ARCHIVE)"
 	cd bin && sha256sum "$(notdir $(QUICKSTART_ARCHIVE))" > "$(notdir $(QUICKSTART_ARCHIVE)).sha256"
 

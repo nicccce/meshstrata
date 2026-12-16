@@ -17,6 +17,10 @@ const output = path.resolve(process.env.MESHSTRATA_BROWSER_OUTPUT || '.local/bro
     page.on('request', r => { if (/\/(api(?:\/|$)|healthz|readyz)/.test(new URL(r.url()).pathname)) api.push(r.url()) })
     page.on('dialog', d => d.accept())
     const click = name => page.getByRole('button', { name, exact: true }).click()
+    async function selectOutcome(label) {
+      await page.locator('.demo-options .n-base-selection').click()
+      await page.locator('.n-base-select-option').getByText(label, { exact: true }).click()
+    }
     let documentId = 0
     async function start(name, mode = 'direct') {
       await page.goto(`${base}/?enrollment-check=${++documentId}#/nodes/new`, { waitUntil: 'networkidle' })
@@ -24,7 +28,7 @@ const output = path.resolve(process.env.MESHSTRATA_BROWSER_OUTPUT || '.local/bro
       if (mode === 'reverse') await page.getByRole('radio', { name: 'Reverse Tunnel', exact: true }).check()
       else await page.getByLabel('Proxy access address', { exact: true }).fill('node.example.invalid')
       await click('Continue')
-      await page.getByRole('heading', { name: 'Run one command on your host', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Preview install command', exact: true }).waitFor()
       await click('Generate install command')
     }
     const commandField = () => page.getByLabel('Installation command', { exact: true })
@@ -49,12 +53,12 @@ const output = path.resolve(process.env.MESHSTRATA_BROWSER_OUTPUT || '.local/bro
     await page.setViewportSize({ width: 390, height: 844 })
     await start('Failure and retry')
     await page.locator('.demo-options summary').click()
-    await page.getByLabel('Simulation outcome', { exact: true }).selectOption('failure')
+    await selectOutcome('Identity failure')
     await click('Copy command')
     await page.getByText('Simulated identity mismatch.', { exact: false }).waitFor()
     assert.equal(await page.locator('.verification .success').count(), 1)
     await page.locator('.demo-options summary').click()
-    await page.getByLabel('Simulation outcome', { exact: true }).selectOption('success')
+    await selectOutcome('Success')
     await click('Retry connection · demo')
     await page.getByRole('heading', { name: 'Node online · simulated', exact: true }).waitFor()
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2))

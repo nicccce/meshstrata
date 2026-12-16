@@ -185,6 +185,10 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/auth/", guard.Handler())
 	mux.Handle("GET /api/v1/capabilities", guard.Read(capabilitiesHandler(store.InstanceID, cfg.EnableV2)))
+	if cfg.EnableV2 {
+		mux.Handle("GET /api/v1/settings/node-setup", guard.Read(setupDefaultsHandler(cfg, setupAddresses)))
+		mux.Handle("POST /api/v1/settings/node-setup/resolve", guard.Write(resolveSetupHandler(setupAddresses)))
+	}
 	policies := logpolicy.New(store, store.InstanceID, logging.ManagerFromContext(ctx), ch, guard, nodes.Get)
 	policyHTTP := policies.Handler()
 	mux.Handle("/api/v1/settings/logs", policyHTTP)

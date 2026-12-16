@@ -16,6 +16,9 @@ import (
 func main() { os.Exit(run()) }
 func run() int {
 	os.Setenv("PATH", "/usr/sbin:/usr/bin:/sbin:/bin")
+	if len(os.Args) > 1 && os.Args[1] == "uninstall" {
+		return uninstall(os.Args[2:])
+	}
 	o := node.Options{}
 	f := flag.NewFlagSet("meshstrata-installer", flag.ContinueOnError)
 	f.StringVar(&o.Bundle, "bundle", "", "verified offline package directory")
@@ -49,6 +52,33 @@ func run() int {
 		return 1
 	}
 	if json.NewEncoder(os.Stdout).Encode(result) != nil {
+		return 1
+	}
+	return 0
+}
+
+func uninstall(args []string) int {
+	var o node.UninstallOptions
+	f := flag.NewFlagSet("meshstrata-installer uninstall", flag.ContinueOnError)
+	f.BoolVar(&o.Confirm, "confirm", false, "apply the checked local uninstall plan")
+	f.BoolVar(&o.Purge, "purge", false, "also remove dedicated local configuration and private state")
+	f.StringVar(&o.Bundle, "bundle", "", "verified offline package directory used by install.sh")
+	f.StringVar(&o.TrustKey, "trust-key", "", "independently approved Ed25519 public key PEM")
+	f.StringVar(&o.TrustSHA, "trust-key-sha256", "", "independently approved public key file SHA256")
+	f.StringVar(&o.InstallerSHA, "installer-sha256", "", "independently approved installer hash")
+	if err := f.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	if f.NArg() != 0 {
+		return 2
+	}
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if err := node.Uninstall(ctx, o, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
 	return 0

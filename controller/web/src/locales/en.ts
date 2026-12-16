@@ -4,13 +4,14 @@ export default {
     "name": "Meshstrata",
     "label": "Workspace",
     "navigation": "Main navigation",
-    "stage": "Prototype · Demo data",
+    "stage": "Offline demo",
     "boundary": "Simulated data and actions. No business API, network probes or real authentication.",
     "menu": "Open navigation",
     "close": "Close navigation",
     "skip": "Skip to content"
   },
   "nav": {
+    "network": "Network", "system": "System",
     "overview": "Overview",
     "nodes": "Nodes",
     "routes": "Routes",

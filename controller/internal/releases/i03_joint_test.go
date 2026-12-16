@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/netip"
 	"slices"
 	"strings"
@@ -974,4 +975,47 @@ func TestI03UnusedPriorEgressDoesNotBlockNewRoute(t *testing.T) {
 	if _, err := j.routes.PublishedRoute(j.ctx, historical.Pin); err != nil {
 		t.Fatal("old route history lost", err)
 	}
+}
+
+func TestSplitRulesSurviveSubscriptionAdoption(t *testing.T) {
+	j := jointFor(t, 1)
+	var node domain.ID
+	for id := range j.reports {
+		node = id
+	}
+	route := j.publish(j.draft("Split", []domain.ID{node}))
+	save := func(source string) {
+		revision := j.profile.Revision
+		p, issues, err := j.rules.SaveProfile(j.ctx, domain.Mutation{ExpectedRevision: revision, IdempotencyKey: fmt.Sprintf("save-%d", revision)}, stage3.ProfileInput{ID: j.profile.ID, Name: "Split", Source: source})
+		if err != nil || len(issues) != 0 {
+			t.Fatalf("save: %v %+v", err, issues)
+		}
+		j.profile = p
+	}
+	save("DOMAIN-SUFFIX,cn,DIRECT\nMATCH,PROXY")
+	v := j.subscription("Laptop", route)
+	link, err := j.subs.DownloadLink(j.ctx, v.Entity.ID)
+	must(t, err)
+	token := link.DownloadURL[strings.LastIndex(link.DownloadURL, "/")+1:]
+	check := func(rule, fallback string) {
+		t.Helper()
+		full, err := j.subs.DownloadFull(j.ctx, token)
+		must(t, err)
+		var payload struct{ Rules []string }
+		must(t, json.Unmarshal(full, &payload))
+		if !slices.Equal(payload.Rules, []string{"NETWORK,udp,REJECT", rule, fallback}) {
+			t.Fatalf("unexpected rules %q", payload.Rules)
+		}
+	}
+	check("DOMAIN-SUFFIX,cn,DIRECT", "MATCH,All-Proxies")
+	save("DOMAIN,app.example,PROXY\nMATCH,DIRECT")
+	check("DOMAIN-SUFFIX,cn,DIRECT", "MATCH,All-Proxies")
+	draft := stage3.SubscriptionDraft{ID: v.Entity.ID, Name: v.Entity.Name, Profile: j.profile, Routes: []control.Pin{route.Pin},
+		Preferences: stage3.ClientPreferences{Mode: "system_proxy", AllRoutesGroup: true, AutoSelect: true, DNS: stage3.ClientDNS{Direct: []string{"https://dns.alidns.com/dns-query"}, Bootstrap: []string{"1.1.1.1"}, ProxyServers: []string{"1.1.1.1"}, Business: []string{"https://1.0.0.1/dns-query"}}}}
+	updated, err := j.subs.UpdateConfig(j.ctx, domain.Mutation{IdempotencyKey: "adopt", ExpectedRevision: v.Entity.Revision}, draft)
+	must(t, err)
+	if updated.Entries[0].IdentityID != v.Entries[0].IdentityID {
+		t.Fatal("rule change rotated proxy identity")
+	}
+	check("DOMAIN,app.example,All-Proxies", "MATCH,DIRECT")
 }

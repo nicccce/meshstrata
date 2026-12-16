@@ -23,7 +23,9 @@ watch(() => route.query.draftId, id => {
 
 <template>
   <div>
-    <PageHeader :title="t('features.nodes.NodeEnrollmentPage.title')" :description="t('features.nodes.NodeEnrollmentPage.goal')" />
+    <PageHeader :title="t('features.nodes.NodeEnrollmentPage.title')" :description="t('features.nodes.NodeEnrollmentPage.goal')">
+      <template #actions><RouterLink :to="pageLocation('nodes')">← {{ t('features.nodes.wizard.backList') }}</RouterLink></template>
+    </PageHeader>
     <section v-if="missing" class="panel">
       <h2>{{ t('features.nodes.wizard.draftMissingTitle') }}</h2>
       <p>{{ t('features.nodes.wizard.draftMissingBody') }}</p>

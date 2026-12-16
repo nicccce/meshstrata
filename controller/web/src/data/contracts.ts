@@ -73,9 +73,9 @@ export interface EgressWire {
 }
 export interface ClientPreferencesWire {
   mode: '' | 'tun' | 'system_proxy'; ipv6: boolean; business_udp: boolean
-  all_routes_group: boolean; group_by_exit: boolean
+  all_routes_group: boolean; group_by_exit: boolean; auto_select?: boolean
   selections: { name: string; selected_entry_id: ID }[]
-  dns: { bootstrap: string[]; proxy_servers: string[]; business: string[] }
+  dns: { bootstrap: string[]; proxy_servers: string[]; business: string[]; direct?: string[] }
 }
 export interface SubscriptionEntryWire {
   id: ID; identity_id: ID; generation: Revision; route: PinWire; name: string
@@ -123,6 +123,8 @@ export interface EnrollmentStatusWire { node_id: ID; state: string; expires_at: 
 export interface RouteReviewWire { pin: PinWire; nodes: ID[]; blocking: BusinessIssueWire[]; warnings: BusinessIssueWire[] }
 export interface SubscriptionPreviewWire {
   proxy_labels: { name: string; display_name: string; entry_id: ID }[]
+  client_groups?: { name:string; type:string; proxies:string[]; default_selected?:string }[]
+  rules?: string[]
   groups: { name: string; selected_entry_id: ID }[]; issues: BusinessIssueWire[]
 }
 export interface ArchiveWire { id: ID; archived: true; cleanup: 'pending' | 'not_required' }

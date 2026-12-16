@@ -1,4 +1,21 @@
 export default {
+  retire: {
+    "title": "Uninstall and remove node",
+    "local": "Uninstall on the node host",
+    "preview": "Move routes first, then preview the services and files on the target host. For older nodes, use a verified new node installer.",
+    "alpine": "Run as root (e.g. Alpine)",
+    "purge": "Also purge node configuration and data",
+    "loss": "Local keys, configuration and state will be permanently deleted. A new install requires enrollment.",
+    "inspected": "I checked the host and file list. Show the uninstall command.",
+    "controller": "Remove from Controller",
+    "impact": "Removal revokes enrollment credentials and node certificates. Affected routes may stop working. Clean up files on the node host separately.",
+    "remove": "Remove node",
+    "copy": "Copy command",
+    "copied": "Command copied",
+    "manual": "Select the command and copy it manually.",
+    "typeName": "Type “{name}” to confirm removal",
+    "removed": "Node removed from Controller"
+  },
   NodeDetailPage: { title: 'Node Detail', goal: 'Node protocols, Target DNS, connections and references.' },
   tabs: { overview: 'Overview', protocols: 'Protocols & Ports', dns: 'Target DNS', connectivity: 'Connectivity', routes: 'Routes' },
   direct: 'Direct', reverse: 'Reverse Tunnel', tabsLabel: 'Node detail sections',

@@ -22,6 +22,7 @@ const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities|settings/locati
 export function controlledPath(path: string, method: Method): string {
   if (typeof path !== 'string' || path.length > 2048 || /[\\#\x00-\x20]/.test(path)) return argument()
   const [base, query, extra] = path.split('?')
+  if (base === '/api/v1/egress-policies/default') return method === 'POST' && query === undefined ? path : argument()
   if (base === '/api/v1/traffic/history') {
     if (method !== 'GET' || extra !== undefined || !query) return argument()
     const params = new URLSearchParams(query)
@@ -36,6 +37,8 @@ export function controlledPath(path: string, method: Method): string {
         (params.has('end_slot') && !/^(0|[1-9][0-9]{0,12})$/.test(params.get('end_slot')!))) return argument()
     return path
   }
+  if (base === '/api/v1/settings/node-setup') return method === 'GET' && query === undefined ? path : argument()
+  if (base === '/api/v1/settings/node-setup/resolve') return method === 'POST' && query === undefined ? path : argument()
   if (base === '/api/v1/settings/logs' || base === '/api/v1/settings/logs/debug') {
     const allowed = base.endsWith('/debug') ? ['POST', 'DELETE'] : ['GET', 'PUT']
     return allowed.includes(method) && query === undefined && extra === undefined ? path : argument()

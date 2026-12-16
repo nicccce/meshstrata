@@ -25,14 +25,13 @@ watch([showingLogs, showingUsage], ([logs, usage]) => { if (!logs && !usage && !
     <LiveNodeLogs v-if="showingLogs" />
     <LiveTrafficHistory v-else-if="showingUsage" />
     <template v-else>
-      <p>{{ l('taskHint') }}</p>
       <LivePager :page="number" :previous="previous" :next="!!data?.next_cursor" :busy="busy" @previous="list.back" @next="list.next" @refresh="list.refresh" />
       <p v-if="data && !data.items.length">{{ l('empty') }}</p>
       <article v-for="task in data?.items" :key="task.id" class="card">
         <h2><RouterLink :to="{name:'release-detail',params:{releaseId:task.id}}">{{ task.kind }} · {{ task.state }}</RouterLink></h2>
         <code>{{ task.id }} / {{ task.revision }}</code>
         <p>{{ l('subject') }}: <LiveTaskSource :task="task" /></p>
-        <p>{{ l('created') }}: {{ date(task.created_at) }} · {{ task.created_at }}</p>
+        <p>{{ l('created') }}: {{ date(task.created_at) }}</p>
       </article>
     </template>
   </LiveFrame>

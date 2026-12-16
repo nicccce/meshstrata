@@ -109,11 +109,19 @@ try {
   await page.getByRole('link', { name: 'Subscriptions', exact: true }).first().click(); await page.getByRole('link', { name: subscriptions[1].name, exact: true }).click(); await block().getByText(labels.en.notQueried, { exact: true }).waitFor(); for (const finish of held.splice(0)) await finish(); await page.waitForTimeout(100); await block().getByText(labels.en.notQueried, { exact: true }).waitFor(); mode = 'active'; await query(); assert.notEqual(queries().at(-1).body.request_id, oldRequest); await block().getByText(subscriptions[1].entries[0].id, { exact: true }).waitFor(); assert.equal(await block().getByText(subscriptions[0].entries[0].id, { exact: true }).count(), 0); checks.push('switching subscription cancels old wait and isolates late data and entry identities from the next subscription')
   phase = 'revision-change'
   mode = 'held'; await block().getByRole('button', { name: labels.en.query, exact: true }).click(); await block().getByText(labels.en.inProgress, { exact: true }).waitFor(); subscriptions[1] = { ...subscriptions[1], revision: 4, desired_revision: 4 }
-  await page.getByRole('button', { name: 'Read', exact: true }).click(); await block().getByText(labels.en.changed, { exact: true }).waitFor(); for (const finish of held.splice(0)) await finish(); await block().getByText(labels.en.notQueried, { exact: true }).waitFor(); checks.push('subscription revision change aborts and clears stale scope before an old response can render')
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click(); await block().getByText(labels.en.changed, { exact: true }).waitFor(); for (const finish of held.splice(0)) await finish(); await block().getByText(labels.en.notQueried, { exact: true }).waitFor(); checks.push('subscription revision change aborts and clears stale scope before an old response can render')
   phase = 'timeout'
   mode = 'active'; await query(); await page.clock.install(); mode = 'held'; await block().getByRole('button', { name: labels.en.query, exact: true }).click(); await page.clock.fastForward(16000); await block().getByRole('alert').getByText(/STATUS_QUERY_TIMEOUT/).waitFor(); await page.clock.resume(); for (const finish of held.splice(0)) await finish(); checks.push('bounded client timeout aborts one request and never starts polling or repeated sampling')
   phase = 'Chinese-mobile'
   await page.getByLabel('Language', { exact: false }).selectOption('zh-CN'); mode = 'zero'; await query('zh-CN'); await block('zh-CN').getByRole('region', { name: labels['zh-CN'].totals, exact: true }).getByText('0', { exact: true }).waitFor(); await history('zh-CN'); await page.setViewportSize({ width: 390, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)); checks.push('Chinese compiled detail keeps units, zero/missing/history semantics and fits 390px')
+  phase = 'renewal'
+  await page.getByRole('button', { name: '续期并更新身份', exact: true }).click()
+  const expiry = page.locator('fieldset [type=datetime-local]')
+  assert.equal(await expiry.evaluate(input => new Date(input.value).toISOString()), '2100-01-07T01:00:00.000Z')
+  await expiry.fill('2099-12-07T01:00')
+  await page.locator('fieldset .field-error').waitFor()
+  assert.equal(await expiry.getAttribute('aria-invalid'), 'true')
+  checks.push('renewal defaults to 30 days after current expiry and rejects earlier dates')
   assert.ok(failures.length >= 2); assert.equal(queries().filter(request => request.method !== 'POST').length, 0); assert.equal(requests.filter(request => ['DELETE', 'PATCH'].includes(request.method)).length, 0); assert.deepEqual(errors, []); assert.deepEqual(external, []); checks.push('only the agreed POST body is sent; real browser aborts recorded; no subscription mutations, page exceptions or external service requests'); passed = true
 } catch (error) {
   process.exitCode = 1; await writeFile(resolve(output, 'failure.txt'), String(error.message), { mode: 0o600 }); console.error('Usage compiled-page fixture failed at ' + phase)

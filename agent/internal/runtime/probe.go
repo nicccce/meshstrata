@@ -521,7 +521,7 @@ func (p *Probes) observe(ctx context.Context, l control.BundleListener, target, 
 	defer conn.Close()
 	stopIO := context.AfterFunc(ctx, func() { conn.Close() })
 	defer stopIO()
-	var payload [64]byte
+	var payload [control.SetupProbeSize]byte
 	if p.random(payload[:]) != nil {
 		return unknown
 	}
@@ -531,6 +531,7 @@ func (p *Probes) observe(ctx context.Context, l control.BundleListener, target, 
 			return forwarded
 		}
 	case "tcp":
+		copy(payload[:], control.SetupProbePrefix)
 		rep, _, err := socksRequest(conn, 1, target)
 		succeeded := err == nil && rep == 0
 		if succeeded {

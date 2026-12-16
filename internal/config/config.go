@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net"
 	"net/netip"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -51,7 +52,9 @@ type ControllerSecure struct {
 	CurrentKeyID         string            `json:"current_key_id"`
 	KeyFiles             map[string]string `json:"key_files"`
 	BootstrapFile        string            `json:"bootstrap_file,omitempty"`
+	BootstrapLoopback    bool              `json:"bootstrap_loopback,omitempty"`
 	ControlListenAddress string            `json:"control_listen_address"`
+	SetupListenAddress   string            `json:"setup_listen_address,omitempty"`
 	ControllerURL        string            `json:"controller_url"`
 	ServerNames          []string          `json:"server_names"`
 }
@@ -147,6 +150,9 @@ func LoadController(path string) (Controller, error) {
 	}
 	if cfg.Secure != nil {
 		s := cfg.Secure
+		if s.BootstrapLoopback && !ip.IsLoopback() {
+			return cfg, errors.New("bootstrap_loopback requires a loopback listen_address")
+		}
 		if s.TLSCertFile == "" || s.TLSKeyFile == "" || s.CurrentKeyID == "" || len(s.KeyFiles) == 0 || len(s.AllowedOrigins) == 0 || s.ControlListenAddress == "" || s.ControllerURL == "" || len(s.ServerNames) == 0 {
 			return cfg, errors.New("secure mode requires complete TLS, keyring, origin and control configuration")
 		}
@@ -161,8 +167,33 @@ func LoadController(path string) (Controller, error) {
 				return cfg, errors.New("invalid numeric canary")
 			}
 		}
-		if _, _, err := net.SplitHostPort(s.ControlListenAddress); err != nil {
+		_, controlPort, err := net.SplitHostPort(s.ControlListenAddress)
+		if err != nil {
 			return cfg, errors.New("invalid control_listen_address")
+		}
+		if s.SetupListenAddress != "" {
+			addr, err := netip.ParseAddrPort(s.SetupListenAddress)
+			if !s.EnableV2 || err != nil || !addr.Addr().Is4() || addr.Addr().IsMulticast() || addr.Port() == 0 {
+				return cfg, errors.New("setup_listen_address requires V2 and an IPv4 listen address with port 1-65535")
+			}
+			if probe := s.EgressProbes[0]; !probe.Addr().Is4() || probe.Port() != addr.Port() {
+				return cfg, errors.New("first egress probe must use IPv4 and the setup listener port")
+			}
+			port := int(addr.Port())
+			nodePort, err := strconv.Atoi(controlPort)
+			if err != nil || port == n || port == nodePort {
+				return cfg, errors.New("setup listener requires a separate port from the web and node control listeners")
+			}
+			for _, origin := range []string{s.PublicOrigin, s.ControllerURL} {
+				u, err := url.Parse(origin)
+				if err != nil {
+					return cfg, errors.New("invalid public origin or controller URL")
+				}
+				publicPort, _ := strconv.Atoi(u.Port())
+				if publicPort == port || u.Port() == "" && port == 443 {
+					return cfg, errors.New("setup listener requires a separate port from public HTTPS and node control")
+				}
+			}
 		}
 	}
 	return cfg, nil

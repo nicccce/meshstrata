@@ -1,6 +1,6 @@
 export default {
   "RouteEditorPage": {
-    "title": "创建路由",
+    "title": "创建线路",
     "goal": "先选择出口，再比较固定路径、检查资源并模拟发布。"
   },
   "editTitle": "编辑 {name}",

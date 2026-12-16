@@ -5,3 +5,5 @@
 !/controller/internal/webui/dist/.gitkeep
 *.test
 coverage.out
+
+__pycache__/

@@ -7,6 +7,8 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 fail() { echo 'INSTALL_PACKAGE_UNTRUSTED' >&2; exit 1; }
 bundle=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || fail
+uninstall=
+if [ "${1:-}" = uninstall ]; then uninstall=yes; shift; fi
 key= fingerprint= installer_fingerprint=
 want=
 for arg do
@@ -56,4 +58,8 @@ if [ -n "$installer_fingerprint" ]; then [ "$expected" = "$installer_fingerprint
 actual=$(sha256sum "$stage/meshstrata-installer") || fail
 [ "${actual%% *}" = "$expected" ] || fail
 chmod 0700 "$stage/meshstrata-installer"
+if [ -n "$uninstall" ]; then
+    "$stage/meshstrata-installer" uninstall --bundle "$bundle" "$@"
+    exit
+fi
 "$stage/meshstrata-installer" --bundle "$bundle" "$@"

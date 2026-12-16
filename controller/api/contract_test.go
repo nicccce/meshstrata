@@ -144,6 +144,7 @@ func TestContractReferencesAndGoFields(t *testing.T) {
 		"post /api/v1/nodes/{node_id}/logs/tail",
 		"get /api/v1/settings/logs", "put /api/v1/settings/logs", "post /api/v1/settings/logs/debug", "delete /api/v1/settings/logs/debug", "get /api/v1/nodes/{node_id}/logs/policy", "post /api/v1/nodes/{node_id}/logs/policy/refresh",
 		"post /api/v1/subscriptions/{subscription_id}/usage/query",
+		"post /control/v1/usage/history", "get /api/v1/traffic/history", "post /api/v1/subscriptions/{subscription_id}/route-adoptions",
 		"get /api/v1/settings/location", "put /api/v1/settings/location", "get /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/{node_id}/location", "post /api/v1/nodes/location-batch",
 		"get /subscriptions/v1/config/{token}", "get /subscriptions/v1/provider/{token}",
 	} {

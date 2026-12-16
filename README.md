@@ -7,7 +7,11 @@ publication, complete HTTPS subscriptions, native Mihomo forwarding and revocati
 
 ## 快速部署
 
-Linux amd64 快速部署包提供 Controller HTTPS 首装、直连子机的安装命令，以及直连和组合连接的 Mihomo 配置及 HTTPS 订阅链接。交付目录为 `bin/quickstart/`，完整归档为 `bin/meshstrata-quickstart-linux-amd64.tar.gz`。 [快速部署指南](documents/deployment/QUICKSTART.md)
+Linux amd64 快速部署包提供 Controller HTTPS 首装、直连子机的安装命令，以及直连和组合连接的 Mihomo 配置及 HTTPS 订阅链接。交付目录为 `bin/quickstart/`，完整归档为 `bin/meshstrata-quickstart-linux-amd64.tar.gz`。
+
+在解压目录运行 `./quick-controller.py setup`。向导推荐使用 Nginx 在 HTTPS 443 端口提供管理页面，节点控制连接直达 8444 端口。新版签名包默认通过 TCP 8445 提供节点连通性检测和独立的 TLS 目标。参阅[快速部署指南](documents/deployment/QUICKSTART.md)和[节点卸载指南](documents/deployment/NODE-UNINSTALL.md)。
+
+在「客户端配置 → 订阅」创建配置，选择已发布线路即可生成 Mihomo 订阅。默认提供自动选择、故障转移、手动线路和 DIRECT，支持按域名、IP 和端口分流。参阅[分流规则和 DNS 设置](documents/deployment/QUICKSTART.md#编辑分流和-dns)。
 
 ## 当前本地交付入口
 

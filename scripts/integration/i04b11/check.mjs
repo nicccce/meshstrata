@@ -44,9 +44,18 @@ let polled=0;const tracked=await S.followTask(async()=>({...task,state:++polled=
 const stopped=new AbortController();const follow=S.followTask(()=>new Promise(()=>{}),stopped.signal,1000);stopped.abort();await assert.rejects(follow,e=>e.failure==='cancelled')
 const stale=b.resetTokenIntent(sub);api.invalidate();await assert.rejects(stale.execute(signal),e=>e.problem.code==='SESSION_CHANGED')
 phase='live-import-closure'
-const liveLabels=(await import('data:text/javascript,'+encodeURIComponent(await readFile(resolve(root,'controller/web/src/features/subscriptions/locales/en.ts'),'utf8')))).default.live
+const labels = new Map()
+async function labelsFor(source) {
+  // Live widgets also use the usage, log and dashboard dictionaries.
+  const [, feature = 'subscriptions', scope = 'live'] = source.match(/const l = .*?t\(['"`]?features\.([\w-]+)\.(\w+)\./) ?? []
+  if (!labels.has(feature)) {
+    const content = await readFile(resolve(root,`controller/web/src/features/${feature}/locales/en.ts`),'utf8')
+    labels.set(feature, (await import('data:text/javascript,'+encodeURIComponent(content))).default)
+  }
+  return labels.get(feature)[scope]
+}
 const entries={'subscriptions':['SubscriptionsPage','SubscriptionDetailPage','SubscriptionEditorPage'],'rule-profiles':['RuleProfilesPage','RuleProfileEditorPage'],'activity':['ActivityPage','ReleaseDetailPage'],'overview':['OverviewPage']}
-const visited=new Set();async function walk(file){if(visited.has(file))return;visited.add(file);const raw=await readFile(file,'utf8');for(const m of raw.matchAll(/\bl\(['"]([^'"]+)['"]\)/g))assert.equal(typeof liveLabels[m[1]],'string',m[1]);assert.ok(!/demo\/|seeds|useSimulatedTask|Workspace|localStorage|console\.|fetch\(/.test(raw),file);for(const m of raw.matchAll(/from ['"](\.[^'"]+)['"]/g)){const spec=m[1];if(spec.includes('/data/')||spec.includes('/composables/')||spec.includes('/app/'))continue;const path=resolve(file,'..',spec.endsWith('.vue')?spec:spec+'.ts');await walk(path)}}
+const visited=new Set();async function walk(file){if(visited.has(file))return;visited.add(file);const raw=await readFile(file,'utf8'),liveLabels=await labelsFor(raw);for(const m of raw.matchAll(/\bl\(['"]([^'"]+)['"]\)/g))assert.equal(typeof liveLabels[m[1]],'string',m[1]);assert.ok(!/demo\/|seeds|useSimulatedTask|Workspace|localStorage|console\.|fetch\(/.test(raw),file);for(const m of raw.matchAll(/from ['"](\.[^'"]+)['"]/g)){const spec=m[1];if(spec.includes('/data/')||spec.includes('/composables/')||spec.includes('/app/'))continue;const path=resolve(file,'..',spec.endsWith('.vue')?spec:spec+'.ts');await walk(path)}}
 for(const [feature,names]of Object.entries(entries))for(const name of names){const wrapper=await readFile(resolve(root,`controller/web/src/features/${feature}/${name}.vue`),'utf8');assert.ok(wrapper.includes("context.mode === 'live' ? import('./Live"));await walk(resolve(root,`controller/web/src/features/${feature}/Live${name}.vue`))}
 console.log('B11 private checks passed: real default POST/Pin, published Pin config, exact DELETE replay/404, expiry/revocation vs pending cleanup, trusted-origin Copy URL leases, source diagnostics/CAS, task eligibility/cancellation/session generation, live dependency closure.')
 }catch{console.error(`B11 private checks failed in ${phase}; raw values suppressed.`);process.exitCode=1}finally{await modules.cleanup()}

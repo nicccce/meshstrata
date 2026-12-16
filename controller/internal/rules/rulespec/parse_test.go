@@ -69,3 +69,15 @@ func TestDomainSyntax(t *testing.T) {
 		}
 	}
 }
+
+func TestMihomoRuleList(t *testing.T) {
+	lines, issues := ParseSource("  - 'DOMAIN-SUFFIX,cn,DIRECT' # local\n  - GEOSITE,cn,DIRECT\n  - GEOIP,cn,DIRECT,no-resolve\n  - DST-PORT,443,PROXY\n  - MATCH,PROXY")
+	if len(issues) > 0 || len(lines) != 5 || lines[0].Column != 6 || lines[0].Target.Builtin != "DIRECT" || lines[2].Value != "CN" || !lines[2].NoResolve || lines[3].Target.Group != stage3.AllProxies || lines[4].Target.Group != stage3.AllProxies {
+		t.Fatalf("unexpected list: %+v %+v", lines, issues)
+	}
+	for _, line := range []string{"DOMAIN,example.com,PROXY#bad", "GEOSITE,cn#DIRECT,DIRECT", "GEOSITE,cn,DIRECT,no-resolve", "GEOIP,ZZZ,DIRECT", "GEOIP,cn,DIRECT,other", "DST-PORT,65536,DIRECT", "SRC-PORT,0,PROXY", "NETWORK,ftp,DIRECT", "DOMAIN,example.com,Unknown"} {
+		if _, issues := ParseSource(line + "\nMATCH,PROXY"); len(issues) == 0 {
+			t.Errorf("accepted %q", line)
+		}
+	}
+}

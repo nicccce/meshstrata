@@ -261,3 +261,19 @@ func (s *Service) checkTarget(w http.ResponseWriter, r *http.Request) (any, erro
 	}
 	return s.requestObservation(r.Context(), v.NodeID, &v.Pin)
 }
+
+func (s *Service) defaultEgress(w http.ResponseWriter, r *http.Request) (any, error) {
+	var in struct {
+		domain.Mutation
+		NodeID domain.ID   `json:"node_id"`
+		DNS    control.Pin `json:"dns"`
+	}
+	if err := decode(w, r, &in); err != nil {
+		return nil, err
+	}
+	if err := mutation(in.Mutation, true); err != nil {
+		return nil, err
+	}
+	pin, err := s.Egress.EnsureDefault(r.Context(), in.Mutation, in.NodeID, in.DNS)
+	return map[string]any{"pin": pin}, err
+}

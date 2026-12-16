@@ -99,14 +99,13 @@ function cacheExpiry(observedAt?: string) {
 
 <template>
   <section class="panel snapshot-panel" aria-labelledby="snapshot-title">
-    <div class="section-heading"><div><h2 id="snapshot-title">{{ t('features.overview.snapshots.title') }}</h2><p>{{ t('features.overview.snapshots.hint') }}</p></div><span class="snapshot-label">{{ t('common.simulated') }}</span></div>
+    <div class="section-heading"><div><h2 id="snapshot-title">{{ t('features.overview.snapshots.title') }}</h2></div><span class="snapshot-label">{{ t('common.simulated') }}</span></div>
     <div class="scope-controls">
       <div><label for="overview-snapshot-kind">{{ t('features.overview.snapshots.kind') }}</label><NSelect :input-props="{ id: 'overview-snapshot-kind' }" v-model:value="kind" :options="kinds" filterable :disabled="query.loading.value" /></div>
       <div><label for="overview-snapshot-target">{{ t('features.overview.snapshots.target') }}</label><NSelect :input-props="{ id: 'overview-snapshot-target' }" v-model:value="targetId" :options="options" filterable clearable :placeholder="t('features.overview.snapshots.choose')" :disabled="query.loading.value" /></div>
       <NButton type="primary" :disabled="!current || query.loading.value" :loading="query.loading.value" @click="refresh">{{ t('features.overview.snapshots.refresh') }}</NButton>
       <NButton v-if="query.loading.value" @click="task.cancel">{{ t('common.cancel') }}</NButton>
     </div>
-    <p class="scope-summary">{{ current ? t('features.overview.snapshots.scope', { name: current.name, kind: t(`features.overview.snapshots.${kind}`) }) : t('features.overview.snapshots.chooseHint') }}</p>
     <p v-if="!options.length" class="muted">{{ t('features.overview.snapshots.noTargets') }}</p>
     <NAlert v-if="scopeMissing" type="warning" :show-icon="false">{{ t('common.missing') }}</NAlert>
     <ErrorState v-if="query.error.value" :issue="query.error.value" :retryable="!!current && !query.loading.value" @retry="refresh" />
@@ -160,7 +159,7 @@ function cacheExpiry(observedAt?: string) {
 <style scoped>
 .section-heading, .result-heading { display: flex; gap: 16px; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
 .section-heading p { margin: 0 0 20px; max-width: 720px; }
-.snapshot-label { color: var(--color-primary); background: #edf5ef; padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+.snapshot-label { color: var(--color-primary); background: var(--tint); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
 .scope-controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
 .scope-controls > div { flex: 1 1 180px; min-width: 0; }
 .scope-controls > div:nth-child(2) { flex-grow: 2; }

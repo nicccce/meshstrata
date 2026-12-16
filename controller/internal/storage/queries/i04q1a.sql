@@ -21,3 +21,6 @@ AND target_revision>sqlc.arg(applied_revision) AND target_revision<=sqlc.arg(cur
 SELECT * FROM i03_node_interfaces WHERE node_id=? ORDER BY name,address LIMIT 512;
 -- name: SetupLatestDNSRevision :one
 SELECT CAST(coalesce(max(revision),0) AS INTEGER) AS revision FROM node_dns_revisions WHERE node_id=?;
+-- name: SetupLastAppliedPlan :one
+SELECT p.plan FROM i04_setup_plans p JOIN i04_setup_applied a ON a.plan_id=p.id
+WHERE p.node_id=? ORDER BY a.node_revision DESC LIMIT 1;

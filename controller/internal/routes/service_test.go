@@ -654,3 +654,48 @@ func TestInternalCleanupWaitsForRealTaskEvidence(t *testing.T) {
 	testOK(t, confirm(task))
 	checkPort(false)
 }
+
+func TestRelayChecksEveryInstalledHopBeforeAllocating(t *testing.T) {
+	f := setup(t, 3)
+	install := func(from int, next []domain.ID, revision int, apply bool) {
+		node := f.hops[from].NodeID
+		c := control.SetupChoices{Protocol: domain.VLESS, ListenAddress: "0.0.0.0", PoolFirst: 30000, PoolLast: 30020, AdvertiseHost: "192.0.2.2", RealityDestination: "192.0.2.8:443", ServerNames: []string{"tls.example"}, DNS: control.SetupDNS{Bootstrap: []string{"192.0.2.53"}, Resolvers: []string{"192.0.2.53"}}, Canary: control.SetupCanary{Host: "192.0.2.2", Port: 443}, AllowedNextNodes: next}
+		key := idAt("setup", from*10+revision)
+		digest, err := control.ComponentDigest(c)
+		testOK(t, err)
+		p := control.SetupPlan{Contract: control.SetupContract, NodeID: node, NodeRevision: domain.Revision(revision), Plan: control.Pin{ID: key, Revision: 1, Digest: digest}, ExpiresAt: f.g.now.Add(-time.Hour), Choices: c}
+		raw, err := json.Marshal(p)
+		testOK(t, err)
+		testOK(t, f.r.DB.Write(f.ctx, func(q *dbgen.Queries) error {
+			if err := q.SetupPutPlan(f.ctx, dbgen.SetupPutPlanParams{ID: string(key), NodeID: string(node), NodeRevision: int64(revision), Digest: digest, ExpiresAt: timeText(p.ExpiresAt), Plan: raw, IdemKey: string(key), RequestDigest: digest}); err != nil {
+				return err
+			}
+			if !apply {
+				return nil
+			}
+			return q.SetupPutApplied(f.ctx, dbgen.SetupPutAppliedParams{PlanID: string(key), NodeRevision: int64(revision + 1)})
+		}))
+	}
+	install(0, []domain.ID{f.hops[1].NodeID}, 1, true)
+	install(1, []domain.ID{}, 1, true)
+	install(1, []domain.ID{f.hops[2].NodeID}, 2, false)
+	d := stage3.RouteDraft{Name: "relay", Hops: f.hops, Egress: f.defaultPolicy(t, f.hops[2], "relay"), EgressIsDefault: true}
+	pin, err := f.svc.SaveDraft(f.ctx, domain.Mutation{IdempotencyKey: "route"}, d)
+	testOK(t, err)
+	review, err := f.svc.ValidateDraft(f.ctx, pin)
+	testOK(t, err)
+	if len(review.Blocking) != 1 || review.Blocking[0].Path != "/hops/1/next_node" {
+		t.Fatalf("review: %+v", review.Blocking)
+	}
+	_, err = f.svc.PublishDraft(f.ctx, domain.Mutation{ExpectedRevision: 1, IdempotencyKey: "blocked"}, pin, f.g.now.Add(time.Hour))
+	testCode(t, err, domain.InvalidArgument)
+	if len(f.g.linkLeases) != 0 || len(f.g.plans) != 0 {
+		t.Fatal("reserved resources before checking the relay")
+	}
+	install(1, []domain.ID{f.hops[2].NodeID}, 3, true)
+	review, err = f.svc.ValidateDraft(f.ctx, pin)
+	testOK(t, err)
+	if len(review.Blocking) != 0 {
+		t.Fatalf("review: %+v", review.Blocking)
+	}
+}

@@ -1,4 +1,21 @@
 export default {
+  retire: {
+    "title": "卸载与移除节点",
+    "local": "在节点主机上卸载",
+    "preview": "先迁移线路，在目标主机上预览服务和文件清单。旧版未附带卸载命令时，请使用新版已验签的节点安装包。",
+    "alpine": "以 root 运行（如 Alpine）",
+    "purge": "同时清空节点配置和数据",
+    "loss": "本机节点密钥、配置和状态将永久删除。重新安装时需要重新注册。",
+    "inspected": "已核对主机和清单，显示卸载命令",
+    "controller": "从 Controller 移除",
+    "impact": "移除会撤销入网凭据和节点证书，使用该节点的线路可能中断。主机上的文件需在本机清理。",
+    "remove": "移除节点",
+    "copy": "复制命令",
+    "copied": "命令已复制",
+    "manual": "请选中命令手动复制。",
+    "typeName": "输入节点名称「{name}」确认移除",
+    "removed": "已从 Controller 移除节点"
+  },
   "NodeDetailPage": {
     "title": "节点详情",
     "goal": "节点协议、目标 DNS、连接与引用。"

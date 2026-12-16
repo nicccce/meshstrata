@@ -33,6 +33,7 @@ NODE_INPUTS = {
 QUICK_INPUTS = {
     "quick-controller.py": "scripts/release/quick-controller.py",
     "README.md": "documents/deployment/QUICKSTART.md",
+    "NODE-UNINSTALL.md": "documents/deployment/NODE-UNINSTALL.md",
 }
 CORE_LOCK = "scripts/compat/mihomo/version-lock.json"
 
@@ -62,10 +63,10 @@ def archive(path, folder, names, prefix=""):
                     tar.addfile(member, payload)
 
 
-def snapshot(source, env):
+def snapshot(source, env, quick_inputs):
     names = {
         "go.mod", "go.sum", CORE_LOCK, Path(__file__).relative_to(ROOT).as_posix(),
-        *NODE_INPUTS.values(), *QUICK_INPUTS.values(),
+        *NODE_INPUTS.values(), *quick_inputs.values(),
     }
     packages = subprocess.check_output(
         ["go", "list", "-mod=readonly", "-deps", "-json=Dir,Module,GoFiles,EmbedFiles", *TARGETS.values()],
@@ -109,7 +110,11 @@ def assemble(args, work, env):
     node.mkdir()
     quick.mkdir()
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    inventory = snapshot(source, env)
+    quick_inputs = QUICK_INPUTS.copy()
+    notes = f"documents/releases/{args.version}.md"
+    if (ROOT / notes).is_file():
+        quick_inputs["RELEASE-NOTES.md"] = notes
+    inventory = snapshot(source, env, quick_inputs)
     write_json(node / "source-files.json", inventory)
     source_digest = sha(node / "source-files.json")
     build_commit = f"{base}+working-tree.{source_digest[:16]}"
@@ -130,7 +135,7 @@ def assemble(args, work, env):
         "dirty": True, "build_time": now, "version": args.version,
         "go_version": subprocess.check_output(["go", "version"], env=env, text=True).strip(),
         "mihomo_version": core["version"], "mihomo_sha256": core["binary_sha256"],
-        "trust": "Quickstart candidate signing key",
+        "trust": "Quickstart candidate signing key" if "-rc." in args.version else "Quickstart local signing key",
         "files": {name: sha(node / name) for name in NODE_FILES if name != "manifest.json"},
     })
     write_sums(node, NODE_FILES)
@@ -155,10 +160,10 @@ def assemble(args, work, env):
     # can pin the completed node archive without introducing a digest cycle.
     pins = ":".join((sha(node_archive), key_sha, installer_sha))
     build("controller", quick / "meshstrata-controller", source, env, identity, pins=pins)
-    for name, path in QUICK_INPUTS.items():
+    for name, path in quick_inputs.items():
         shutil.copyfile(source / path, quick / name)
     (quick / "quick-controller.py").chmod(0o755)
-    names = ("meshstrata-controller", "meshstrata-node.tar.gz", *QUICK_INPUTS)
+    names = ("meshstrata-controller", "meshstrata-node.tar.gz", *quick_inputs)
     write_sums(quick, names)
     output = work / args.output.name
     archive(output, quick, (*names, "SHA256SUMS"), prefix="quickstart/")
@@ -175,8 +180,8 @@ def main():
     args.signing_key = args.signing_key.resolve(strict=True)
     args.output = args.output.absolute()
     sums = args.output.with_name(args.output.name + ".sha256")
-    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+", args.version):
-        parser.error("--version must be a release candidate, such as v0.1.0-rc.2")
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?", args.version):
+        parser.error("--version must be a release or release candidate, such as v0.1.0 or v0.1.0-rc.2")
     if not re.fullmatch(r"[a-zA-Z0-9._-]+\.tar\.gz", args.output.name):
         parser.error("--output must end in .tar.gz and use a shell-safe basename")
     if args.output.exists() or sums.exists() or args.output.is_symlink() or sums.is_symlink():

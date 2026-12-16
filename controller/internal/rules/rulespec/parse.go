@@ -3,6 +3,8 @@ package rulespec
 
 import (
 	"net/netip"
+	"regexp"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -85,8 +87,8 @@ func ParseTarget(s string) (stage3.RuleTarget, bool) {
 		return stage3.RuleTarget{Builtin: s}, true
 	case id.Valid():
 		return stage3.RuleTarget{RouteID: id}, true
-	case s == stage3.AllProxies:
-		return stage3.RuleTarget{Group: s}, true
+	case s == "PROXY" || s == stage3.AllProxies:
+		return stage3.RuleTarget{Group: stage3.AllProxies}, true
 	case strings.HasPrefix(s, "Exit-"):
 		node, policy, custom := strings.Cut(s[len("Exit-"):], "-Egress-")
 		expected, err := stage3.ExitGroupName(domain.ID(node), domain.ID(policy))
@@ -99,6 +101,13 @@ func ParseTarget(s string) (stage3.RuleTarget, bool) {
 
 func TargetText(target stage3.RuleTarget) string {
 	return target.Builtin + string(target.RouteID) + target.Group
+}
+
+var geoIP = regexp.MustCompile(`^([A-Z]{2}|LAN)$`)
+var geoSite = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,79}(@[a-z0-9_-]{1,32})?$`)
+
+func ipRule(kind string) bool {
+	return kind == "IP-CIDR" || kind == "IP-CIDR6" || kind == "GEOIP"
 }
 
 func ruleValue(kind, value string) (string, bool) {
@@ -116,6 +125,17 @@ func ruleValue(kind, value string) (string, bool) {
 			return "", false
 		}
 		return p.Masked().String(), true
+	case "GEOIP":
+		v := strings.ToUpper(value)
+		return v, geoIP.MatchString(v)
+	case "GEOSITE":
+		v := strings.ToLower(value)
+		return v, geoSite.MatchString(v)
+	case "DST-PORT", "SRC-PORT":
+		port, err := strconv.ParseUint(value, 10, 16)
+		return strconv.FormatUint(port, 10), err == nil && port > 0
+	case "NETWORK":
+		return value, value == "tcp" || value == "udp"
 	case "RULE-SET":
 		return value, domain.ID(value).Valid()
 	case "MATCH":
@@ -156,7 +176,7 @@ func ParseSource(source string) ([]stage3.RuleLine, []stage3.Issue) {
 	}
 	var rules, matches []stage3.RuleLine
 	var issues []stage3.Issue
-	yaml, started, indent := false, false, -1
+	list, started, indent := false, false, -1
 	for i, line := range strings.Split(source, "\n") {
 		n := i + 1
 		line = strings.TrimSuffix(line, "\r")
@@ -178,12 +198,19 @@ func ParseSource(source string) ([]stage3.RuleLine, []stage3.Issue) {
 		if s == "" || strings.HasPrefix(s, "#") {
 			continue
 		}
+		// A comment starts only after whitespace. No rule field accepts '#'.
+		if i := strings.IndexByte(s, '#'); i > 0 && (s[i-1] == ' ' || s[i-1] == '\t') {
+			s = strings.TrimRight(s[:i], " \t")
+		}
 		if !started && off == 0 && strings.TrimRight(s, " \t") == "rules:" {
-			yaml, started = true, true
+			list, started = true, true
 			continue
 		}
+		if !started && strings.HasPrefix(s, "- ") {
+			list = true // Pasted list without its optional rules: header.
+		}
 		started = true
-		if yaml {
+		if list {
 			if strings.Contains(line[:off], "\t") || !strings.HasPrefix(s, "- ") || indent >= 0 && indent != off {
 				issues = append(issues, issue(n, off+1, domain.InvalidArgument))
 				continue
@@ -208,9 +235,9 @@ func ParseSource(source string) ([]stage3.RuleLine, []stage3.Issue) {
 		switch kind {
 		case "MATCH":
 			min, max = 2, 2
-		case "IP-CIDR", "IP-CIDR6":
+		case "IP-CIDR", "IP-CIDR6", "GEOIP":
 			max = 4
-		case "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "RULE-SET":
+		case "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "RULE-SET", "GEOSITE", "DST-PORT", "SRC-PORT", "NETWORK":
 		default:
 			code := domain.InvalidArgument
 			if kind != "" && !strings.ContainsFunc(kind, func(r rune) bool { return !(r >= 'A' && r <= 'Z' || r == '-' || r >= '0' && r <= '9') }) {
@@ -314,7 +341,7 @@ func ValidateProfile(s stage3.ProfileSnapshot) bool {
 		if !valueOK || value != r.Value || !targetOK || target != r.Target ||
 			match != (r.Kind == "MATCH") || r.Line <= 0 || r.Line > stage3.MaxRuleSourceBytes ||
 			r.Column <= 0 || r.Column > stage3.MaxRuleSourceBytes || locations[r.Line] || !match && r.Line <= last ||
-			r.NoResolve && r.Kind != "IP-CIDR" && r.Kind != "IP-CIDR6" {
+			r.NoResolve && !ipRule(r.Kind) {
 			return false
 		}
 		locations[r.Line], last = true, r.Line

@@ -9178,6 +9178,20 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "client_groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": { "type": "string" },
+                          "type": { "enum": ["select", "url-test", "fallback"] },
+                          "proxies": { "type": "array", "items": { "type": "string" } },
+                          "default_selected": { "type": "string" }
+                        },
+                        "required": ["name", "type", "proxies"],
+                        "additionalProperties": false
+                      }
+                    },
                     "proxy_labels": {
                       "type": "array",
                       "items": {
@@ -9207,6 +9221,12 @@
                         "$ref": "#/components/schemas/BusinessChoice"
                       }
                     },
+                    "rules": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "issues": {
                       "type": "array",
                       "items": {
@@ -9215,8 +9235,10 @@
                     }
                   },
                   "required": [
+                    "client_groups",
                     "proxy_labels",
                     "groups",
+                    "rules",
                     "issues"
                   ],
                   "additionalProperties": false
@@ -13096,6 +13118,9 @@
           "all_routes_group": {
             "type": "boolean"
           },
+          "auto_select": {
+            "type": "boolean"
+          },
           "group_by_exit": {
             "type": "boolean"
           },
@@ -13116,6 +13141,13 @@
                 "maxItems": 8
               },
               "proxy_servers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8
+              },
+              "direct": {
                 "type": "array",
                 "items": {
                   "type": "string"

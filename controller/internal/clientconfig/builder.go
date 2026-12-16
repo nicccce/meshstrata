@@ -10,6 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/nicccce/meshstrata/controller/internal/clientdns"
 	"github.com/nicccce/meshstrata/controller/internal/rules/rulespec"
 	"github.com/nicccce/meshstrata/controller/internal/stage3"
 	"github.com/nicccce/meshstrata/internal/control"
@@ -25,7 +26,6 @@ func NewBuilder(stage3.ClientOptions) (*Builder, error) { return &Builder{}, nil
 const (
 	limitedCoverage = domain.ErrorCode("LIMITED_COVERAGE")
 	dnsNotInferred  = domain.ErrorCode("DNS_EGRESS_NOT_INFERRED")
-	dnsConflict     = domain.ErrorCode("DNS_POLICY_CONFLICT")
 	egressNotProven = domain.ErrorCode("DNS_TERMINAL_EGRESS_NOT_CHECKED")
 	entryPending    = domain.ErrorCode("ENTRY_NOT_CONFIRMED")
 )
@@ -36,7 +36,10 @@ type group struct {
 	Name            string   `json:"name"`
 	Type            string   `json:"type"`
 	Proxies         []string `json:"proxies"`
-	DefaultSelected string   `json:"default-selected"`
+	DefaultSelected string   `json:"default-selected,omitempty"`
+	URL             string   `json:"url,omitempty"`
+	Interval        int      `json:"interval,omitempty"`
+	Tolerance       int      `json:"tolerance,omitempty"`
 	EmptyFallback   string   `json:"empty-fallback"`
 	DisableUDP      bool     `json:"disable-udp"`
 	ids             []domain.ID
@@ -47,7 +50,6 @@ type plan struct {
 	groups  []group
 	routes  map[domain.ID]string
 	names   map[string]int
-	rules   []string
 	extras  map[string]inlineProvider
 	dns     dnsConfig
 }
@@ -93,6 +95,56 @@ func validateEntry(e stage3.EntryView, draft bool) bool {
 
 func proxyName(e stage3.EntryView) string { return "Entry-" + string(e.ID) }
 
+const (
+	automatic = "自动选择"
+	failover  = "故障转移"
+	probeURL  = "https://www.gstatic.com/generate_204"
+)
+
+// Older subscriptions have neither extension. Preserve their stable entry
+// identifiers and selector layout until they opt in to either feature.
+func clientDefaults(prefs stage3.ClientPreferences) bool {
+	return prefs.AutoSelect || len(prefs.DNS.Direct) > 0
+}
+
+// Only use labels that work as both Mihomo rule targets and DNS fragments.
+// Reserved names, duplicate labels and punctuation cannot shadow an outbound.
+func displayProxy(e stage3.EntryView, used map[string]bool) string {
+	label := strings.Trim(strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || strings.ContainsRune("._-", r) {
+			return r
+		}
+		return '-'
+	}, e.Name), "-")
+	switch strings.ToUpper(label) {
+	case "", "GLOBAL", "DIRECT", "PROXY", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "ALL-PROXIES", "DNS", "DEFAULT", automatic, failover:
+		label = "Route-" + label
+	}
+	if strings.HasPrefix(label, "Exit-") || strings.HasPrefix(label, "Entry-") {
+		label = "Route-" + label
+	}
+	if used[label] {
+		label += "-" + string(e.ID[len(e.ID)-8:])
+		if used[label] {
+			return proxyName(e)
+		}
+	}
+	return label
+}
+
+func (p *plan) automaticGroups(selected domain.ID) {
+	main := &p.groups[0]
+	members := main.Proxies
+	main.Proxies = append([]string{automatic, failover, "DIRECT"}, members...)
+	if selected == "" {
+		main.DefaultSelected = automatic
+	}
+	test := group{Name: automatic, Type: "url-test", Proxies: members, URL: probeURL, Interval: 300, Tolerance: 50, EmptyFallback: "REJECT", DisableUDP: main.DisableUDP}
+	backup := test
+	backup.Name, backup.Type, backup.Tolerance = failover, "fallback", 0
+	p.groups = append(p.groups, test, backup)
+}
+
 func validName(n string) bool {
 	if n == "" || len(n) > 128 || strings.TrimSpace(n) != n || !utf8.ValidString(n) ||
 		strings.ContainsFunc(n, func(r rune) bool {
@@ -132,6 +184,9 @@ func compile(s stage3.ClientSnapshot, draft bool) (*plan, error) {
 	if opts.IPv6 { // ClientSnapshot lacks IPv6 target and client capability evidence.
 		return block("/preferences/ipv6", domain.NotImplemented)
 	}
+	if opts.AutoSelect && !opts.AllRoutesGroup {
+		return block("/preferences/all_routes_group", domain.InvalidArgument)
+	}
 	if opts.AllRoutesGroup {
 		p.names[stage3.AllProxies] = 0
 		p.groups = append(p.groups, newGroup(stage3.AllProxies, opts.BusinessUDP))
@@ -147,12 +202,16 @@ func compile(s stage3.ClientSnapshot, draft bool) (*plan, error) {
 	for i, e := range s.Entries {
 		path := "/entries/" + strconv.Itoa(i)
 		if !validateEntry(e, draft) || seenID[e.ID] || e.IdentityID != "" && identities[e.IdentityID] ||
-			p.routes[e.Route.Pin.ID] != "" || !validName(e.Name) || labels[proxyName(e)] {
+			p.routes[e.Route.Pin.ID] != "" || !validName(e.Name) {
 			return block(path, domain.InvalidArgument)
 		}
-		seenID[e.ID], identities[e.IdentityID], labels[proxyName(e)] = true, true, true
-		p.routes[e.Route.Pin.ID] = proxyName(e)
-		p.preview.ProxyLabels = append(p.preview.ProxyLabels, stage3.ProxyLabel{Name: proxyName(e), DisplayName: e.Name, EntryID: e.ID})
+		name := proxyName(e)
+		if clientDefaults(opts) {
+			name = displayProxy(e, labels)
+		}
+		seenID[e.ID], identities[e.IdentityID], labels[name] = true, true, true
+		p.routes[e.Route.Pin.ID] = name
+		p.preview.ProxyLabels = append(p.preview.ProxyLabels, stage3.ProxyLabel{Name: name, DisplayName: e.Name, EntryID: e.ID})
 		endpoint := e.Endpoint
 		if e.Sync != "confirmed" {
 			p.issue(path, noRule, entryPending)
@@ -167,7 +226,7 @@ func compile(s stage3.ClientSnapshot, draft bool) (*plan, error) {
 			endpoints[addr] = true
 		}
 		if ip, err := netip.ParseAddr(endpoint.Host); err == nil {
-			if !ip.Is4() || !dnsIP(ip) {
+			if !ip.Is4() || !clientdns.ValidIP(ip) {
 				return block(path+"/endpoint", domain.InvalidArgument)
 			}
 		} else if d, ok := rulespec.CanonicalDomain(endpoint.Host); !ok || d != endpoint.Host {
@@ -178,7 +237,7 @@ func compile(s stage3.ClientSnapshot, draft bool) (*plan, error) {
 			return block(path+"/business_udp", domain.InvalidArgument)
 		}
 		if opts.AllRoutesGroup {
-			p.groups[0].add(e)
+			p.groups[0].add(e.ID, name)
 		}
 		terminal := tail.Hops[len(tail.Hops)-1].NodeID
 		policy := tail.Egress.ID
@@ -203,7 +262,7 @@ func compile(s stage3.ClientSnapshot, draft bool) (*plan, error) {
 				p.names[name] = n
 				p.groups = append(p.groups, newGroup(name, opts.BusinessUDP))
 			}
-			p.groups[n].add(e)
+			p.groups[n].add(e.ID, p.routes[e.Route.Pin.ID])
 		}
 	}
 	if customEgress {
@@ -241,7 +300,18 @@ func compile(s stage3.ClientSnapshot, draft bool) (*plan, error) {
 		if g.DefaultSelected == "" {
 			return block("/preferences/selections", domain.InvalidArgument)
 		}
-		p.preview.Groups = append(p.preview.Groups, stage3.GroupChoice{Name: g.Name, SelectedEntryID: chosen})
+		if !opts.AutoSelect || i != 0 || selected[g.Name] != "" {
+			p.preview.Groups = append(p.preview.Groups, stage3.GroupChoice{Name: g.Name, SelectedEntryID: chosen})
+		}
+	}
+	if opts.AutoSelect {
+		p.automaticGroups(selected[stage3.AllProxies])
+	} else if opts.AllRoutesGroup && clientDefaults(opts) {
+		p.groups[0].Proxies = append(p.groups[0].Proxies, "DIRECT")
+	}
+	p.preview.ClientGroups = []stage3.ClientGroup{}
+	for _, g := range p.groups {
+		p.preview.ClientGroups = append(p.preview.ClientGroups, stage3.ClientGroup{Name: g.Name, Type: g.Type, Proxies: g.Proxies, DefaultSelected: g.DefaultSelected})
 	}
 	if err := p.compileRules(s); err != nil {
 		return p, err
@@ -253,8 +323,8 @@ func newGroup(name string, udp bool) group {
 	return group{Name: name, Type: "select", EmptyFallback: "REJECT", DisableUDP: !udp}
 }
 
-func (g *group) add(e stage3.EntryView) {
-	g.Proxies, g.ids = append(g.Proxies, proxyName(e)), append(g.ids, e.ID)
+func (g *group) add(id domain.ID, name string) {
+	g.Proxies, g.ids = append(g.Proxies, name), append(g.ids, id)
 }
 
 func (p *plan) target(t stage3.RuleTarget) (string, bool) {
@@ -269,9 +339,13 @@ func (p *plan) target(t stage3.RuleTarget) (string, bool) {
 	return t.Group, ok
 }
 
-func project(input stage3.GenerationInput) ([]fields, error) {
+func project(input stage3.GenerationInput) (*plan, []fields, error) {
 	if err := stage3.ValidateGenerationBinding(input); err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+	p, err := compile(input.Snapshot, false)
+	if err != nil {
+		return nil, nil, err
 	}
 	out := make([]fields, 0, len(input.Secrets))
 	seen := map[string]bool{}
@@ -282,12 +356,12 @@ func project(input stage3.GenerationInput) ([]fields, error) {
 			secret = strings.ToLower(c.UUID)
 		}
 		if seen[secret] {
-			return nil, failure("/entries/"+strconv.Itoa(i)+"/credential", domain.InvalidArgument)
+			return nil, nil, failure("/entries/"+strconv.Itoa(i)+"/credential", domain.InvalidArgument)
 		}
 		seen[secret] = true
 		q := e.Endpoint
 		udp := input.Snapshot.Preferences.BusinessUDP
-		proxy := fields{"name": proxyName(e), "server": q.Host, "port": q.Port, "ip-version": "ipv4"}
+		proxy := fields{"name": p.preview.ProxyLabels[i].Name, "server": q.Host, "port": q.Port, "ip-version": "ipv4"}
 		switch q.Protocol {
 		case domain.SS2022:
 			proxy["type"], proxy["cipher"], proxy["password"], proxy["udp"] = "ss", q.Cipher, c.Password, udp
@@ -308,20 +382,21 @@ func project(input stage3.GenerationInput) ([]fields, error) {
 		}
 		out = append(out, proxy)
 	}
-	return out, nil
+	return p, out, nil
 }
 
 func (b *Builder) BuildFull(input stage3.GenerationInput) (stage3.FullConfig, error) {
-	proxies, err := project(input)
+	p, proxies, err := project(input)
 	if err != nil {
 		return nil, err
 	}
-	p, err := compile(input.Snapshot, false)
-	if err != nil {
-		return nil, err
-	}
+	defaults := clientDefaults(input.Snapshot.Preferences)
 	c := fields{"mode": "rule", "ipv6": false, "allow-lan": false, "dns": p.dns, "proxies": proxies,
-		"rules": p.rules, "proxy-groups": p.groups, "profile": fields{"store-selected": false, "store-fake-ip": false}}
+		"rules": p.preview.Rules, "proxy-groups": p.groups, "profile": fields{"store-selected": defaults, "store-fake-ip": false}}
+	if defaults {
+		c["mixed-port"], c["bind-address"] = 7890, "127.0.0.1"
+		c["unified-delay"], c["tcp-concurrent"], c["log-level"] = true, true, "info"
+	}
 	if len(p.extras) != 0 {
 		c["rule-providers"] = p.extras
 	}
@@ -336,11 +411,8 @@ func (b *Builder) BuildFull(input stage3.GenerationInput) (stage3.FullConfig, er
 }
 
 func (b *Builder) BuildProvider(input stage3.GenerationInput) (stage3.ProxyProvider, error) {
-	proxies, err := project(input)
+	_, proxies, err := project(input)
 	if err != nil {
-		return nil, err
-	}
-	if _, err = compile(input.Snapshot, false); err != nil {
 		return nil, err
 	}
 	buf, err := render(fields{"proxies": proxies})

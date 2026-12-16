@@ -15,6 +15,11 @@ import (
 	"github.com/nicccce/meshstrata/internal/domain"
 )
 
+// The marker distinguishes the bounded echo check from a TLS ClientHello on
+// the same port. External TCP echo services still receive exactly 64 bytes.
+const SetupProbePrefix = "MSPROBE1"
+const SetupProbeSize = 64
+
 const SetupContract = "meshstrata.setup.v1"
 const SubprotocolV2Setup = "meshstrata.control.v2.setup-v1"
 

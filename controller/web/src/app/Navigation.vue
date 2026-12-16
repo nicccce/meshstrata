@@ -1,3 +1,36 @@
 <script setup lang="ts">
-import { computed } from 'vue'; import { appContext } from './context'; import { livePageAvailable } from './access'; import { useI18n } from 'vue-i18n'; import { useRoute } from 'vue-router'; import { pageLocation } from './router'; import type { PageName } from './routes'; const { t } = useI18n(); const route = useRoute(); defineEmits<{ navigate: [] }>(); const allLinks: PageName[] = ['overview', 'nodes', 'routes', 'subscriptions', 'rule-profiles', 'activity', 'settings']; const links = computed(() => allLinks.filter(name => appContext.value.mode === 'demo' ? name !== 'settings' : livePageAvailable(appContext.value,name)))
-</script><template><div class="nav-content"><RouterLink class="brand" :to="pageLocation('overview')" @click="$emit('navigate')"><span class="brand-mark" aria-hidden="true">▰</span><span>{{ t('app.name') }}<small>{{ t('app.label') }}</small></span></RouterLink><nav :aria-label="t('app.navigation')"><template v-for="item in links" :key="item"><p v-if="item === 'subscriptions'" class="nav-group" :class="{ selected: route.path.startsWith('/client-config') }">{{ t('nav.clientConfig') }}</p><RouterLink :to="pageLocation(item)" :class="['nav-item', { active: route.meta.parent === item, child: ['subscriptions', 'rule-profiles'].includes(item) }]" :aria-current="route.meta.parent === item ? 'page' : undefined" @click="$emit('navigate')">{{ t(`nav.${item}`) }}</RouterLink></template></nav><div v-if="appContext.mode === 'demo'" class="sidebar-bottom"><RouterLink class="nav-item" :class="{ active: route.meta.parent === 'settings' }" :to="pageLocation('settings')" @click="$emit('navigate')">{{ t('nav.settings') }}</RouterLink><RouterLink class="nav-item" :to="pageLocation('login')" @click="$emit('navigate')">{{ t('nav.login') }}</RouterLink></div></div></template>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { appContext } from './context'
+import { livePageAvailable } from './access'
+import { pageLocation } from './router'
+import Icon from '../components/Icon.vue'
+import Brand from '../components/Brand.vue'
+defineEmits<{ navigate: [] }>()
+const { t } = useI18n(), route = useRoute()
+const sections = [
+  { title: 'network', links: ['overview', 'nodes', 'routes'] },
+  { title: 'clientConfig', links: ['subscriptions', 'rule-profiles'] },
+  { title: 'system', links: ['activity', 'settings', 'login'] },
+] as const
+const groups = computed(() => sections.map(group => ({
+  title: group.title, links: group.links.filter(name => appContext.value.mode === 'demo' ||
+    livePageAvailable(appContext.value, name)),
+})).filter(group => group.links.length))
+</script>
+<template>
+  <div class="nav-content">
+    <RouterLink class="brand" :to="pageLocation('overview')" @click="$emit('navigate')"><Brand /></RouterLink>
+    <nav :aria-label="t('app.navigation')">
+      <template v-for="group in groups" :key="group.title">
+        <p class="nav-group">{{ t('nav.' + group.title) }}</p>
+        <RouterLink v-for="item in group.links" :key="item" :to="pageLocation(item)"
+          :class="['nav-item', { active: route.meta.parent === item }]"
+          :aria-current="route.meta.parent === item ? 'page' : undefined" @click="$emit('navigate')">
+          <Icon :name="item" />{{ t('nav.' + item) }}
+        </RouterLink>
+      </template>
+    </nav>
+  </div>
+</template>

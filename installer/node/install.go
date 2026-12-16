@@ -30,11 +30,12 @@ import (
 )
 
 const (
-	configDir   = "/etc/meshstrata-node"
-	stateDir    = "/var/lib/meshstrata-node"
-	binDir      = "/opt/meshstrata-node"
-	serviceName = "meshstrata-node"
-	configPath  = configDir + "/agent.json"
+	configDir       = "/etc/meshstrata-node"
+	stateDir        = "/var/lib/meshstrata-node"
+	binDir          = "/opt/meshstrata-node"
+	serviceName     = "meshstrata-node"
+	configPath      = configDir + "/agent.json"
+	maintenancePath = configDir + "/meshstrata-installer"
 )
 
 var (
@@ -257,6 +258,11 @@ func createFile(path string, data []byte, mode os.FileMode, uid, gid int) error 
 	} else if !errors.Is(e, os.ErrNotExist) {
 		return ErrConflict
 	}
+	return writeNewFile(path, data, mode, uid, gid)
+}
+
+// writeNewFile writes into an already checked parent and never overwrites.
+func writeNewFile(path string, data []byte, mode os.FileMode, uid, gid int) error {
 	f, e := os.CreateTemp(filepath.Dir(path), ".meshstrata-write-")
 	if e != nil {
 		return e
@@ -569,6 +575,13 @@ func Install(ctx context.Context, o Options, input *os.File, w io.Writer) (Resul
 	if e = unix.Flock(int(lock.Fd()), unix.LOCK_EX|unix.LOCK_NB); e != nil {
 		return result, errors.New("INSTALL_BUSY")
 	}
+	if _, e = os.Lstat(purgeRecordPath); !errors.Is(e, os.ErrNotExist) {
+		return result, errors.New("INSTALL_UNINSTALL_PURGE_PENDING")
+	}
+	currentMark, e := plain(configDir+installMarker, 4096)
+	if e != nil || !bytes.Equal(currentMark, mark) {
+		return result, ErrConflict
+	}
 	if e = syncDir(configDir); e != nil {
 		return result, e
 	}
@@ -597,6 +610,9 @@ func Install(ctx context.Context, o Options, input *os.File, w io.Writer) (Resul
 		return result, e
 	}
 	if e = createFile(configDir+"/manifest.json", p.Files["manifest.json"], 0644, 0, 0); e != nil {
+		return result, e
+	}
+	if e = createFile(maintenancePath, p.Files["meshstrata-installer"], 0755, 0, 0); e != nil {
 		return result, e
 	}
 	if e = createFile(unitPath, unit, mode, 0, 0); e != nil {

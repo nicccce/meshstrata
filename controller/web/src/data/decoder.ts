@@ -30,7 +30,7 @@ export const verification = enumOf(['not_checked', 'verified', 'failed', 'incomp
 export const protocol = enumOf(['ss2022', 'trojan', 'vless', 'hysteria2'])
 const code = pattern(/^[A-Z][A-Z0-9_]{0,63}$/)
 // Only schema member names / numeric indexes. Arbitrary values and params are never exposed.
-const fieldNames = new Set('name source sets domains node_id node_config dns pin revision digest hops endpoint host port protocol cipher server_name reality_public_key short_id tls_leaf_sha256 dial_ip egress egress_is_default business_udp target targets rules destination no_resolve interface authenticated preferences mode ipv6 all_routes_group group_by_exit selections selected_entry_id bootstrap proxy_servers business routes profile expires_at expected_revision idempotency_key deadline sockets spec address requested_port transport certificate private_key reality_key reality_destination server_names short_ids pool_first pool_last'.split(' '))
+const fieldNames = new Set('name source sets domains node_id next_node node_config dns pin revision digest hops endpoint host port protocol cipher server_name reality_public_key short_id tls_leaf_sha256 dial_ip egress egress_is_default business_udp target targets rules destination no_resolve interface authenticated preferences mode ipv6 all_routes_group group_by_exit auto_select direct selections selected_entry_id bootstrap proxy_servers business routes profile expires_at expected_revision idempotency_key deadline sockets spec address requested_port transport certificate private_key reality_key reality_destination server_names short_ids pool_first pool_last'.split(' '))
 const pointer: Decode<string> = v => typeof v === 'string' && v.length <= 512 && (v === '' || (v.startsWith('/') && v.slice(1).split('/').every(p => fieldNames.has(p) || /^\d{1,5}$/.test(p)))) ? v : ''
 export const problem: Decode<C.Problem> = object({ code, current_revision: optional(revision), fields: optional(array(object({ path: pointer, code }), 128)) })
 export const businessIssue: Decode<C.BusinessIssueWire> = object({ path: pointer, line: integer(0), column: integer(0), code })
@@ -54,7 +54,7 @@ export const catalog: Decode<C.CatalogWire> = object({ pin, name: string, source
 export const target: Decode<C.EgressTargetWire> = object({ node_id: id, type: enumOf(['node_default','interface','http','socks5']), interface: string, host: string, dial_ip: string, port: integer(0,65535), authenticated: bool })
 export const egress: Decode<C.EgressWire> = object({ pin, name: string, node_id: id, target: optional(target), dns: optional(pin), targets: optional(array(pin)), rules: optional(array(object({ destination: string, target: nullable(pin), no_resolve: bool }))), verification, observation: optional(object({ scope: enumOf(['tcp_canary']), business_udp: enumOf(['not_checked']), node_revision: revision, dns: pin, target: pin, interface: string, source_ip: string, observed_at: timestamp, expires_at: timestamp, current: bool })) })
 const strings = array(string)
-export const preferences: Decode<C.ClientPreferencesWire> = object({ mode: enumOf(['', 'tun','system_proxy']), ipv6: bool, business_udp: bool, all_routes_group: bool, group_by_exit: bool, selections: array(object({ name: string, selected_entry_id: id })), dns: object({ bootstrap: strings, proxy_servers: strings, business: strings }) })
+export const preferences: Decode<C.ClientPreferencesWire> = object({ mode: enumOf(['', 'tun','system_proxy']), ipv6: bool, business_udp: bool, all_routes_group: bool, group_by_exit: bool, auto_select: optional(bool), selections: array(object({ name: string, selected_entry_id: id })), dns: object({ bootstrap: strings, proxy_servers: strings, business: strings, direct: optional(strings) }) })
 const entry: Decode<C.SubscriptionEntryWire> = object({ id, identity_id: id, generation: revision, route: pin, name: string, host: optional(string), port: optional(integer(1,65535)), protocol: optional(protocol), expires_at: timestamp, revoked_at: nullable(timestamp), sync: string, cleanup: string })
 const managementFields = { id, name: string, revision, updated_at: timestamp, expires_at: timestamp, revoked_at: nullable(timestamp), profile: pin, entries: array(entry), sync: string }
 export const subscriptionManagement: Decode<C.SubscriptionManagementWire> = object(managementFields)
@@ -70,7 +70,12 @@ export const pinAccepted: Decode<{ pin: C.PinWire }> = object({ pin })
 export const capabilities: Decode<C.CapabilitiesWire> = object({ contract: enumOf(['meshstrata.frontend.v1']), instance_id: pattern(/^[A-Za-z0-9_-]{1,128}$/), api: object({ auth: bool, nodes: bool, tasks: bool, preparation: bool, routes: bool, catalog: bool, egress: bool, subscriptions: bool }), journeys: object({ node_setup: enumOf(['unavailable']), dual_reality: enumOf(['unavailable']), cleanup_status: enumOf(['unavailable']), bounded_logs: enumOf(['unavailable']) }) })
 export const enrollmentStatus: Decode<C.EnrollmentStatusWire> = object({ node_id: id, state: string, expires_at: nullable(timestamp), relay_node_id: nullable(id) })
 export const routeReview: Decode<C.RouteReviewWire> = object({ pin, nodes: array(id,8), blocking: array(businessIssue), warnings: array(businessIssue) })
-export const subscriptionPreview: Decode<C.SubscriptionPreviewWire> = object({ proxy_labels: array(object({ name: string, display_name: string, entry_id: id })), groups: array(object({ name: string, selected_entry_id: id })), issues: array(businessIssue) })
+export const subscriptionPreview: Decode<C.SubscriptionPreviewWire> = object({
+  client_groups: optional(array(object({ name:string, type:string, proxies:strings, default_selected:optional(string) }))),
+  proxy_labels: array(object({ name: string, display_name: string, entry_id: id })),
+  groups: array(object({ name: string, selected_entry_id: id })),
+  rules: optional(array(string, 8193)), issues: array(businessIssue, 8400),
+})
 export const archive: Decode<C.ArchiveWire> = object({ id, archived: v => v === true ? true : invalid(), cleanup: enumOf(['pending','not_required']) })
 // Explicit sensitive Copy URL response only. Trusted public origin is deployment input,
 // never taken from this response. Caller clears the result after copy/leave.

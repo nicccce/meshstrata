@@ -25,6 +25,7 @@ type DNS struct {
 	Bootstrap    []string `json:"bootstrap"`
 	ProxyServers []string `json:"proxy_servers"`
 	Business     []string `json:"business"`
+	Direct       []string `json:"direct,omitempty"`
 }
 type Preferences struct {
 	Mode           string   `json:"mode"`
@@ -32,19 +33,20 @@ type Preferences struct {
 	BusinessUDP    bool     `json:"business_udp"`
 	AllRoutesGroup bool     `json:"all_routes_group"`
 	GroupByExit    bool     `json:"group_by_exit"`
+	AutoSelect     bool     `json:"auto_select,omitempty"`
 	Selections     []Choice `json:"selections"`
 	DNS            DNS      `json:"dns"`
 }
 
 func (p Preferences) private() stage3.ClientPreferences {
-	v := stage3.ClientPreferences{Mode: p.Mode, IPv6: p.IPv6, BusinessUDP: p.BusinessUDP, AllRoutesGroup: p.AllRoutesGroup, GroupByExit: p.GroupByExit, DNS: stage3.ClientDNS{Bootstrap: p.DNS.Bootstrap, ProxyServers: p.DNS.ProxyServers, Business: p.DNS.Business}}
+	v := stage3.ClientPreferences{Mode: p.Mode, IPv6: p.IPv6, BusinessUDP: p.BusinessUDP, AllRoutesGroup: p.AllRoutesGroup, GroupByExit: p.GroupByExit, AutoSelect: p.AutoSelect, DNS: stage3.ClientDNS{Bootstrap: p.DNS.Bootstrap, ProxyServers: p.DNS.ProxyServers, Business: p.DNS.Business, Direct: p.DNS.Direct}}
 	for _, c := range p.Selections {
 		v.Selections = append(v.Selections, stage3.GroupChoice{Name: c.Name, SelectedEntryID: c.EntryID})
 	}
 	return v
 }
 func preferences(p stage3.ClientPreferences) Preferences {
-	v := Preferences{Mode: p.Mode, IPv6: p.IPv6, BusinessUDP: p.BusinessUDP, AllRoutesGroup: p.AllRoutesGroup, GroupByExit: p.GroupByExit, Selections: []Choice{}, DNS: DNS{p.DNS.Bootstrap, p.DNS.ProxyServers, p.DNS.Business}}
+	v := Preferences{Mode: p.Mode, IPv6: p.IPv6, BusinessUDP: p.BusinessUDP, AllRoutesGroup: p.AllRoutesGroup, GroupByExit: p.GroupByExit, AutoSelect: p.AutoSelect, Selections: []Choice{}, DNS: DNS{p.DNS.Bootstrap, p.DNS.ProxyServers, p.DNS.Business, p.DNS.Direct}}
 	for _, c := range p.Selections {
 		v.Selections = append(v.Selections, Choice{c.Name, c.SelectedEntryID})
 	}
@@ -265,6 +267,9 @@ func (s *Service) previewSubscription(w http.ResponseWriter, r *http.Request) (a
 	if e != nil {
 		return nil, e
 	}
+	if detail.Revision != v.Entity.Revision {
+		return nil, conflict(detail.Revision)
+	}
 	profile, e := s.Rules.Profile(r.Context(), v.Profile)
 	if e != nil {
 		return nil, e
@@ -281,7 +286,7 @@ func (s *Service) previewSubscription(w http.ResponseWriter, r *http.Request) (a
 	for _, c := range p.Groups {
 		choices = append(choices, Choice{c.Name, c.SelectedEntryID})
 	}
-	return map[string]any{"proxy_labels": labels, "groups": choices, "issues": issues(p.Issues)}, nil
+	return map[string]any{"proxy_labels": labels, "groups": choices, "rules": p.Rules, "client_groups": p.ClientGroups, "issues": issues(p.Issues)}, nil
 }
 
 // Explicitly adopt a reviewed rule Pin, retaining each route Pin and entry identity.

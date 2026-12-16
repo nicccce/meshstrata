@@ -13,7 +13,9 @@ import (
 	"encoding/pem"
 	"errors"
 	"io"
+	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"time"
@@ -142,6 +144,17 @@ func InitializeAdmin(ctx context.Context, cfg config.Controller, input io.Reader
 	req.Header.Set("Origin", s.AllowedOrigins[0])
 	req.Header.Set("X-Meshstrata-Bootstrap", string(proof))
 	transport := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS13, RootCAs: roots}}
+	if s.BootstrapLoopback {
+		// Nginx may not be running yet. Preserve the public Host, SNI and
+		// certificate verification while connecting to the local listener.
+		addr, err := netip.ParseAddrPort(cfg.ListenAddress)
+		if err != nil || !addr.Addr().IsLoopback() || addr.Port() == 0 {
+			return errors.New("bootstrap requires a loopback HTTPS listener")
+		}
+		transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
+			return (&net.Dialer{}).DialContext(ctx, network, addr.String())
+		}
+	}
 	defer transport.CloseIdleConnections()
 	client := &http.Client{Transport: transport, Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, e := client.Do(req)

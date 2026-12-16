@@ -21,7 +21,7 @@ export type SetupStatusWire = {
   report: PinWire | null
   candidate: { dns: PreparationWire['dns']; sockets: PreparationWire['sockets']; endpoint: ProxyEndpointWire & { protocol: 'vless' } } | null
   issue?: { code: string }; observed_at: string | null; expires_at: string | null
-  prepared: { preparation: PreparationWire; hop: PreparedRealityHop } | null
+  prepared: { allowed_next_nodes?: ID[]; preparation: PreparationWire; hop: PreparedRealityHop } | null
 }
 export interface DualRealityChoices { ingress: PreparedRealityHop; exit: PreparedRealityHop; egress: PinWire; business_udp: false }
 export const quickSetupAvailable = false as const
@@ -55,7 +55,7 @@ const decodePreparedHop: d.Decode<PreparedRealityHop> = value => {
   return h
 }
 export const decodeSetupStatus: d.Decode<SetupStatusWire> = value => {
-  const s = d.object<SetupStatusWire>({ contract: d.enumOf(['meshstrata.setup.v1']), node_id: d.id, node_revision: d.revision, plan: d.nullable(d.pin), report: d.nullable(d.pin), state: d.enumOf(['unplanned','awaiting_install','awaiting_report','reported','observing','ready','failed','stale']), issue: d.optional(d.object({ code: d.pattern(/^[A-Z][A-Z0-9_]{0,63}$/) })), observed_at: d.nullable(d.timestamp), expires_at: d.nullable(d.timestamp), candidate: d.nullable(d.object({ dns: d.dns, sockets: d.array(d.socket,1), endpoint: vlessEndpoint })), prepared: d.nullable(d.object({ preparation: d.preparation, hop: decodePreparedHop })) })(value)
+  const s = d.object<SetupStatusWire>({ contract: d.enumOf(['meshstrata.setup.v1']), node_id: d.id, node_revision: d.revision, plan: d.nullable(d.pin), report: d.nullable(d.pin), state: d.enumOf(['unplanned','awaiting_install','awaiting_report','reported','observing','ready','failed','stale']), issue: d.optional(d.object({ code: d.pattern(/^[A-Z][A-Z0-9_]{0,63}$/) })), observed_at: d.nullable(d.timestamp), expires_at: d.nullable(d.timestamp), candidate: d.nullable(d.object({ dns: d.dns, sockets: d.array(d.socket,1), endpoint: vlessEndpoint })), prepared: d.nullable(d.object({ allowed_next_nodes: d.optional(d.array(d.id,8)), preparation: d.preparation, hop: decodePreparedHop })) })(value)
   if (s.state === 'unplanned' && (s.plan !== null || s.report !== null || s.candidate !== null || s.prepared !== null) || s.state !== 'unplanned' && (!s.plan || !s.expires_at) || (s.report === null) !== (s.candidate === null) || (s.state === 'ready') !== (s.prepared !== null) || s.state !== 'ready' && s.observed_at !== null) return invalid()
   if (s.candidate && s.candidate.sockets.length !== 1) return invalid()
   if (s.prepared) {

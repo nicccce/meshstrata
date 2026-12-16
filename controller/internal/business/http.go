@@ -179,6 +179,7 @@ func (s *Service) Handler() http.Handler {
 		add("POST /api/v1/"+plural, true, s.saveEgress(kind))
 		add("PATCH /api/v1/"+plural+"/{id}", true, s.saveEgress(kind))
 	}
+	add("POST /api/v1/egress-policies/default", true, s.defaultEgress)
 	add("POST /api/v1/egress-targets/{id}/credentials", true, s.targetCredentials)
 	add("POST /api/v1/egress-targets/{id}/validate", true, s.checkTarget)
 	add("GET /api/v1/subscriptions", false, s.listSubscriptions)

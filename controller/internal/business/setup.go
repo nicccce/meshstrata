@@ -43,8 +43,9 @@ type PreparedRealityHop struct {
 	DialIP       string                `json:"dial_ip"`
 }
 type SetupPrepared struct {
-	Preparation Preparation        `json:"preparation"`
-	Hop         PreparedRealityHop `json:"hop"`
+	AllowedNextNodes []domain.ID        `json:"allowed_next_nodes"`
+	Preparation      Preparation        `json:"preparation"`
+	Hop              PreparedRealityHop `json:"hop"`
 }
 type SetupStatus struct {
 	Contract     string          `json:"contract"`
@@ -407,7 +408,7 @@ func (s *Service) setupStatus(ctx context.Context, node domain.ID) (SetupStatus,
 		if deps == nil {
 			deps = []string{}
 		}
-		out.Prepared = &SetupPrepared{Preparation: Preparation{NodeID: node, Revision: out.NodeRevision, PreparedRevision: domain.Revision(applied), DNS: dns, Sockets: socks, Dependencies: deps, Observation: observation}, Hop: PreparedRealityHop{NodeID: node, NodeRevision: out.NodeRevision, NodeConfig: socks[0].Pin, Socket: socks[0].Pin, DNS: dns.Pin, Endpoint: report.EndpointPublic, DialIP: dial}}
+		out.Prepared = &SetupPrepared{AllowedNextNodes: p.Choices.AllowedNextNodes, Preparation: Preparation{NodeID: node, Revision: out.NodeRevision, PreparedRevision: domain.Revision(applied), DNS: dns, Sockets: socks, Dependencies: deps, Observation: observation}, Hop: PreparedRealityHop{NodeID: node, NodeRevision: out.NodeRevision, NodeConfig: socks[0].Pin, Socket: socks[0].Pin, DNS: dns.Pin, Endpoint: report.EndpointPublic, DialIP: dial}}
 		return nil
 	})
 	return out, e

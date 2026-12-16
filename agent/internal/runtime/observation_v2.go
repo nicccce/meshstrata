@@ -416,14 +416,15 @@ func probeObservedTarget(ctx context.Context, target ObservedTargetV2, probe net
 			return none, ErrUnavailable
 		}
 	}
-	var nonce [64]byte
+	var nonce [control.SetupProbeSize]byte
 	if _, err := rand.Read(nonce[:]); err != nil {
 		return none, ErrUnavailable
 	}
+	copy(nonce[:], control.SetupProbePrefix)
 	if _, err := conn.Write(nonce[:]); err != nil {
 		return none, ErrUnavailable
 	}
-	var echo [64]byte
+	var echo [control.SetupProbeSize]byte
 	if _, err := io.ReadFull(input, echo[:]); err != nil || !bytes.Equal(echo[:], nonce[:]) {
 		return none, ErrUnavailable
 	}

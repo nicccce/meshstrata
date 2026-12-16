@@ -92,6 +92,13 @@ The state filesystem must support Linux user xattrs: its ownership marker uses
 `user.meshstrata.node-install` so A's pristine directory allowlist is preserved.
 The public CA lives outside the state directory.
 
+The signed Quickstart node release installs a local maintenance command. Run
+`sudo /etc/meshstrata-node/meshstrata-installer uninstall` on the node to preview
+the removal. Add `--confirm` to stop and disable the managed service and remove
+its programs. Add `--purge --confirm` to remove its private configuration and
+state, including node identity and keys. The Quickstart distribution includes
+the full instructions in `NODE-UNINSTALL.md`.
+
 A durable, atomic install intent precedes account/config/state creation. File
 installation uses fsync and no-replace rename; existing bytes/owner/mode and the
 package/policy must match. Unknown existing services, users, directories,
