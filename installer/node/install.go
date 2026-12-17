@@ -44,6 +44,8 @@ var (
 	ErrService  = errors.New("INSTALL_SERVICE_UNAVAILABLE")
 )
 
+func conflict(detail string) error { return fmt.Errorf("%w (%s)", ErrConflict, detail) }
+
 type Strings []string
 
 func (s *Strings) String() string     { return strings.Join(*s, ",") }
@@ -220,12 +222,12 @@ func approve(o Options, cfg config.Agent, w io.Writer) error {
 func safePath(path string) error { return safePathFor(path, 0) }
 func safePathFor(path string, uid int) error {
 	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
-		return ErrConflict
+		return conflict(path)
 	}
 	for p := filepath.Dir(path); ; p = filepath.Dir(p) {
 		st, e := os.Lstat(p)
 		if e != nil || !st.IsDir() || st.Mode()&0022 != 0 || (st.Sys().(*syscall.Stat_t).Uid != 0 && st.Sys().(*syscall.Stat_t).Uid != uint32(uid)) {
-			return ErrConflict
+			return conflict(p)
 		}
 		if p == "/" {
 			break
@@ -252,11 +254,11 @@ func createFile(path string, data []byte, mode os.FileMode, uid, gid int) error 
 		b, e := plain(path, int64(len(data)))
 		s := st.Sys().(*syscall.Stat_t)
 		if e != nil || !st.Mode().IsRegular() || st.Mode().Perm() != mode || s.Uid != uint32(uid) || s.Gid != uint32(gid) || s.Nlink != 1 || !bytes.Equal(b, data) {
-			return ErrConflict
+			return conflict(path)
 		}
 		return nil
 	} else if !errors.Is(e, os.ErrNotExist) {
-		return ErrConflict
+		return conflict(path)
 	}
 	return writeNewFile(path, data, mode, uid, gid)
 }
@@ -283,7 +285,7 @@ func writeNewFile(path string, data []byte, mode os.FileMode, uid, gid int) erro
 		return e
 	}
 	if e = unix.Renameat2(unix.AT_FDCWD, tmp, unix.AT_FDCWD, path, unix.RENAME_NOREPLACE); e != nil {
-		return ErrConflict
+		return conflict(path)
 	}
 	return syncDir(filepath.Dir(path))
 }
@@ -306,11 +308,14 @@ func ownedDir(path string, mode os.FileMode, uid, gid int, mark []byte) error {
 			b, markerErr = plain(path+"/.meshstrata-installer", 4096)
 		}
 		if !st.IsDir() || st.Mode().Perm() != mode || s.Uid != uint32(uid) || s.Gid != uint32(gid) || markerErr != nil || !bytes.Equal(b, mark) {
-			return ErrConflict
+			if path == configDir && markerErr == nil && !bytes.Equal(b, mark) {
+				return conflict(path + ": existing installation differs; run uninstall --purge --confirm before reinstalling")
+			}
+			return conflict(path)
 		}
 		return nil
 	} else if !errors.Is(e, os.ErrNotExist) {
-		return ErrConflict
+		return conflict(path)
 	}
 	tmp, e := os.MkdirTemp(filepath.Dir(path), ".meshstrata-dir-")
 	if e != nil {
@@ -350,7 +355,7 @@ func ownedDir(path string, mode os.FileMode, uid, gid int, mark []byte) error {
 		return e
 	}
 	if e = unix.Renameat2(unix.AT_FDCWD, tmp, unix.AT_FDCWD, path, unix.RENAME_NOREPLACE); e != nil {
-		return ErrConflict
+		return conflict(path)
 	}
 	return syncDir(filepath.Dir(path))
 }
@@ -380,12 +385,12 @@ func account(ctx context.Context, init string) (uint32, uint32, error) {
 		}
 		g, e = user.LookupGroup(serviceName)
 		if e != nil {
-			return 0, 0, ErrConflict
+			return 0, 0, conflict("group " + serviceName)
 		}
 	}
 	gid, e := strconv.ParseUint(g.Gid, 10, 32)
 	if e != nil || gid == 0 {
-		return 0, 0, ErrConflict
+		return 0, 0, conflict("group " + serviceName)
 	}
 	u, e := user.Lookup(serviceName)
 	if e != nil {
@@ -399,17 +404,17 @@ func account(ctx context.Context, init string) (uint32, uint32, error) {
 		}
 		u, e = user.Lookup(serviceName)
 		if e != nil {
-			return 0, 0, ErrConflict
+			return 0, 0, conflict("user " + serviceName)
 		}
 	}
 	uid, e := strconv.ParseUint(u.Uid, 10, 32)
 	if e != nil || uid == 0 || u.Gid != g.Gid || u.HomeDir != stateDir {
-		return 0, 0, ErrConflict
+		return 0, 0, conflict("user " + serviceName)
 	}
 	// A resumed account must retain the disabled login shell and empty group list.
 	passwd, e := os.ReadFile("/etc/passwd")
 	if e != nil {
-		return 0, 0, ErrConflict
+		return 0, 0, conflict("/etc/passwd")
 	}
 	valid := false
 	for line := range strings.SplitSeq(string(passwd), "\n") {
@@ -419,7 +424,7 @@ func account(ctx context.Context, init string) (uint32, uint32, error) {
 		}
 	}
 	if !valid {
-		return 0, 0, ErrConflict
+		return 0, 0, conflict("user " + serviceName + " shell")
 	}
 	return uint32(uid), uint32(gid), nil
 }
@@ -549,12 +554,15 @@ func Install(ctx context.Context, o Options, input *os.File, w io.Writer) (Resul
 	// Check every initial collision before claiming any resource. A durable intent
 	// is atomically installed before creating accounts, payloads, config or state.
 	if _, e = os.Lstat(configDir); errors.Is(e, os.ErrNotExist) {
-		if accountExists() || running(ctx, init) {
-			return result, ErrConflict
+		if accountExists() {
+			return result, conflict("account or group " + serviceName)
+		}
+		if running(ctx, init) {
+			return result, conflict("running service " + serviceName)
 		}
 		for _, path := range []string{stateDir, binDir, unitPath, "/usr/lib/systemd/system/meshstrata-node.service", "/lib/systemd/system/meshstrata-node.service", "/etc/runlevels/default/meshstrata-node", "/run/meshstrata-node.pid", "/run/supervise-daemon/meshstrata-node", "/run/systemd/system/meshstrata-node.service", "/run/systemd/transient/meshstrata-node.service", "/etc/conf.d/meshstrata-node", "/etc/systemd/system/meshstrata-node.service.d", "/run/systemd/system/meshstrata-node.service.d", "/usr/lib/systemd/system/meshstrata-node.service.d"} {
 			if _, e := os.Lstat(path); !errors.Is(e, os.ErrNotExist) {
-				return result, ErrConflict
+				return result, conflict(path)
 			}
 		}
 	}
@@ -566,11 +574,11 @@ func Install(ctx context.Context, o Options, input *os.File, w io.Writer) (Resul
 	}
 	lock, e := os.OpenFile(configDir+"/install.lock", os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0600)
 	if e != nil {
-		return result, ErrConflict
+		return result, conflict(configDir + "/install.lock")
 	}
 	defer lock.Close()
 	if st, e := lock.Stat(); e != nil || !st.Mode().IsRegular() || st.Mode().Perm() != 0600 || st.Sys().(*syscall.Stat_t).Uid != 0 || st.Sys().(*syscall.Stat_t).Nlink != 1 {
-		return result, ErrConflict
+		return result, conflict(configDir + "/install.lock")
 	}
 	if e = unix.Flock(int(lock.Fd()), unix.LOCK_EX|unix.LOCK_NB); e != nil {
 		return result, errors.New("INSTALL_BUSY")
@@ -580,7 +588,7 @@ func Install(ctx context.Context, o Options, input *os.File, w io.Writer) (Resul
 	}
 	currentMark, e := plain(configDir+installMarker, 4096)
 	if e != nil || !bytes.Equal(currentMark, mark) {
-		return result, ErrConflict
+		return result, conflict(configDir + installMarker)
 	}
 	if e = syncDir(configDir); e != nil {
 		return result, e
@@ -691,7 +699,7 @@ func Install(ctx context.Context, o Options, input *os.File, w io.Writer) (Resul
 func validateService(ctx context.Context, init, unitPath string) error {
 	if init == "openrc" {
 		if _, e := os.Lstat("/etc/conf.d/meshstrata-node"); !errors.Is(e, os.ErrNotExist) {
-			return ErrConflict
+			return conflict("/etc/conf.d/meshstrata-node")
 		}
 		return nil
 	}
@@ -704,7 +712,7 @@ func validateService(ctx context.Context, init, unitPath string) error {
 		}
 		value := strings.TrimSpace(string(out))
 		if property == "FragmentPath" && value != unitPath || property == "DropInPaths" && value != "" {
-			return ErrConflict
+			return conflict("systemd " + property + "=" + value)
 		}
 	}
 	return nil

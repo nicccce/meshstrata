@@ -252,7 +252,7 @@ func (h uninstallHost) membership() (uid, gid uint32, hasUser, hasGroup bool, er
 	for line := range strings.SplitSeq(string(group), "\n") {
 		f := strings.Split(line, ":")
 		if f[0] == serviceName {
-			if hasGroup || len(f) != 4 || id(f[2]) == 0 || f[3] != "" {
+			if hasGroup || len(f) != 4 || id(f[2]) == 0 || (f[3] != "" && f[3] != serviceName) {
 				return 0, 0, false, false, h.unsafe("/etc/group")
 			}
 			hasGroup, gid = true, id(f[2])
@@ -632,6 +632,14 @@ func (h uninstallHost) uninstall(ctx context.Context, init string, o UninstallOp
 		if _, err = h.run(ctx, "systemctl", "daemon-reload"); err != nil {
 			return err
 		}
+	} else {
+		for _, runtimePath := range []string{"/run/meshstrata-node.pid", "/run/supervise-daemon/meshstrata-node"} {
+			if st, err := os.Lstat(h.path(runtimePath)); err == nil && (st.Mode().IsRegular() || st.Mode().Type() == fs.ModeSocket) {
+				if err = h.remove(runtimePath); err != nil {
+					return err
+				}
+			}
+		}
 	}
 	for _, path := range p.programs {
 		if err = h.remove(path); err != nil {
@@ -642,12 +650,16 @@ func (h uninstallHost) uninstall(ctx context.Context, init string, o UninstallOp
 		if err = h.remove(binDir + installMarker); err != nil {
 			return err
 		}
-		if err = h.remove(binDir); err != nil && !errors.Is(err, syscall.ENOTEMPTY) {
-			return err
+		if err = h.remove(binDir); err != nil {
+			if errors.Is(err, syscall.ENOTEMPTY) {
+				fmt.Fprintf(output, "Warning: kept non-empty directory %s containing unmanaged files; remove them before reinstalling.\n", binDir)
+			} else {
+				return err
+			}
 		}
 	}
 	if o.Purge {
-		if err = h.purge(ctx, p); err != nil {
+		if err = h.purge(ctx, p, output); err != nil {
 			return err
 		}
 	}
@@ -655,7 +667,7 @@ func (h uninstallHost) uninstall(ctx context.Context, init string, o UninstallOp
 	return nil
 }
 
-func (h uninstallHost) purge(ctx context.Context, p uninstallPlan) error {
+func (h uninstallHost) purge(ctx context.Context, p uninstallPlan, output io.Writer) error {
 	if !p.purgeInProgress {
 		if err := writeNewFile(h.path(purgeRecordPath), encoded(p.record), 0600, 0, 0); err != nil {
 			return err
@@ -710,8 +722,12 @@ func (h uninstallHost) purge(ctx context.Context, p uninstallPlan) error {
 		}
 	}
 	for _, path := range append(p.config, configDir+"/manifest.json", purgeRecordPath, configDir+installMarker, installLock, configDir) {
-		if err = h.remove(path); err != nil && !(path == configDir && errors.Is(err, syscall.ENOTEMPTY)) {
-			return err
+		if err = h.remove(path); err != nil {
+			if path == configDir && errors.Is(err, syscall.ENOTEMPTY) {
+				fmt.Fprintf(output, "Warning: kept non-empty directory %s containing unmanaged files; remove them before reinstalling.\n", configDir)
+			} else {
+				return err
+			}
 		}
 	}
 	return nil

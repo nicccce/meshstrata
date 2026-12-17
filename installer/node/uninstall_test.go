@@ -280,3 +280,21 @@ func TestUninstallPurgeCanRetryAccountFailure(t *testing.T) {
 	}
 	f.status(t, false, configDir)
 }
+
+func TestUninstallOpenRCRuntimeFilesAndSelfGroupMembership(t *testing.T) {
+	f := newUninstallFixture(t, "openrc")
+	f.write(t, "/etc/group", "root:x:0:\nmeshstrata-node:x:65534:meshstrata-node\n", 0644, false)
+	f.write(t, "/run/meshstrata-node.pid", "1234\n", 0644, false)
+	f.write(t, "/run/supervise-daemon/meshstrata-node", "stale", 0600, false)
+	f.write(t, binDir+"/admin-notes", "unmanaged", 0600, false)
+	f.write(t, configDir+"/admin-notes", "unmanaged", 0600, false)
+
+	var out bytes.Buffer
+	if err := f.host.uninstall(context.Background(), "openrc", UninstallOptions{Confirm: true, Purge: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	f.status(t, false, "/run/meshstrata-node.pid", "/run/supervise-daemon/meshstrata-node")
+	if !strings.Contains(out.String(), "kept non-empty directory "+binDir) || !strings.Contains(out.String(), "kept non-empty directory "+configDir) {
+		t.Fatalf("expected non-empty directory warnings, got %q", out.String())
+	}
+}
