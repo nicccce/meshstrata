@@ -320,7 +320,7 @@ func (h uninstallHost) stateTree(uid, gid uint32) error {
 		}
 		stat := st.Sys().(*syscall.Stat_t)
 		mode := st.Mode()
-		if mode&0077 != 0 || stat.Uid != uid || stat.Gid != gid ||
+		if (mode.Type() != fs.ModeSocket && mode&0077 != 0) || stat.Uid != uid || stat.Gid != gid ||
 			!(mode.IsRegular() || mode.IsDir() || mode.Type() == fs.ModeSocket) ||
 			!mode.IsDir() && stat.Nlink != 1 || !sameMount(filepath.Dir(path), path) {
 			return h.unsafe(stateDir + "/" + rel)

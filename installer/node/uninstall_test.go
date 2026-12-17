@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -288,6 +289,25 @@ func TestUninstallOpenRCRuntimeFilesAndSelfGroupMembership(t *testing.T) {
 	f.write(t, "/run/supervise-daemon/meshstrata-node", "stale", 0600, false)
 	f.write(t, binDir+"/admin-notes", "unmanaged", 0600, false)
 	f.write(t, configDir+"/admin-notes", "unmanaged", 0600, false)
+	apiDir := f.host.path(stateDir + "/runtime/api")
+	if err := os.MkdirAll(apiDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chown(apiDir, 65533, 65534); err != nil {
+		t.Fatal(err)
+	}
+	sockPath := filepath.Join(apiDir, "m.sock")
+	ln, err := net.Listen("unix", sockPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	if err := os.Chmod(sockPath, 0666); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chown(sockPath, 65533, 65534); err != nil {
+		t.Fatal(err)
+	}
 
 	var out bytes.Buffer
 	if err := f.host.uninstall(context.Background(), "openrc", UninstallOptions{Confirm: true, Purge: true}, &out); err != nil {
