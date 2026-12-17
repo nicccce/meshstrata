@@ -41,18 +41,18 @@ function remove() {
   <details class="panel retire">
     <summary>{{ l('title') }}</summary>
     <h3>{{ l('local') }}</h3>
-    <p>{{ l('preview') }}</p>
+    <p class="muted">{{ l('preview') }}</p>
     <NCheckbox v-model:checked="alpine" @update:checked="approved=false">{{ l('alpine') }}</NCheckbox>
     <div class="command"><code>{{ command }}</code><NButton @click="copy(command)"><Icon name="copy" /> {{ l('copy') }}</NButton></div>
     <NCheckbox v-model:checked="purge" @update:checked="approved=false">{{ l('purge') }}</NCheckbox>
-    <p v-if="purge" class="warning">{{ l('loss') }}</p>
-    <div><NCheckbox v-model:checked="approved">{{ l('inspected') }}</NCheckbox></div>
+    <p v-if="purge" class="callout danger">{{ l('loss') }}</p>
+    <div class="confirm-row"><NCheckbox v-model:checked="approved">{{ l('inspected') }}</NCheckbox></div>
     <div v-if="approved" class="command">
       <code>{{ command }} --confirm</code>
       <NButton @click="copy(command + ' --confirm')"><Icon name="copy" /> {{ l('copy') }}</NButton>
     </div>
     <h3>{{ l('controller') }}</h3>
-    <p>{{ l('impact') }}</p>
+    <p class="muted">{{ l('impact') }}</p>
     <NButton type="error" secondary :disabled="disabled || action.busy.value" @click="typed='';revision=node.revision;confirm=true">{{ l('remove') }}</NButton>
     <NModal v-model:show="confirm" preset="card" :title="l('remove')" style="width:min(450px,92vw)" :mask-closable="false" :closable="!action.busy.value" :close-on-esc="!action.busy.value">
       <p>{{ l('impact') }}</p>
@@ -68,9 +68,11 @@ function remove() {
   </details>
 </template>
 <style scoped>
-.retire{padding-block:10px}
-.warning,summary{color:var(--color-error)}
-.command{margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f7f6fa;padding:12px;border-radius:9px}
+.retire{padding-block:12px}
+.retire summary{color:var(--color-error);font-weight:600}
+.command{margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--color-surface-subtle);border:1px solid var(--color-border);padding:12px;border-radius:var(--radius-sm)}
+.confirm-row{margin-top:8px}
 h3{margin:20px 0 8px}
 input{display:block;width:100%;margin-top:8px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 </style>

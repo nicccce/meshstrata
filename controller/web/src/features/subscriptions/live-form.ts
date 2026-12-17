@@ -11,7 +11,7 @@ export type Resolver = keyof typeof dnsExample
 function dnsIP(value: string) {
   const octets = value.split('.')
   if (octets.length !== 4 || octets.some(n => !/^(0|[1-9]\d{0,2})$/.test(n) || Number(n) > 255)) return false
-  const [a,b] = octets.map(Number)
+  const [a, b] = octets.map(Number)
   return a !== 127 && !(a === 169 && b === 254) && !(a === 198 && (b === 18 || b === 19)) &&
     !(a >= 224 && a <= 239) && value !== '0.0.0.0' && value !== '255.255.255.255'
 }
@@ -24,9 +24,22 @@ function encrypted(value: string, literal: boolean) {
   return match[1] === 'tls' ? !literal && !match[4] : !!match[4] && match[4].split('/').every(s => s && s !== '.' && s !== '..')
 }
 
-export function resolverError(kind: Resolver, value: string) {
+export function resolverDiagnostic(kind: Resolver, value: string): { key: string; line?: number } {
   const list = dnsLines(value)
-  if (!list.length || list.length > 8) return 'dnsCount'
-  if (new Set(list).size !== list.length) return 'dnsDuplicate'
-  return list.every(s => (kind === 'bootstrap' || kind === 'proxy') && dnsIP(s) || kind !== 'bootstrap' && encrypted(s, kind === 'proxy')) ? '' : kind + 'Format'
+  if (!list.length || list.length > 8) return { key: 'dnsCount' }
+  if (new Set(list).size !== list.length) return { key: 'dnsDuplicate' }
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i]!
+    const ok = (kind === 'bootstrap' || kind === 'proxy') && dnsIP(s) || kind !== 'bootstrap' && encrypted(s, kind === 'proxy')
+    if (!ok) return { key: kind + 'Format', line: i + 1 }
+  }
+  return { key: '' }
+}
+
+export function resolverError(kind: Resolver, value: string) {
+  return resolverDiagnostic(kind, value).key
+}
+
+export function hasDomainBusinessDNS(value: string) {
+  return dnsLines(value).some(line => !dnsIP(line) && !encrypted(line, true))
 }

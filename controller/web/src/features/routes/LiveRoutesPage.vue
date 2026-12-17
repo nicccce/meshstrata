@@ -5,48 +5,74 @@ import type { Page, RouteWire } from '../../data/contracts'
 import { createCursorPages } from '../../data/operations'
 import { useB10Action } from './live'
 import LiveFeedback from './LiveFeedback.vue'
+import PageHeader from '../../components/PageHeader.vue'
+import StatusBadge from '../../components/StatusBadge.vue'
+import EmptyState from '../../components/EmptyState.vue'
+import Icon from '../../components/Icon.vue'
+
 const { t } = useI18n(), a = useB10Action(), pages = createCursorPages()
 const data = shallowRef<Page<RouteWire>>(), pageNumber = ref(1), filter = ref('')
 const label = (key: string) => t(`features.routes.live.${key}`)
-const items = computed(() => data.value?.items.filter(route => route.name.toLowerCase().includes(filter.value.toLowerCase())) ?? [])
+const items = computed(() =>
+  data.value?.items.filter(route => route.name.toLowerCase().includes(filter.value.trim().toLowerCase())) ?? []
+)
+
 function load(direction = '') {
   if (direction === 'next' && data.value) pages.next(data.value)
   if (direction === 'previous') pages.previous()
   if (direction === 'refresh') pages.reset()
   pageNumber.value = pages.page
-  void a.run(signal => a.service.read.routes({ limit: 25, cursor: pages.cursor },signal),value => { data.value = value })
+  void a.run(signal => a.service.read.routes({ limit: 25, cursor: pages.cursor }, signal), value => { data.value = value })
 }
 onMounted(() => load())
 </script>
 <template>
   <div class="live-routes">
-    <header class="page-heading">
-      <h1>{{ label('routes') }}</h1>
-      <RouterLink class="primary-link" :to="{name:'route-new'}">＋ {{ label('create') }}</RouterLink>
-    </header>
+    <PageHeader :title="label('routes')">
+      <template #actions>
+        <RouterLink class="primary-link" :to="{ name: 'route-new' }"><Icon name="plus" :size="16" /> {{ label('create') }}</RouterLink>
+      </template>
+    </PageHeader>
+    <LiveFeedback :busy="a.busy.value" :error="a.error.value" />
     <section class="panel">
-      <div class="actions">
+      <div class="toolbar">
         <input type="search" :placeholder="label('filterPage')" :aria-label="label('filterPage')" v-model.trim="filter" />
-        <button :disabled="a.busy.value" @click="load('refresh')">{{ label('refresh') }}</button>
+        <button type="button" :disabled="a.busy.value" @click="load('refresh')"><Icon name="refresh" :size="15" /> {{ label('refresh') }}</button>
       </div>
-      <LiveFeedback :busy="a.busy.value" :error="a.error.value" />
-      <p v-if="data && !items.length">{{ label('empty') }}</p>
-      <article v-for="route in items" :key="route.pin.id">
-        <h2><RouterLink :to="{name:'route-detail',params:{routeId:route.pin.id}}">{{ route.name }}</RouterLink></h2>
-        <span>{{ label('draft') }} · r{{ route.pin.revision }}</span>
-        <span>{{ route.published ? label('published') + ' · r'+route.published.revision : label('unpublished') }}</span>
-      </article>
-      <nav v-if="pageNumber>1 || data?.next_cursor" class="actions">
-        <button :disabled="a.busy.value || pageNumber===1" @click="load('previous')">{{ label('previous') }}</button>
-        <span>{{ label('page') }} {{ pageNumber }}</span>
-        <button :disabled="a.busy.value || !data?.next_cursor" @click="load('next')">{{ label('next') }}</button>
+      <EmptyState v-if="data && !data.items.length" icon="routes" :title="label('empty')" :body="label('emptyBody')">
+        <RouterLink class="primary-link" :to="{ name: 'route-new' }"><Icon name="plus" :size="16" /> {{ label('create') }}</RouterLink>
+      </EmptyState>
+      <p v-else-if="data && !items.length" class="muted">{{ label('empty') }}</p>
+      <div v-else class="route-list">
+        <article v-for="route in items" :key="route.pin.id" class="route-row">
+          <div class="route-main">
+            <h2><RouterLink :to="{ name: 'route-detail', params: { routeId: route.pin.id } }">{{ route.name }}</RouterLink></h2>
+            <span class="muted">{{ label('draft') }} · r{{ route.pin.revision }}</span>
+          </div>
+          <div class="route-badges">
+            <StatusBadge :status="route.published ? 'published' : 'draft'" :label="route.published ? `${label('published')} · r${route.published.revision}` : label('unpublished')" />
+            <RouterLink class="row-action" :to="{ name: 'route-edit', params: { routeId: route.pin.id } }">{{ label('edit') }}</RouterLink>
+          </div>
+        </article>
+      </div>
+      <nav v-if="pageNumber > 1 || data?.next_cursor" class="actions pager">
+        <button type="button" :disabled="a.busy.value || pageNumber === 1" @click="load('previous')">{{ label('previous') }}</button>
+        <span class="muted">{{ label('page') }} {{ pageNumber }}</span>
+        <button type="button" :disabled="a.busy.value || !data?.next_cursor" @click="load('next')">{{ label('next') }}</button>
       </nav>
     </section>
   </div>
 </template>
 <style scoped>
-.actions{margin:0 0 16px}
-article{display:flex;align-items:center;flex-wrap:wrap;gap:16px;color:var(--color-muted);padding:18px 0;border-top:1px solid var(--color-border)}
-h2{margin:0 auto 0 0;font-size:16px}
-input{flex:1;min-width:140px;max-width:420px}
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.toolbar input { flex: 1; min-width: 180px; max-width: 360px; }
+.toolbar button { min-height: 40px; }
+.route-list { display: grid; }
+.route-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px; padding: 16px 0; border-top: 1px solid var(--color-border); }
+.route-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.route-main h2 { margin: 0; font-size: 16px; }
+.route-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.row-action { padding: 6px 12px; border-radius: 9px; background: var(--tint); color: var(--color-primary); font-size: 13px; font-weight: 550; }
+.row-action:hover { background: var(--tint-strong); }
+.pager { margin-top: 16px; }
 </style>

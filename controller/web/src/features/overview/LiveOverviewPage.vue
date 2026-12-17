@@ -41,7 +41,7 @@ onMounted(load)
       <small v-if="updated">{{ t('features.overview.dashboard.updated',{ time: date(updated) }) }}</small>
       <button :disabled="busy" @click="load"><Icon name="refresh" :size="16" /> {{ l('refresh') }}</button>
     </header>
-    <p v-if="busy && !snapshot" role="status">{{ t('features.routes.live.loading') }}</p>
+    <p v-if="busy && !snapshot" role="status">{{ l('loading') }}</p>
     <p v-if="error" class="field-error" role="alert">{{ l('refreshError') }}</p>
     <template v-if="snapshot">
       <div class="metrics">

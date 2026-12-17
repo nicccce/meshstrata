@@ -19,11 +19,37 @@ export function endpointErrors(host: string, dialIP: string, port: number, minPo
   }
 }
 
-export function validProtocol(row: { protocol: HopWire['endpoint']['protocol']; publicKey: string; shortID: string; sni: string; cipher: string }) {
+export function protocolFieldErrors(row: {
+  protocol: HopWire['endpoint']['protocol']
+  publicKey: string
+  shortID: string
+  sni: string
+  cipher: string
+}) {
   if (row.protocol === 'vless') {
-    return /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(row.publicKey) && !/^A+$/.test(row.publicKey) &&
-      /^(?:[a-f0-9]{2}){1,8}$/.test(row.shortID) && domainName(row.sni)
+    return {
+      publicKey: !(/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(row.publicKey) && !/^A+$/.test(row.publicKey)),
+      shortID: !/^(?:[a-f0-9]{2}){1,8}$/.test(row.shortID),
+      sni: !domainName(row.sni),
+      cipher: false,
+    }
   }
-  if (row.protocol === 'ss2022') return /^2022-blake3-(aes-(128|256)-gcm|chacha20-poly1305)$/.test(row.cipher)
-  return validDialIP(row.sni) || domainName(row.sni)
+  if (row.protocol === 'ss2022') {
+    return {
+      publicKey: false,
+      shortID: false,
+      sni: false,
+      cipher: !/^2022-blake3-(aes-(128|256)-gcm|chacha20-poly1305)$/.test(row.cipher),
+    }
+  }
+  return {
+    publicKey: false,
+    shortID: false,
+    sni: !(validDialIP(row.sni) || domainName(row.sni)),
+    cipher: false,
+  }
+}
+
+export function validProtocol(row: { protocol: HopWire['endpoint']['protocol']; publicKey: string; shortID: string; sni: string; cipher: string }) {
+  return !Object.values(protocolFieldErrors(row)).some(Boolean)
 }

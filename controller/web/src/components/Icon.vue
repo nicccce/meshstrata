@@ -17,6 +17,10 @@ const paths = {
   check: 'M4 12l5 5L20 6',
   plus: 'M5 12h14M12 5v14',
   copy: 'M8 8h12v13H8z M4 16V3h12',
+  download: 'M12 3v12m0 0-4-4m4 4 4-4 M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  info: 'M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Z M12 16v-4 M12 8h.01',
+  alert: 'M12 9v4 M12 17h.01 M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
 }
 defineProps<{ name: keyof typeof paths; size?: number }>()
 </script>

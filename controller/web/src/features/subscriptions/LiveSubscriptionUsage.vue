@@ -7,6 +7,7 @@ import { boundedResourceQuery } from '../../data/resource-query'
 import { useB10Action } from '../routes/live'
 import type { UsageDisplay } from './usage-view'
 import UsageSnapshot from './UsageSnapshot.vue'
+
 const props = defineProps<{ subscription: SubscriptionWire }>()
 const a = useB10Action(), { t } = useI18n()
 const l = (key: string) => t(`features.subscriptions.usageLive.${key}`)
@@ -17,6 +18,7 @@ const service = createSubscriptionUsage({
 const result = shallowRef<SubscriptionUsage>(), notice = ref(''), active = ref('')
 let generation = 0
 const unavailable = { connections: null, uploaded: null, downloaded: null, total: null }
+
 const display = computed<UsageDisplay | undefined>(() => {
   const value = result.value
   if (!value) return
@@ -39,6 +41,7 @@ const display = computed<UsageDisplay | undefined>(() => {
     totals: metrics(value.totals),
   }
 })
+
 const errorLabel = computed(() => {
   const error = a.error.value
   if (error?.status === 404 || error?.status === 501) return l('apiUnavailable')
@@ -49,6 +52,7 @@ const errorLabel = computed(() => {
   if (error?.problem.code === 'USAGE_CAPACITY') return l('capacity')
   return l('failed')
 })
+
 async function query() {
   if (a.busy.value) return
   const epoch = ++generation, subscription = props.subscription, id = newUsageRequestID()
@@ -61,12 +65,14 @@ async function query() {
   })
   if (epoch === generation) active.value = ''
 }
+
 function cancel() {
   generation++
   active.value = ''
   a.cancel()
   notice.value = l('cancelled')
 }
+
 watch(() => [props.subscription.id, props.subscription.revision, props.subscription.desired_revision], (_next, old) => {
   generation++
   active.value = ''
@@ -77,20 +83,39 @@ watch(() => [props.subscription.id, props.subscription.revision, props.subscript
 onBeforeUnmount(() => { generation++; a.cancel() })
 </script>
 <template>
-  <section class="card usage-panel" :aria-label="l('title')">
-    <h2>{{ l('title') }}</h2>
-    <p>{{ l('help') }}</p>
-    <div class="bar"><button :disabled="a.busy.value" @click="query">{{ l('query') }}</button><button v-if="a.busy.value" @click="cancel">{{ l('cancel') }}</button></div>
-    <p v-if="a.busy.value" role="status">{{ l('inProgress') }}</p>
-    <p v-if="notice" role="status">{{ notice }}</p>
-    <p v-if="a.error.value" role="alert">{{ errorLabel }} <strong>{{ a.error.value.status || '' }} {{ a.error.value.problem.code }}</strong><span v-if="a.error.value.retryAfterMs"> · {{ l('retryAfter') }} {{ a.error.value.retryAfterMs / 1000 }} s</span></p>
+  <section class="panel usage-panel" :aria-label="l('title')">
+    <div class="usage-head">
+      <div>
+        <h2>{{ l('title') }}</h2>
+        <p class="muted">{{ l('help') }}</p>
+      </div>
+      <div class="bar">
+        <button type="button" :disabled="a.busy.value" @click="query">{{ l('query') }}</button>
+        <button v-if="a.busy.value" type="button" @click="cancel">{{ l('cancel') }}</button>
+      </div>
+    </div>
+
+    <div v-if="a.busy.value" class="callout info" role="status">{{ l('inProgress') }}</div>
+    <div v-if="notice" class="callout info" role="status">{{ notice }}</div>
+    <div v-if="a.error.value" class="callout danger" role="alert">
+      {{ errorLabel }} <span class="code-pill">{{ a.error.value.status || '' }} {{ a.error.value.problem.code }}</span>
+      <span v-if="a.error.value.retryAfterMs"> · {{ l('retryAfter') }} {{ a.error.value.retryAfterMs / 1000 }} s</span>
+    </div>
+
     <h3 v-if="display && (a.busy.value || a.error.value || notice)">{{ l('previous') }}</h3>
     <UsageSnapshot v-if="display" :value="display" />
-    <p v-else>{{ l('notQueried') }}</p>
-    <section :aria-label="l('historyTitle')" class="history">
-      <h3>{{ l('historyTitle') }}</h3><p>{{ l('historyUnavailable') }}</p>
-      <dl><dt>{{ l('historyUploaded') }}</dt><dd>{{ l('unavailable') }}</dd><dt>{{ l('historyDownloaded') }}</dt><dd>{{ l('unavailable') }}</dd><dt>{{ l('historyConnections') }}</dt><dd>{{ l('unavailable') }}</dd></dl>
-    </section>
+    <p v-else class="muted">{{ l('notQueried') }}</p>
+
+    <div class="history-link">
+      <RouterLink :to="{ name: 'activity', query: { tab: 'usage' } }">{{ t('features.subscriptions.live.historyLink') }}</RouterLink>
+    </div>
   </section>
 </template>
-<style scoped>.usage-panel { min-width: 0; } p { line-height: 1.7; overflow-wrap: anywhere; } .history { margin-top: 24px; border-top: 1px solid var(--color-border); }</style>
+<style scoped>
+.usage-panel { min-width: 0; display: grid; gap: 12px; }
+.usage-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.usage-head h2 { margin: 0 0 4px; }
+.usage-head p { margin: 0; }
+.history-link { padding-top: 12px; border-top: 1px solid var(--color-border); }
+p { line-height: 1.7; overflow-wrap: anywhere; }
+</style>

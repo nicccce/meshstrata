@@ -54,6 +54,13 @@ export function creationErrors(form: CreationForm) {
   }
   return errors
 }
+export function creationHintError(value: string) {
+  const trimmed = value.trim()
+  if (!trimmed) return 'required'
+  if (/^[a-z]+:\/\//i.test(trimmed) || trimmed.includes('/')) return 'urlNotAllowed'
+  if (trimmed.includes('[') || trimmed.split(':').length > 2) return 'ipv6NotSupported'
+  return nodeAddress(trimmed) ? undefined : 'nodeAddress'
+}
 
 export const defaultDNS = { bootstrap: '1.1.1.1', resolvers: 'https://1.1.1.1/dns-query' }
 export function proxyHostname(proxy = '') {

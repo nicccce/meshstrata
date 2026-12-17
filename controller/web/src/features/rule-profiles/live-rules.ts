@@ -3,9 +3,9 @@
 const suffixes = (values: string, target: string) => values.trim().split(/\s+/).map(domain => `DOMAIN-SUFFIX,${domain},${target}`)
 const local = [
   ...suffixes('lan local localhost', 'DIRECT'),
-  ...['127.0.0.0/8','10.0.0.0/8','100.64.0.0/10','172.16.0.0/12','192.168.0.0/16','169.254.0.0/16','224.0.0.0/4']
+  ...['127.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '224.0.0.0/4']
     .map(net => `IP-CIDR,${net},DIRECT,no-resolve`),
-  ...['::1/128','fc00::/7','fe80::/10'].map(net => `IP-CIDR6,${net},DIRECT,no-resolve`),
+  ...['::1/128', 'fc00::/7', 'fe80::/10'].map(net => `IP-CIDR6,${net},DIRECT,no-resolve`),
 ]
 const common = [
   ...local,
@@ -30,11 +30,16 @@ export const templates = {
 export const actions = ['PROXY', 'DIRECT', 'REJECT'] as const
 export type Action = typeof actions[number]
 export const examples = {
-  'DOMAIN-SUFFIX':'example.com', DOMAIN:'www.example.com', 'DOMAIN-KEYWORD':'example',
-  'IP-CIDR':'192.168.0.0/16', GEOIP:'CN', GEOSITE:'cn', 'DST-PORT':'443',
+  'DOMAIN-SUFFIX': 'example.com', DOMAIN: 'www.example.com', 'DOMAIN-KEYWORD': 'example',
+  'IP-CIDR': '192.168.0.0/16', GEOIP: 'CN', GEOSITE: 'cn', 'DST-PORT': '443',
 }
 const match = /^(\s*(?:-\s+)?["']?MATCH\s*,\s*)([^,\s"'#]+)(["']?\s*(?:#.*)?)$/
 const setRule = /^\s*(?:-\s+)?["']?RULE-SET\s*,\s*([^,\s]+)\s*,/
+const supportedRuleTypes = new Set([
+  'DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD',
+  'IP-CIDR', 'IP-CIDR6', 'GEOIP', 'GEOSITE',
+  'DST-PORT', 'SRC-PORT', 'NETWORK', 'RULE-SET', 'MATCH',
+])
 
 export function fallbackOf(source: string) {
   const lines = source.split(/\r?\n/).filter(line => match.test(line))
@@ -48,8 +53,6 @@ export function withFallback(source: string, target: Action) {
   return source.split(/\r?\n/).map(line => line.replace(match, '$1' + target + '$3')).join('\n')
 }
 
-// Insert exceptions above broad matches. Preserve both bare rule lists and
-// the indentation of a pasted Mihomo rules section.
 export function insertRules(source: string, rules: string[]) {
   const lines = source.split(/\r?\n/)
   const at = lines.findIndex(line => !/^\s*(?:#.*|rules:\s*(?:#.*)?)$/.test(line))
@@ -69,6 +72,35 @@ export function removeSetRules(source: string, id: string) {
   return source.split(/\r?\n/).filter(line => line.match(setRule)?.[1] !== id).join('\n')
 }
 
+export function validateRuleLines(source: string): { line: number; reason: string; detail?: string }[] {
+  const problems: { line: number; reason: string; detail?: string }[] = []
+  let matchCount = 0
+  const rows = source.split(/\r?\n/)
+  rows.forEach((raw, idx) => {
+    const trimmed = raw.trim()
+    if (!trimmed || trimmed.startsWith('#') || /^rules:\s*(?:#.*)?$/.test(trimmed)) return
+    const body = trimmed.replace(/^-\s+/, '').replace(/\s+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2')
+    const parts = body.split(',').map(s => s.trim())
+    const type = parts[0] ?? ''
+    if (!supportedRuleTypes.has(type)) {
+      problems.push({ line: idx + 1, reason: 'unsupportedRuleType', detail: type })
+      return
+    }
+    if (type === 'MATCH') {
+      matchCount++
+      if (parts.length !== 2 || !parts[1]) problems.push({ line: idx + 1, reason: 'malformedRule', detail: body })
+      return
+    }
+    if (parts.length < 3 || !parts[1] || !parts[2]) {
+      problems.push({ line: idx + 1, reason: 'malformedRule', detail: body })
+    }
+  })
+  if (matchCount !== 1 && rows.some(l => l.trim() && !l.trim().startsWith('#'))) {
+    problems.push({ line: rows.length, reason: 'matchRuleCount' })
+  }
+  return problems
+}
+
 // On full-config paste, only keep scalar rules. Never copy proxy credentials,
 // management endpoints or resolver settings into a rule profile.
 export function importedRules(text: string) {
@@ -76,7 +108,7 @@ export function importedRules(text: string) {
   const header = lines.findIndex(line => /^rules:\s*(?:#.*)?$/.test(line))
   if (header < 0) return /^(?:proxies|proxy-providers|proxy-groups|secret|mixed-port|dns):/m.test(text) ? '' : undefined
   const rules: string[] = []
-  for (const line of lines.slice(header+1)) {
+  for (const line of lines.slice(header + 1)) {
     if (/^\s*(?:#.*)?$/.test(line)) continue
     if (!/^\s*-\s+/.test(line)) break
     const body = line.replace(/^\s*-\s+/, '').replace(/\s+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2')
@@ -85,8 +117,6 @@ export function importedRules(text: string) {
   }
   const target = fallbackOf(rules.join('\n'))
   if (!target || actions.some(a => a === target) || /^(?:Exit-|[a-z][a-z0-9_]*_[0-9a-f]{32}$)/.test(target)) return rules.join('\n')
-  // Only remap the single named fallback group. Other unknown groups remain
-  // visible for correction and fail validation instead of being guessed.
   return rules.map(rule => {
     const fields = rule.split(',')
     const idx = fields[0] === 'MATCH' ? 1 : 2

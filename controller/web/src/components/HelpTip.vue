@@ -5,12 +5,12 @@ defineProps<{ text: string }>()
 const visible = ref(false)
 </script>
 <template>
-  <NTooltip trigger="manual" :show="visible" placement="top" :style="{ maxWidth: 'min(280px, 78vw)', lineHeight: '1.65' }" @clickoutside="visible=false">
+  <NTooltip trigger="manual" :show="visible" placement="top" :style="{ maxWidth: 'min(300px, 82vw)', lineHeight: '1.65' }" @clickoutside="visible=false">
     <template #trigger>
       <button type="button" class="help-tip" :aria-label="text"
         @mouseenter="visible=true" @mouseleave="visible=false"
         @focus="visible=true" @blur="visible=false" @keydown.esc="visible=false"
-        @click.prevent.stop="visible=true">?</button>
+        @click.prevent.stop="visible=!visible">?</button>
     </template>
     {{ text }}
   </NTooltip>
