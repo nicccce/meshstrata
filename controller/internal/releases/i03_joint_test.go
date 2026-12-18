@@ -1003,7 +1003,7 @@ func TestSplitRulesSurviveSubscriptionAdoption(t *testing.T) {
 		must(t, err)
 		var payload struct{ Rules []string }
 		must(t, json.Unmarshal(full, &payload))
-		if !slices.Equal(payload.Rules, []string{"NETWORK,udp,REJECT", rule, fallback}) {
+		if !slices.Equal(payload.Rules, []string{rule, fallback}) {
 			t.Fatalf("unexpected rules %q", payload.Rules)
 		}
 	}

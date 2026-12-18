@@ -191,7 +191,7 @@ func TestFullAndProviderProjectOnlyTheirEntries(t *testing.T) {
 		t.Fatal("incorrect DNS separation or policy projection")
 	}
 	actual := f["rules"].([]any)
-	wantRules := []any{"NETWORK,udp,REJECT", "DOMAIN-SUFFIX,example.net," + exit, "RULE-SET,b07_set_" + string(set.Pin.ID) + "," + exit,
+	wantRules := []any{"DOMAIN-SUFFIX,example.net," + exit, "RULE-SET,b07_set_" + string(set.Pin.ID) + "," + exit,
 		"DOMAIN-KEYWORD,examplekeyword," + exit, "IP-CIDR,203.0.113.0/24,REJECT,no-resolve", "MATCH,All-Proxies"}
 	if !reflect.DeepEqual(actual, wantRules) {
 		t.Fatal("incorrect rule order or implicit fallback")
@@ -433,7 +433,7 @@ func TestDirectAndProxyRules(t *testing.T) {
 			t.Fatal(tc.source, err)
 		}
 		preview, err := b.Preview(in.Snapshot)
-		want := append([]string{"NETWORK,udp,REJECT"}, tc.rules...)
+		want := tc.rules
 		if err != nil || !reflect.DeepEqual(preview.Rules, want) {
 			t.Fatalf("preview = %+v %v", preview, err)
 		}
@@ -468,7 +468,7 @@ func TestDirectAndProxyRules(t *testing.T) {
 			t.Fatal("wrong DNS priority", policy)
 		}
 	}
-	if !reflect.DeepEqual(providers[dnsProvider(1)].(fields)["payload"], []any{"+.example"}) || f["rules"].([]any)[4] != "RULE-SET,"+dnsProvider(3)+",DIRECT" {
+	if !reflect.DeepEqual(providers[dnsProvider(1)].(fields)["payload"], []any{"+.example"}) || f["rules"].([]any)[3] != "RULE-SET,"+dnsProvider(3)+",DIRECT" {
 		t.Fatal("domain or pinned set is not bound to its ordered provider")
 	}
 	in.Snapshot.Preferences.AllRoutesGroup = false

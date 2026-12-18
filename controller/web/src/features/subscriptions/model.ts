@@ -134,9 +134,7 @@ export function buildPlan(ws: ReadWorkspace, draft: Draft, subscriptionId: strin
   const matches = profile.rules.filter(r => r.type === 'MATCH')
   if (matches.length !== 1) error('matchCount', String(matches.length), 'policy')
   if (matches[0]?.target === 'REJECT' && !plan.groups.some(g => g.name === 'All-Proxies')) error('dnsFallbackRequired', '', 'policy')
-  if (!form.client.allowBusinessUdp) plan.rules.push('NETWORK,udp,REJECT')
   profile.rules.forEach((rule, index) => {
-    if (!form.client.allowBusinessUdp && rule.id === 'business-udp-guard') return
     const context = `${index + 1}: ${rule.type},${rule.value},${rule.target}`
     if (!supported.has(rule.type) || /[\r\n,]/.test(rule.target) || !rule.target || (rule.type !== 'MATCH' && (!rule.value.trim() || /[\r\n,]/.test(rule.value))) || rule.options?.some(o => o !== 'no-resolve') || (rule.type === 'MATCH' && (!!rule.value || !!rule.options?.length))) error('ruleSyntax', context, 'policy')
     if (['NETWORK'].includes(rule.type) && !['tcp', 'udp'].includes(rule.value)) error('ruleSyntax', context, 'policy')

@@ -79,7 +79,7 @@ export default {
   sets: '共享域名集',
   validation: '校验结果',
   generated: '生成的规则',
-  udp: '默认自动添加 NETWORK,udp,REJECT，且末尾保留一条 MATCH。',
+  udp: '末尾保留一条 MATCH 作为默认兜底规则。',
   line: '行号',
   type: '类型',
   value: '值',

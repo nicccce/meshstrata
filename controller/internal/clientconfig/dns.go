@@ -62,9 +62,6 @@ func (p *plan) compileRules(s stage3.ClientSnapshot) error {
 	for _, set := range s.Profile.Spec.Sets {
 		setDomains[set.Pin.ID] = set.Spec.Domains
 	}
-	if !prefs.BusinessUDP {
-		p.preview.Rules = append(p.preview.Rules, "NETWORK,udp,REJECT")
-	}
 	mapped := map[string][]string{}
 	upstreams := func(target string) []string {
 		if a, ok := mapped[target]; ok {

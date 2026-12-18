@@ -99,7 +99,7 @@ export function analyzeRules(ws: RuleWorkspace, text: string, fallback: string, 
   if (matches.length > 1 && !selected) matches.forEach(line => issues.push({ code: 'multipleMatch', line: line.line }))
   const finalTarget = selected?.target ?? fallback
   const ordered = parsed.lines.filter(line => line.type !== 'MATCH')
-  const generated: RuleLine[] = [{ id: 'business-udp-guard', type: 'NETWORK', value: 'udp', target: 'REJECT' }, ...ordered.map(({ line: _line, ...rule }) => rule), { id: 'final-match', type: 'MATCH', value: '', target: finalTarget }]
+  const generated: RuleLine[] = [...ordered.map(({ line: _line, ...rule }) => rule), { id: 'final-match', type: 'MATCH', value: '', target: finalTarget }]
   const mappings: DnsMapping[] = [], uninferred: ParsedLine[] = []
   const checkTarget = (target: string, line?: number) => { if (!catalog.names.has(target)) issues.push({ code: subscriptionId ? 'targetContext' : 'targetMissing', line, target }) }
   parsed.lines.forEach(line => checkTarget(line.target, line.line))
