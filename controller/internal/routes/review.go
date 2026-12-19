@@ -100,11 +100,6 @@ func (s *Service) review(ctx context.Context, d stage3.RouteDraft) (reviewed, []
 			issues = append(issues, issueFor(err, hopPath(i, "")))
 			continue
 		}
-		if i+1 < len(d.Hops) {
-			if err := s.checkNextNode(ctx, h.NodeID, d.Hops[i+1].NodeID, i); err != nil {
-				issues = append(issues, issueFor(err, hopPath(i, "/next_node")))
-			}
-		}
 		r.inputs[i] = in
 	}
 	terminal := len(d.Hops) - 1
@@ -117,28 +112,6 @@ func (s *Service) review(ctx context.Context, d stage3.RouteDraft) (reviewed, []
 		}
 	}
 	return r, issues
-}
-
-// Match the Agent's installed next-hop policy during both preview and publish.
-// A newly generated installation plan does not change the running node.
-func (s *Service) checkNextNode(ctx context.Context, from, to domain.ID, i int) error {
-	return s.opts.DB.Read(ctx, func(q *dbgen.Queries) error {
-		raw, err := q.SetupLastAppliedPlan(ctx, string(from))
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil
-		} // Provisioned outside quick setup.
-		if err != nil {
-			return err
-		}
-		var p control.SetupPlan
-		if control.DecodeSetupJSON(raw, &p) != nil || !p.Valid() || p.NodeID != from {
-			return control.ErrSetup
-		}
-		if !slices.Contains(p.Choices.AllowedNextNodes, to) {
-			return problem(domain.InvalidArgument, hopPath(i, "/next_node"))
-		}
-		return nil
-	})
 }
 
 func (s *Service) node(ctx context.Context, h stage3.HopDraft, udp, checkPort bool, i int) (nodeInput, error) {

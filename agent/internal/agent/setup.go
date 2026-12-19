@@ -455,8 +455,8 @@ func Setup(ctx context.Context, cfg config.Agent, input io.Reader) (out any, res
 	}
 }
 
-// The node's approved socket, DNS and next-node allowlist also constrain actual
-// runtime artifacts, including ordinary recovery. No policy is learned remotely.
+// The node's approved socket and DNS also constrain actual runtime artifacts,
+// including ordinary recovery. No socket/DNS policy is learned remotely.
 func validateSetupBundle(cfg config.Agent, b control.BundleV2) error {
 	p := cfg.Runtime.Provisioning
 	if b.NodeID != domain.ID(cfg.Control.NodeID) || !reflect.DeepEqual(b.DNS, p.DNS) {
@@ -466,9 +466,6 @@ func validateSetupBundle(cfg config.Agent, b control.BundleV2) error {
 		socket := l.Socket
 		spec := control.SocketSpec{TLSLeafSHA256: socket.TLSLeafSHA256, Address: socket.Address, RequestedPort: socket.ConfigPort, Transport: socket.Transport, Certificate: socket.Certificate, PrivateKey: socket.PrivateKey, RealityKey: socket.RealityKey, RealityDestination: socket.RealityDestination, ServerNames: socket.ServerNames, ShortIDs: socket.ShortIDs}
 		if len(l.Tail.Hops) < 1 || l.Tail.Hops[0].Endpoint.Protocol != domain.VLESS || l.Tail.Hops[0].NodeConfig != p.Sockets[0].Pin || !reflect.DeepEqual(spec, p.Sockets[0].Spec) || socket.Port < p.Sockets[0].PoolFirst || socket.Port > p.Sockets[0].PoolLast {
-			return errSetupPolicy
-		}
-		if len(l.Tail.Hops) > 1 && !slices.Contains(cfg.Runtime.Setup.Choices.AllowedNextNodes, l.Tail.Hops[1].NodeID) {
 			return errSetupPolicy
 		}
 	}

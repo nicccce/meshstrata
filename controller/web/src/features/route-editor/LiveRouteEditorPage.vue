@@ -21,7 +21,7 @@ import { endpointErrors, protocolFieldErrors, validProtocol, validName } from '.
 import LiveEgressPanel from '../egress/LiveEgressPanel.vue'
 
 interface SocketChoice { pin: PinWire; protocol: HopWire['endpoint']['protocol']; port: number; names: string[]; shortIDs: string[]; leaf?: string }
-interface HopForm { allowedNext?: string[]; nodeId: string; config?: PinWire; dns?: PinWire; host: string; port: number; protocol: HopWire['endpoint']['protocol']; cipher: string; sni: string; publicKey: string; shortID: string; leaf?: string; dialIP: string; sockets: SocketChoice[]; prepared?: boolean; preparationRevision?: number; dnsDescription?: string; ready?: PreparedRealityHop; readyRequired?: boolean; readyUntil?: number; destinationApproval?: string }
+interface HopForm { nodeId: string; config?: PinWire; dns?: PinWire; host: string; port: number; protocol: HopWire['endpoint']['protocol']; cipher: string; sni: string; publicKey: string; shortID: string; leaf?: string; dialIP: string; sockets: SocketChoice[]; prepared?: boolean; preparationRevision?: number; dnsDescription?: string; ready?: PreparedRealityHop; readyRequired?: boolean; readyUntil?: number; destinationApproval?: string }
 
 const ss2022Ciphers = [
   '2022-blake3-aes-128-gcm',
@@ -54,7 +54,7 @@ const writing = computed(() => running.value || a.busy.value || ensure.unknown.v
 const locked = computed(() => writing.value || egressLocked.value)
 
 const blankHop = (): HopForm => ({ nodeId: '', host: '', port: 0, protocol: 'vless', cipher: '', sni: '', publicKey: '', shortID: '', dialIP: '', sockets: [], readyRequired: true })
-const formSnapshot = () => JSON.stringify({ name: name.value, hops: hops.value.map(({ readyUntil, allowedNext, ...row }) => row), custom: custom.value, egress: egress.value, isDefault: isDefault.value, businessUDP: businessUDP.value })
+const formSnapshot = () => JSON.stringify({ name: name.value, hops: hops.value.map(({ readyUntil, ...row }) => row), custom: custom.value, egress: egress.value, isDefault: isDefault.value, businessUDP: businessUDP.value })
 const dirty = computed(() => loaded.value && formSnapshot() !== initial.value)
 
 const normalizePort = (row: HopForm) => {
@@ -72,19 +72,11 @@ const duplicate = (row: HopForm) => hops.value.some(other => other !== row && ro
 const validID = (value: string) => /^node_[0-9a-f]{32}$/.test(value)
 const exit = computed(() => hops.value.at(-1))
 
-function blocked(index: number) {
-  const row = hops.value[index], next = hops.value[index + 1]
-  return !!next?.nodeId && !!row?.allowedNext && !row.allowedNext.includes(next.nodeId)
-}
-function relayMessage(index: number) {
-  if (!hops.value[index] || !hops.value[index + 1]) return label('readyHelp')
-  return t('features.routes.live.nextDenied', { from: nodeName(hops.value[index]!.nodeId), to: nodeName(hops.value[index + 1]!.nodeId) })
-}
 const role = (index: number) => label(hops.value.length === 1 ? 'node' : index === 0 ? 'ingress' : index === hops.value.length - 1 ? 'exit' : 'relay')
 const pathText = computed(() => hops.value.map((h, i) => h.nodeId ? nodeName(h.nodeId) : role(i)).join(' → '))
 
-const canSave = computed(() => validName(name.value) && (!custom.value || !!egress.value) && !!hops.value.length && hops.value.every((h, i) =>
-  !!h.nodeId && !duplicate(h) && !blocked(i) && (!h.readyRequired || h.prepared) && !!h.config && !!h.dns &&
+const canSave = computed(() => validName(name.value) && (!custom.value || !!egress.value) && !!hops.value.length && hops.value.every(h =>
+  !!h.nodeId && !duplicate(h) && (!h.readyRequired || h.prepared) && !!h.config && !!h.dns &&
   (!destinationChanged(h) || h.destinationApproval === destination(h)) &&
   !Object.values(errors(h)).some(Boolean) && validProtocol(h)))
 
@@ -139,10 +131,9 @@ function load() {
   if (!routeId.value) {
     manualName.value = false; name.value = 'route-01'; hops.value = [blankHop()]; egress.value = undefined; saved.value = undefined; initial.value = formSnapshot(); loaded.value = true; loadNodes(); return
   }
-  void a.run(signal => a.service.read.route(routeId.value!, signal), populate).then(async value => {
+  void a.run(signal => a.service.read.route(routeId.value!, signal), populate).then(value => {
     if (!value || a.scope.signal.aborted) return
-    if (hops.value.length > 1 && a.context.capabilities.preparation) await loadExistingNodes()
-    if (!a.scope.signal.aborted) loadNodes()
+    loadNodes()
   })
 }
 watch(routeId, load, { immediate: true })
@@ -171,12 +162,6 @@ watch(pathText, () => {
   name.value = validName(auto) ? auto : 'route-01'
 })
 
-async function loadExistingNodes() {
-  const existing = hops.value.slice()
-  await a.run(async signal => Promise.all(existing.map(h => readyNodes.installed(h.nodeId, signal))), results => {
-    results.forEach((value, i) => { existing[i]!.allowedNext = value.prepared?.allowed_next_nodes })
-  })
-}
 function loadNodes(direction = '') {
   if (direction === 'next' && nodes.value) nodePages.next(nodes.value)
   if (direction === 'previous') nodePages.previous()
@@ -195,7 +180,6 @@ function preparation(row: HopForm) {
     nodeNames.value[nodeId] = value.name
     if (hops.value.at(-1) === row && row.dns && !samePin(row.dns, hop.dns)) setExitMode(false)
     Object.assign(row, fromHop(preparedHop(hop)), {
-      allowedNext: value.allowedNext,
       ready: hop,
       readyRequired: true,
       readyUntil: expiresAt,
@@ -208,7 +192,7 @@ function preparation(row: HopForm) {
   })
 }
 function changeNode(row: HopForm, id: string) {
-  Object.assign(row, blankHop(), { allowedNext: undefined, nodeId: id, config: undefined, dns: undefined, leaf: undefined, ready: undefined, prepared: false, readyUntil: undefined, preparationRevision: undefined, dnsDescription: undefined, destinationApproval: undefined })
+  Object.assign(row, blankHop(), { nodeId: id, config: undefined, dns: undefined, leaf: undefined, ready: undefined, prepared: false, readyUntil: undefined, preparationRevision: undefined, dnsDescription: undefined, destinationApproval: undefined })
   if (exit.value === row) setExitMode(false)
   review.value = undefined
   if (validID(id) && !duplicate(row)) preparation(row)
@@ -230,7 +214,6 @@ async function checkPrepared() {
     for (const row of selected) {
       const value = await readyNodes.read(row.nodeId, signal).catch(error => { row.prepared = false; throw error })
       if (!row.ready || !samePreparedHop(row.ready, value.hop)) { row.prepared = false; throw new APIError({ code: 'PREPARATION_STALE' }) }
-      row.allowedNext = value.allowedNext
       row.readyUntil = value.expiresAt
       if (!row.config || !row.dns || !samePin(row.config, value.hop.socket) || !samePin(row.dns, value.hop.dns) || row.publicKey !== value.hop.endpoint.reality_public_key || row.sni !== value.hop.endpoint.server_name || row.shortID !== value.hop.endpoint.short_id) {
         throw new APIError({ code: 'PREPARATION_STALE' })
@@ -393,7 +376,6 @@ onBeforeRouteLeave(() => {
                   {{ label('readyStale') }}
                   <RouterLink :to="{ name: 'node-detail', params: { nodeId: row.nodeId } }">{{ label('goToNode') }}</RouterLink>
                 </p>
-                <p v-if="blocked(index)" data-testid="route-blocked" class="field-error" role="alert">{{ relayMessage(index) }}</p>
 
                 <template v-if="row.config">
                   <details :open="hopHasDetailsError(row)">
@@ -486,7 +468,7 @@ onBeforeRouteLeave(() => {
           <div>
             <strong>{{ label('review') }}</strong>
             <p v-for="(issue, index) in [...review.blocking, ...review.warnings]" :key="index" class="field-error">
-              {{ issue.path.endsWith('/next_node') ? relayMessage(Number(issue.path.split('/')[2])) : issue.code === 'EGRESS_NOT_CHECKED' ? label('uncheckedExit') : issue.path }} · {{ issue.code }}
+              {{ issue.code === 'EGRESS_NOT_CHECKED' ? label('uncheckedExit') : issue.path }} · {{ issue.code }}
             </p>
           </div>
         </div>

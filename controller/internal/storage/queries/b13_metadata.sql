@@ -7,6 +7,8 @@ UPDATE b13_node_metadata SET revision=revision+1,regulation=?,updated_at=?
 WHERE node_id=? AND revision=? AND revision<9007199254740991;
 -- name: B13SetManualLocation :execrows
 UPDATE nodes SET country=?,city=?,manual_location=1 WHERE id=? AND removed_at IS NULL;
+-- name: B13SetNodeName :execrows
+UPDATE nodes SET name=?,updated_at=? WHERE id=? AND removed_at IS NULL;
 -- name: B13Tags :many
 SELECT tag FROM b13_node_tags WHERE node_id=? ORDER BY position;
 -- name: B13ClearTags :exec

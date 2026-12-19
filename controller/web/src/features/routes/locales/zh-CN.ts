@@ -43,7 +43,7 @@ export default {
     nameFormat: '请输入线路名称（不超过 128 字节）。',
     directPath: '单节点直连（推荐）',
     chainPath: '多跳中转',
-    readyHelp: '单节点直连配置最简单。选择多跳中转时，前置节点须在安装配置中授权下一跳。',
+    readyHelp: '单节点直连配置最简单；多跳中转可直接组合任意已就绪节点，无需在节点页预先授权下一跳。',
     loadReady: '刷新配置',
     readyStale: '节点就绪状态已过期，请点击「刷新配置」或前往节点详情重新检测。',
     destinationConfirm: '确认使用手动修改后的接入地址与连接 IP。',

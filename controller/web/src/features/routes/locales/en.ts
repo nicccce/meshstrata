@@ -43,7 +43,7 @@ export default {
     nameFormat: 'Enter a route name (max 128 bytes).',
     directPath: 'Direct (Single Node)',
     chainPath: 'Multi-hop Relay',
-    readyHelp: 'Direct uses 1 node. Multi-hop relays require each hop to authorize its next hop during node setup.',
+    readyHelp: 'Direct uses 1 node. Multi-hop relays can freely chain any ready nodes without pre-authorizing next hops on each node.',
     loadReady: 'Refresh Config',
     readyStale: 'Node readiness expired. Click Refresh Config or re-verify on the node page.',
     destinationConfirm: 'Confirm using the edited host and Connect IP.',

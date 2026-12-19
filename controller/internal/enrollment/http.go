@@ -129,6 +129,7 @@ func (s *Service) ManagementHandler() http.Handler {
 	mux.Handle("PATCH /api/v1/nodes/{node_id}/metadata", s.guard.Write(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			domain.Mutation
+			Name       *string   `json:"name"`
 			Country    *string   `json:"country"`
 			City       *string   `json:"city"`
 			Regulation *string   `json:"regulation"`
@@ -137,11 +138,21 @@ func (s *Service) ManagementHandler() http.Handler {
 		if !body(w, r, &in) {
 			return
 		}
+		nodeID := domain.ID(r.PathValue("node_id"))
+		if in.Name != nil && in.Country == nil && in.City == nil && in.Regulation == nil && in.Tags == nil {
+			out, e := s.RenameDisplay(r.Context(), nodeID, in.Mutation, *in.Name)
+			if e != nil {
+				failure(w, e)
+				return
+			}
+			respond(w, 200, out)
+			return
+		}
 		if in.Country == nil || in.City == nil || in.Regulation == nil || in.Tags == nil {
 			failure(w, problem(domain.InvalidArgument))
 			return
 		}
-		out, e := s.UpdateMetadata(r.Context(), domain.ID(r.PathValue("node_id")), MetadataInput{Mutation: in.Mutation, Country: *in.Country, City: *in.City, Regulation: *in.Regulation, Tags: *in.Tags})
+		out, e := s.UpdateMetadata(r.Context(), nodeID, MetadataInput{Mutation: in.Mutation, Name: in.Name, Country: *in.Country, City: *in.City, Regulation: *in.Regulation, Tags: *in.Tags})
 		if e != nil {
 			failure(w, e)
 			return

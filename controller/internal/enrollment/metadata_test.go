@@ -166,3 +166,44 @@ func TestMetadataPersistsAfterStoreReopen(t *testing.T) {
 		t.Fatal("manual clear", e)
 	}
 }
+
+func TestDisplayRenameViaMetadataPreservesRuntimeRevisionAndLocation(t *testing.T) {
+	f := setup(t)
+	ctx := context.Background()
+	m := issue(t, f, "display-rename")
+	before, e := f.s.Get(ctx, m.NodeID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	send := func(body string, want int) NodeMetadata {
+		t.Helper()
+		r := httptest.NewRequest("PATCH", "/api/v1/nodes/"+string(m.NodeID)+"/metadata", strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		f.s.ManagementHandler().ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("status %d want %d: %s", w.Code, want, w.Body.String())
+		}
+		var out NodeMetadata
+		if want == 200 && json.Unmarshal(w.Body.Bytes(), &out) != nil {
+			t.Fatal("decode metadata")
+		}
+		return out
+	}
+	renamed := send(`{"expected_revision":1,"idempotency_key":"rename-1","name":"  香港-CN2  "}`, 200)
+	if renamed.Revision != 2 || renamed.NodeRevision != before.Revision || renamed.ManualLocation {
+		t.Fatalf("unexpected metadata after rename: %+v", renamed)
+	}
+	node, e := f.s.Get(ctx, m.NodeID)
+	if e != nil || node.Name != "香港-CN2" || node.Revision != before.Revision {
+		t.Fatalf("node after display rename: %+v, err=%v", node, e)
+	}
+	// Exact idempotent replay succeeds without bumping revision.
+	replayed := send(`{"expected_revision":1,"idempotency_key":"rename-1","name":"  香港-CN2  "}`, 200)
+	if replayed.Revision != 2 {
+		t.Fatalf("replay bumped revision: %+v", replayed)
+	}
+	// Stale revision or blank name rejected.
+	send(`{"expected_revision":1,"idempotency_key":"rename-stale","name":"Other"}`, 409)
+	send(`{"expected_revision":2,"idempotency_key":"rename-blank","name":"   "}`, 400)
+}

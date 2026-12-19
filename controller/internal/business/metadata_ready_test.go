@@ -116,6 +116,15 @@ func TestMetadataLeavesCurrentReadyAndApprovedPinsUnchanged(t *testing.T) {
 	if !bytes.Equal(before, after) {
 		t.Fatal("metadata edit invalidated ready or changed approved public pins")
 	}
+	request(t, nodes.ManagementHandler(), "PATCH", path+"/metadata", map[string]any{"expected_revision": located.Metadata.Revision + 1, "idempotency_key": "rename-display", "name": "上海节点-01"}, 200)
+	afterRename := readSetup("GET", "/setup", nil)
+	if !bytes.Equal(before, afterRename) {
+		t.Fatal("display rename invalidated ready or changed approved public pins")
+	}
+	gotNode, e := nodes.Get(ctx, m.NodeID)
+	if e != nil || gotNode.Name != "上海节点-01" {
+		t.Fatalf("display rename did not persist: %+v, err=%v", gotNode, e)
+	}
 }
 
 // The provider cannot reach any network; only display values enter this fixture.

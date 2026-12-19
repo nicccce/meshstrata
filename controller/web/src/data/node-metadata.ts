@@ -10,6 +10,10 @@ export interface NodeMetadata {
 }
 export type MetadataValues = Pick<NodeMetadata,'country'|'city'|'regulation'|'tags'>
 export const decodeNodeMetadata = d.object<NodeMetadata>({ node_id: d.id, revision: d.revision, node_revision: d.revision, country: d.string, city: d.string, manual_location: d.bool, regulation: d.enumOf(['unknown','strong_regulation','weak_regulation']), tags: d.array(d.string,16), updated_at: d.timestamp })
+export function validNodeDisplayName(value: string) {
+  const trimmed = value.trim()
+  return !!trimmed && new TextEncoder().encode(trimmed).length <= 128 && !/[\x00\r\n]/.test(trimmed)
+}
 export function metadataValues(values: MetadataValues): MetadataValues {
   const country = values.country.trim(), city = values.city.trim(), tags = values.tags.map(s => s.trim())
   const text = (value: string,limit: number) => Array.from(value).length <= limit && !/[\u0000-\u001f\u007f-\u009f]/.test(value)
@@ -25,6 +29,12 @@ export function createNodeMetadata(services: LiveServices) {
     save(id: string,revision: number,values: MetadataValues) {
       requireCapability(services,'nodes')
       return mutationIntent(services.api,{ method: 'PATCH',path: resourcePath('nodes',id,'metadata'),signal: services.api.signal,body: { ...newMutation(revision),...metadataValues(values) },decode: value => { const m = decodeNodeMetadata(value); return m.node_id === id && m.revision >= revision+1 ? m : invalid() } })
+    },
+    rename(id: string,revision: number,name: string) {
+      requireCapability(services,'nodes')
+      const trimmed = name.trim()
+      if (!validNodeDisplayName(trimmed)) return argument()
+      return mutationIntent(services.api,{ method: 'PATCH',path: resourcePath('nodes',id,'metadata'),signal: services.api.signal,body: { ...newMutation(revision),name: trimmed },decode: value => { const m = decodeNodeMetadata(value); return m.node_id === id && m.revision >= revision+1 ? m : invalid() } })
     },
   }
 }

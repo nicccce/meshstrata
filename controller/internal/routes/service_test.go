@@ -655,7 +655,7 @@ func TestInternalCleanupWaitsForRealTaskEvidence(t *testing.T) {
 	checkPort(false)
 }
 
-func TestRelayChecksEveryInstalledHopBeforeAllocating(t *testing.T) {
+func TestRelayAllowsAnyInstalledHopWithoutPreauthorizedNextNodes(t *testing.T) {
 	f := setup(t, 3)
 	install := func(from int, next []domain.ID, revision int, apply bool) {
 		node := f.hops[from].NodeID
@@ -676,24 +676,12 @@ func TestRelayChecksEveryInstalledHopBeforeAllocating(t *testing.T) {
 			return q.SetupPutApplied(f.ctx, dbgen.SetupPutAppliedParams{PlanID: string(key), NodeRevision: int64(revision + 1)})
 		}))
 	}
-	install(0, []domain.ID{f.hops[1].NodeID}, 1, true)
+	install(0, []domain.ID{}, 1, true)
 	install(1, []domain.ID{}, 1, true)
-	install(1, []domain.ID{f.hops[2].NodeID}, 2, false)
 	d := stage3.RouteDraft{Name: "relay", Hops: f.hops, Egress: f.defaultPolicy(t, f.hops[2], "relay"), EgressIsDefault: true}
 	pin, err := f.svc.SaveDraft(f.ctx, domain.Mutation{IdempotencyKey: "route"}, d)
 	testOK(t, err)
 	review, err := f.svc.ValidateDraft(f.ctx, pin)
-	testOK(t, err)
-	if len(review.Blocking) != 1 || review.Blocking[0].Path != "/hops/1/next_node" {
-		t.Fatalf("review: %+v", review.Blocking)
-	}
-	_, err = f.svc.PublishDraft(f.ctx, domain.Mutation{ExpectedRevision: 1, IdempotencyKey: "blocked"}, pin, f.g.now.Add(time.Hour))
-	testCode(t, err, domain.InvalidArgument)
-	if len(f.g.linkLeases) != 0 || len(f.g.plans) != 0 {
-		t.Fatal("reserved resources before checking the relay")
-	}
-	install(1, []domain.ID{f.hops[2].NodeID}, 3, true)
-	review, err = f.svc.ValidateDraft(f.ctx, pin)
 	testOK(t, err)
 	if len(review.Blocking) != 0 {
 		t.Fatalf("review: %+v", review.Blocking)

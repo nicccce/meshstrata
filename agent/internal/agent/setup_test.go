@@ -142,23 +142,23 @@ func TestSetupMaterialDurableImmutablePermissionsAndOutbox(t *testing.T) {
 	}
 }
 
-func TestSetupRuntimePolicyRejectsUnapprovedNextNode(t *testing.T) {
+func TestSetupRuntimePolicyAllowsAnyNextNodeAndRejectsUnapprovedSocket(t *testing.T) {
 	node := domain.ID("node_11111111111111111111111111111111")
 	next := domain.ID("node_22222222222222222222222222222222")
 	ref := control.LocalMaterial{ID: "material_11111111111111111111111111111111", Purpose: "reality_private_key"}
 	spec := control.SocketSpec{Address: "127.0.0.1", Transport: "tcp", RealityKey: &ref, RealityDestination: "127.0.0.1:19443", ServerNames: []string{"test.local"}, ShortIDs: []string{"0123456789abcdef"}}
 	pin := control.Pin{ID: "setup_11111111111111111111111111111111", Revision: 1}
 	pin.Digest, _ = control.ComponentDigest(spec)
-	cfg := config.Agent{Control: &config.AgentControl{NodeID: string(node)}, Runtime: &config.AgentRuntime{Setup: &config.SetupPolicy{Choices: control.SetupChoices{AllowedNextNodes: []domain.ID{next}}}, Provisioning: &config.Provisioning{Sockets: []control.PinnedSocketSpecV2{{Pin: pin, Spec: spec, PoolFirst: 19000, PoolLast: 19002}}}}}
+	cfg := config.Agent{Control: &config.AgentControl{NodeID: string(node)}, Runtime: &config.AgentRuntime{Setup: &config.SetupPolicy{Choices: control.SetupChoices{AllowedNextNodes: []domain.ID{}}}, Provisioning: &config.Provisioning{Sockets: []control.PinnedSocketSpecV2{{Pin: pin, Spec: spec, PoolFirst: 19000, PoolLast: 19002}}}}}
 	// This test isolates local approval validation; bundle structural validation is separate.
 	b := control.BundleV2{NodeID: node, DNS: cfg.Runtime.Provisioning.DNS, Listeners: []control.ListenerV2{{Socket: control.SocketV2{Address: spec.Address, Port: 19000, Transport: spec.Transport, RealityKey: spec.RealityKey, RealityDestination: spec.RealityDestination, ServerNames: spec.ServerNames, ShortIDs: spec.ShortIDs}}}}
 	b.Listeners[0].Tail.Hops = []control.HopSpec{{NodeConfig: pin, Endpoint: control.ProxyEndpoint{Protocol: domain.VLESS}}, {NodeID: next}}
 	if e := validateSetupBundle(cfg, b); e != nil {
-		t.Fatal("approved local policy", e)
+		t.Fatal("any ready next node should be allowed", e)
 	}
 	b.Listeners[0].Tail.Hops[1].NodeID = "node_33333333333333333333333333333333"
-	if validateSetupBundle(cfg, b) == nil {
-		t.Fatal("unapproved next node")
+	if e := validateSetupBundle(cfg, b); e != nil {
+		t.Fatal("any other next node should also be allowed", e)
 	}
 	b.Listeners[0].Tail.Hops = b.Listeners[0].Tail.Hops[:1]
 	b.Listeners[0].Socket.RealityDestination = "127.0.0.1:19444"

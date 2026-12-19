@@ -27,7 +27,7 @@ function setup(node) {
   const hop = {node_id:node.id,node_revision:4,node_config:socket,socket,dns:dns.pin,dial_ip:node.control_address,endpoint}
   const observation = {revision:4,observed_at:now,expires_at:expires,current:true,capabilities:[]}
   const preparation = {node_id:node.id,revision:4,prepared_revision:2,dns,sockets,dependencies:[],observation}
-  const allowed_next_nodes = node === entry ? [exit.id,relay.id] : node === relay ? [exit.id] : []
+  const allowed_next_nodes = []
   return {
     contract:'meshstrata.setup.v1', node_id:node.id, node_revision:4, state:'ready',
     plan:pin('setup',n), report:pin('report',n), observed_at:now, expires_at:expires,
@@ -40,7 +40,7 @@ async function scenario(browser, name, expected) {
   page.setDefaultTimeout(10000)
   const writes = [], errors = []
   const policy = pin('policy',7), draft = pin('route',8), task = id('task',9)
-  let saved, revokeNext = false
+  let saved
   const byId = key => page.getByTestId('route-'+key)
   const select = byId('node'), submit = byId('submit')
   page.on('pageerror', error => errors.push(error.message))
@@ -63,9 +63,7 @@ async function scenario(browser, name, expected) {
       for (const node of nodes) {
         if (resource==='nodes/'+node.id) return send(node)
         if (resource==='nodes/'+node.id+'/setup') {
-          const status = setup(node)
-          if (revokeNext && node===entry) status.prepared.allowed_next_nodes = []
-          return send(status)
+          return send(setup(node))
         }
       }
       if (resource==='tasks/'+task) return send({id:task,revision:1,kind:'publish',subject:{id:draft.id,revision:1},state:'queued',deadline:expires,created_at:now,nodes:[]})
@@ -102,12 +100,8 @@ async function scenario(browser, name, expected) {
       assert.equal(await select.first().inputValue(),exit.id)
       assert.ok(await select.nth(1).locator('option[value="'+exit.id+'"]').evaluate(option=>option.disabled))
       await select.nth(1).selectOption(entry.id)
-      await byId('blocked').first().waitFor()
-      assert.ok(await submit.isDisabled())
-      assert.ok(await byId('save').isDisabled())
-      await inspect(name+'-denied')
+      await page.locator('[data-testid="route-submit"]:enabled').waitFor()
       await byId('move-up').first().click()
-      await byId('blocked').first().waitFor({state:'hidden'})
       if (expected.length===3) {
         await byId('add-hop').click()
         assert.equal(await select.last().inputValue(),exit.id)
@@ -123,14 +117,7 @@ async function scenario(browser, name, expected) {
     assert.equal(await page.getByText('VLESS + REALITY',{exact:true}).count(),expected.length)
     assert.deepEqual(writes,[], 'Choosing or reordering nodes must not create egress resources')
     await inspect(name)
-    revokeNext = name==='revoked'
     await submit.click()
-    if (revokeNext) {
-      await byId('blocked').first().waitFor()
-      assert.deepEqual(writes,[], 'Authorization must be rechecked before resolving egress')
-      assert.deepEqual(errors,[])
-      return
-    }
     const actions = ['egress-policies/default','routes','routes/'+draft.id+'/validate']
     if (name==='blocked-review') {
       await page.getByText(/DEPENDENCY_IN_USE/).first().waitFor()
@@ -167,10 +154,9 @@ async function run() {
     await scenario(browser,'direct',[exit])
     await scenario(browser,'two-hop',[entry,exit])
     await scenario(browser,'three-hop',[entry,relay,exit])
-    await scenario(browser,'revoked',[entry,exit])
     await scenario(browser,'blocked-review',[exit])
     await scenario(browser,'warning',[exit])
-    console.log('Route UX passed for direct, two-hop, mobile three-hop, next-hop authorization, swap, automatic egress and publish checks.')
+    console.log('Route UX passed for direct, two-hop, mobile three-hop, swap, automatic egress and publish checks.')
   } finally { await browser.close() }
 }
 run().catch(error=>{console.error(error);process.exitCode=1})

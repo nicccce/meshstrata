@@ -12,9 +12,10 @@ import { creationErrors, creationHintError, creationValues, defaultDNS, firstIPv
 import { pageLocation, entityLocation } from '../../app/router'
 import { useFormat } from '../../composables/useFormat'
 import { livePageAvailable } from '../../app/access'
-import type { NodeSummary, Page, EnrollmentStatusWire } from '../../data/contracts'
+import type { NodeSummary, EnrollmentStatusWire } from '../../data/contracts'
 import { createQuickSetup, type SetupPlanWire, type SetupStatusWire } from '../../data/quick-setup'
 import { createNodeSetup, leaveEnrollment, takeEnrollment, type EnrollmentMaterial } from '../../data/node-setup'
+import { createNodeMetadata, validNodeDisplayName, type NodeMetadata } from '../../data/node-metadata'
 import { onlineCommand, onlineEndpointValid, installerCommand, installerErrors, installerInput, installerPlatformSupported, splitEntries, type InstallerOptions } from '../../data/installer'
 import { newMutation } from '../../data/mutation'
 import { samePin } from '../../data/task-references'
@@ -29,7 +30,7 @@ import NodeRemoval from '../node-detail/NodeRemoval.vue'
 
 const route = useRoute(), router = useRouter(), { t, locale } = useI18n(), a = useB10Action()
 const services = { api: a.context.api!, read: a.context.read!, session: a.context.session!, get capabilities() { return a.context.capabilities } }
-const quick = createQuickSetup(services), nodesAPI = createNodeSetup(services)
+const quick = createQuickSetup(services), nodesAPI = createNodeSetup(services), metadataAPI = createNodeMetadata(services)
 const l = (key: string, params: Record<string, string | number> = {}) => t(`features.nodes.live.${key}`, params)
 const { date } = useFormat()
 const time = (value: string | number) => new Intl.DateTimeFormat(locale.value, { timeStyle: 'medium' }).format(new Date(value))
@@ -116,8 +117,9 @@ const protectionFields = [
   { field: 'interfaces', label: 'protectInterfaces', example: 'tun0' },
 ] as const
 const platforms = [{ label: 'Ubuntu / systemd', value: 'systemd' }, { label: 'Alpine / OpenRC', value: 'openrc' }]
-const knownNodes = shallowRef<Page<NodeSummary>>()
-const relayOpen = ref(false), nextLoading = ref(false), nextFailed = ref(false)
+const renaming = ref(false), renameDraft = ref(''), renameTried = ref(false), metadataSync = ref(0)
+const renameMutation = useB10Mutation<NodeMetadata>(a)
+const renameValid = computed(() => validNodeDisplayName(renameDraft.value))
 const install = reactive<InstallerOptions>({ system: 'systemd', controller: '', trustKey: '/media/trusted/release.pub', trustHash: '', installerHash: '', caFile: '/media/trusted/controller-ca.pem', caFingerprint: '', apiEndpoint: managementEndpoint(location.origin), inputFile: '/secure/node-setup.input', protectEndpoints: [], protectNetworks: [], protectInterfaces: [] })
 const onlineAPI = ref(managementEndpoint(location.origin))
 const approvedOnline = ref(false)
@@ -127,7 +129,7 @@ const protection = reactive({ endpoints: '', networks: '', interfaces: '' })
 const planMutation = useB10Mutation<SetupPlanWire>(a), applyMutation = useB10Mutation<SetupStatusWire>(a)
 const credentialUnknown = ref(false)
 let pendingCredential: { kind: 'create'; input: typeof creation; mutation: ReturnType<typeof newMutation> } | { kind: 'issue'; node: NodeSummary; mutation: ReturnType<typeof newMutation> } | undefined
-const locked = computed(() => a.busy.value || planMutation.unknown.value || applyMutation.unknown.value || credentialUnknown.value)
+const locked = computed(() => a.busy.value || planMutation.unknown.value || applyMutation.unknown.value || renameMutation.unknown.value || credentialUnknown.value)
 const now = ref(Date.now()); let timer: ReturnType<typeof setInterval> | undefined
 const activePlan = computed(() => !!plan.value && !!status.value?.plan && samePin(plan.value.plan, status.value.plan) && plan.value.node_revision === node.value?.revision && Date.parse(plan.value.expires_at) > now.value && !['stale', 'failed', 'ready', 'observing'].includes(status.value.state))
 const currentReady = computed(() => {
@@ -227,19 +229,6 @@ const nextAction = computed(() => {
   if (waitingForReport.value) return activePlan.value && planMatchesForm.value ? 'execute' : 'resume'
   return 'configure'
 })
-const nextOptions = computed(() => {
-  const nodes = knownNodes.value?.items.filter(n => n.id !== nodeId.value && n.mode === 'direct') ?? []
-  const counts = new Map<string, number>()
-  for (const n of nodes) counts.set(n.name, (counts.get(n.name) ?? 0) + 1)
-  return nodes.map(n => ({
-    label: counts.get(n.name) === 1 ? n.name : n.name + ' · ' + n.id.slice(-8),
-    value: n.id,
-    disabled: form.next.length >= 8 && !form.next.includes(n.id),
-  }))
-})
-function nextNames(ids: string[]) {
-  return ids.map(id => nextOptions.value.find(n => n.value === id)?.label ?? id).join(', ')
-}
 
 const resolving = ref(false), resolveFailed = ref(false)
 let lookup: ReturnType<typeof createRequestScope> | undefined
@@ -280,7 +269,6 @@ function approveChoices(checked: boolean) {
       portMode.value = 'custom'
     }
   }
-  if (checked && checkedChoices.value.errors.next) relayOpen.value = true
   choicesApproved.value = checked && !!choices.value
 }
 function approveOnline(checked: boolean) {
@@ -304,11 +292,6 @@ const canObserve = computed(() => !!node.value && !!status.value?.candidate && [
 watch(() => JSON.stringify(form), () => { choicesApproved.value = false })
 watch(() => JSON.stringify([install, protection]), () => { trustApproved.value = false; inputApproved.value = false; offlineCopyNotice.value = ''; inputNotice.value = '' })
 watch(reportIdentity, () => { reportApproved.value = false })
-watch(() => status.value?.prepared?.allowed_next_nodes, ids => {
-  if (!ids) return
-  if (!editChoices.value && !plan.value) form.next = [...ids]
-  if (ids.length && !knownNodes.value) void loadNext()
-})
 watch(() => node.value?.revision, () => { choicesApproved.value = false })
 watch(() => install.system, () => { choicesApproved.value = false })
 watch(reuseIdentity, () => { inputApproved.value = false; reveal.value = false })
@@ -423,22 +406,36 @@ function observe() {
     })
   }, value => { status.value = value })
 }
-function toggleRelay(event: Event) {
-  relayOpen.value = (event.target as HTMLDetailsElement).open
-  if (relayOpen.value && !knownNodes.value) void loadNext()
+function startRename() {
+  if (!node.value || locked.value) return
+  renameDraft.value = node.value.name
+  renameTried.value = false
+  renaming.value = true
+  notice.value = ''
 }
-async function loadNext() {
-  if (nextLoading.value) return
-  nextLoading.value = true
-  nextFailed.value = false
-  const cursor = knownNodes.value?.next_cursor ?? undefined
-  try {
-    const page = await a.scope.run(signal => services.read.nodes({ limit: 200, cursor }, signal))
-    const items = cursor ? [...(knownNodes.value?.items ?? []), ...page.items] : page.items
-    knownNodes.value = { ...page, items }
-  } catch {
-    if (!a.scope.signal.aborted) nextFailed.value = true
-  } finally { nextLoading.value = false }
+function cancelRename() {
+  renaming.value = false
+  renameTried.value = false
+}
+async function submitRename() {
+  renameTried.value = true
+  if (!node.value || locked.value || !renameValid.value) return
+  const trimmed = renameDraft.value.trim()
+  if (trimmed === node.value.name) {
+    renaming.value = false
+    return
+  }
+  const id = node.value.id
+  notice.value = ''
+  const meta = await a.run(signal => metadataAPI.read(id, signal))
+  if (!meta || a.scope.signal.aborted) return
+  await renameMutation.perform(() => metadataAPI.rename(id, meta.revision, trimmed), () => {
+    if (node.value && node.value.id === id) node.value = { ...node.value, name: trimmed }
+    renaming.value = false
+    renameTried.value = false
+    metadataSync.value++
+    notice.value = l('renamed')
+  })
 }
 async function copyCommand() {
   if (locked.value || !trustApproved.value || !command.value) return
@@ -483,10 +480,28 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 <template>
   <div class="setup" :class="nodeId ? 'setup-detail' : 'setup-create'">
     <PageHeader :title="nodeId ? node?.name || l('setup') : l('add')">
-      <template #actions><RouterLink :to="pageLocation('nodes')">← {{ l('back') }}</RouterLink></template>
+      <template #actions>
+        <div class="header-actions">
+          <NButton v-if="nodeId && node && !renaming" data-testid="node-rename-open" size="small" :disabled="locked" @click="startRename">{{ l('rename') }}</NButton>
+          <RouterLink :to="pageLocation('nodes')">← {{ l('back') }}</RouterLink>
+        </div>
+      </template>
     </PageHeader>
 
     <div class="form-content">
+      <form v-if="nodeId && node && renaming" class="panel rename-bar" @submit.prevent="submitRename">
+        <div class="rename-row">
+          <NInput v-model:value="renameDraft" :placeholder="l('name')" :maxlength="128" :disabled="locked"
+            :status="renameTried && !renameValid ? 'error' : undefined"
+            :input-props="{ id: 'node-rename-input', 'aria-label': l('rename') }"
+            @keydown.esc="cancelRename" />
+          <div class="actions">
+            <NButton type="primary" attr-type="submit" data-testid="node-rename-save" :loading="a.busy.value" :disabled="locked || !renameValid">{{ l('saveName') }}</NButton>
+            <NButton :disabled="locked" @click="cancelRename">{{ l('cancel') }}</NButton>
+          </div>
+        </div>
+        <p v-if="renameTried && !renameValid" class="field-error" role="alert">{{ l('errors.nameFormat') }}</p>
+      </form>
       <section v-if="nodeId && currentReady && !editChoices && status?.candidate" class="panel ready-hero">
         <div class="ready-head">
           <div>
@@ -524,6 +539,7 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 
       <LiveFeedback :busy="a.busy.value" :error="a.error.value" :unknown="planMutation.unknown.value" @replay="planMutation.replay" />
       <LiveFeedback v-if="applyMutation.unknown.value" :unknown="true" :busy="a.busy.value" @replay="applyMutation.replay" />
+      <LiveFeedback v-if="renameMutation.unknown.value" :unknown="true" :busy="a.busy.value" @replay="renameMutation.replay" />
       <NAlert v-if="notice" class="setup-notice" type="info" role="status">{{ notice }}</NAlert>
       <NAlert v-if="credentialUnknown" class="setup-notice" type="warning" role="alert">
         {{ l('credentialUnknown') }}
@@ -620,21 +636,6 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
                   :error="fieldError(checkedChoices.errors[key])" :show-error="choicesTried" required />
               </template>
             </div>
-          </details>
-          <details id="plan-relay" class="setup-details" :open="relayOpen" @toggle="toggleRelay">
-            <summary>{{ l('relay') }}<span v-if="form.next.length" class="help"> · {{ nextNames(form.next) }}</span></summary>
-            <p class="help">{{ l('relayHelp') }}</p>
-            <p v-if="status?.candidate" class="help">{{ l('relayRedeploy') }}</p>
-            <div class="field-label"><span id="setup-next-label">{{ l('nextNodes') }}</span><HelpTip :text="l('hints.nextNodes')" /></div>
-            <NSelect v-if="nextLoading || nextOptions.length || form.next.length" v-model:value="form.next" :options="nextOptions"
-              :loading="nextLoading" :disabled="locked || nextLoading" :placeholder="l('relayPlaceholder')"
-              multiple filterable clearable aria-labelledby="setup-next-label" :status="checkedChoices.errors.next ? 'error' : undefined" />
-            <p v-else-if="knownNodes && !knownNodes.next_cursor" class="help">{{ l('relayEmpty') }}</p>
-            <p v-if="checkedChoices.errors.next" class="field-error" role="alert">{{ fieldError(checkedChoices.errors.next) }}</p>
-            <p v-if="nextFailed" class="field-error" role="alert">{{ l('relayFailed') }}</p>
-            <NButton v-if="!nextLoading" class="field-action" text type="primary" :disabled="locked" @click="loadNext">
-              {{ knownNodes?.next_cursor ? l('loadNext') : l('refreshNext') }}
-            </NButton>
           </details>
           <div class="approval">
             <NCheckbox :checked="choicesApproved" :disabled="locked || resolving" @update:checked="approveChoices">{{ l('approveChoices', { revision: node.revision }) }}</NCheckbox>
@@ -740,7 +741,6 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
             <div><dt>{{ l('names') }}</dt><dd>{{ status.candidate.endpoint.server_name }}</dd></div>
             <div><dt>{{ l('bootstrap') }}</dt><dd>{{ status.candidate.dns.bootstrap.join(', ') }}</dd></div>
             <div><dt>{{ l('resolvers') }}</dt><dd>{{ status.candidate.dns.resolvers.join(', ') }}</dd></div>
-            <div v-if="status.prepared?.allowed_next_nodes"><dt>{{ l('nextNodes') }}</dt><dd>{{ nextNames(status.prepared.allowed_next_nodes) || '—' }}</dd></div>
           </dl>
           <details class="setup-details">
             <summary>{{ l('reportDetails') }}</summary>
@@ -776,7 +776,6 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
               <p>{{ l('destination') }} · {{ plan.choices.reality_destination }} / {{ l('names') }} · {{ plan.choices.server_names.join(', ') }}</p>
               <p>{{ l('bootstrap') }} · {{ plan.choices.dns.bootstrap.join(', ') }} / {{ l('resolvers') }} · {{ plan.choices.dns.resolvers.join(', ') }}</p>
               <p>{{ l('canary') }} · {{ endpointLabel(plan.choices.canary.host, plan.choices.canary.port) }}</p>
-              <p>{{ l('nextNodes') }} · {{ nextNames(plan.choices.allowed_next_nodes) || '—' }}</p>
             </div>
             <div v-if="node && enrollment" class="diag-block">
               <h3>{{ l('statusDetails') }}</h3>
@@ -796,7 +795,7 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 
     <template v-if="nodeId">
       <LiveNodeResources :key="nodeId + '-resources'" :node-id="nodeId" />
-      <LiveNodeMetadata :key="nodeId" :node-id="nodeId" />
+      <LiveNodeMetadata :key="nodeId" :node-id="nodeId" :sync-version="metadataSync" />
       <NodeRemoval v-if="node" :node="node" :disabled="locked" />
     </template>
   </div>
@@ -806,6 +805,11 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
 .setup { min-width: 0; margin: 0 auto; }
 .setup-create { max-width: 880px; }
 .setup-detail { max-width: 1080px; }
+.header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rename-bar { margin-bottom: 16px; }
+.rename-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.rename-row :deep(.n-input) { flex: 1 1 240px; }
+.rename-row .actions { margin-top: 0; }
 .panel { min-width: 0; }
 .ready-hero { background: linear-gradient(108deg, #f3faf5 0%, #ffffff 70%); border-color: #bfe4c8; }
 .ready-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }

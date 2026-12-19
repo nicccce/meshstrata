@@ -7,7 +7,7 @@ import { useB10Action, useB10Mutation } from '../routes/live'
 import LiveNodeLocation from './LiveNodeLocation.vue'
 import LiveFeedback from '../routes/LiveFeedback.vue'
 
-const props = defineProps<{ nodeId: string }>()
+const props = defineProps<{ nodeId: string; syncVersion?: number }>()
 const a = useB10Action(), { t } = useI18n(), { date } = useFormat()
 const service = createNodeMetadata({
   api: a.context.api!,
@@ -46,7 +46,7 @@ function save() {
     notice.value = l('saved')
   })
 }
-watch(() => props.nodeId, load, { immediate: true })
+watch(() => [props.nodeId, props.syncVersion], load, { immediate: true })
 </script>
 <template>
   <section class="panel metadata" :aria-label="l('title')">

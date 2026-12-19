@@ -28,6 +28,7 @@ type NodeMetadata struct {
 }
 type MetadataInput struct {
 	domain.Mutation
+	Name       *string  `json:"name,omitempty"`
 	Country    string   `json:"country"`
 	City       string   `json:"city"`
 	Regulation string   `json:"regulation"`
@@ -98,10 +99,73 @@ func (s *Service) Metadata(ctx context.Context, id domain.ID) (NodeMetadata, err
 	})
 	return out, e
 }
+func (s *Service) RenameDisplay(ctx context.Context, id domain.ID, m domain.Mutation, name string) (NodeMetadata, error) {
+	var out NodeMetadata
+	name = strings.TrimSpace(name)
+	if !id.Valid() || !m.ExpectedRevision.Valid() || !validKey(m.IdempotencyKey) || !validName(name) {
+		return out, problem(domain.InvalidArgument)
+	}
+	hash := requestHash(struct {
+		domain.Mutation
+		Name string `json:"name"`
+	}{Mutation: m, Name: name})
+	scope := "metadata:" + string(id)
+	now := stamp(s.options.Now())
+	e := s.repo.db.Write(ctx, func(q *dbgen.Queries) error {
+		current, e := metadataSnapshot(ctx, q, id, s.options.Now())
+		if e != nil {
+			return e
+		}
+		old, e := q.B02GetMutation(ctx, dbgen.B02GetMutationParams{Scope: scope, IdempotencyKey: m.IdempotencyKey})
+		if e == nil {
+			if old.RequestDigest != hash {
+				return problem(domain.IdempotencyConflict)
+			}
+			out = current
+			return nil
+		}
+		if !errors.Is(e, sql.ErrNoRows) {
+			return e
+		}
+		if current.Revision != m.ExpectedRevision {
+			return conflict(int64(current.Revision))
+		}
+		if e = q.B13InitMetadata(ctx, dbgen.B13InitMetadataParams{NodeID: string(id), UpdatedAt: now}); e != nil {
+			return e
+		}
+		changed, e := q.B13UpdateMetadata(ctx, dbgen.B13UpdateMetadataParams{NodeID: string(id), Revision: int64(m.ExpectedRevision), Regulation: current.Regulation, UpdatedAt: now})
+		if e != nil {
+			return e
+		}
+		if changed != 1 {
+			return conflict(int64(current.Revision))
+		}
+		changed, e = q.B13SetNodeName(ctx, dbgen.B13SetNodeNameParams{Name: name, UpdatedAt: now, ID: string(id)})
+		if e != nil {
+			return e
+		}
+		if changed != 1 {
+			return problem(domain.NotFound)
+		}
+		if e = q.B02InsertMutation(ctx, dbgen.B02InsertMutationParams{Scope: scope, IdempotencyKey: m.IdempotencyKey, RequestDigest: hash, NodeID: string(id), Revision: int64(m.ExpectedRevision) + 1}); e != nil {
+			return e
+		}
+		out, e = metadataSnapshot(ctx, q, id, s.options.Now())
+		return e
+	})
+	return out, e
+}
 func (s *Service) UpdateMetadata(ctx context.Context, id domain.ID, in MetadataInput) (NodeMetadata, error) {
 	var out NodeMetadata
 	in.Country = strings.TrimSpace(in.Country)
 	in.City = strings.TrimSpace(in.City)
+	if in.Name != nil {
+		trimmed := strings.TrimSpace(*in.Name)
+		if !validName(trimmed) {
+			return out, problem(domain.InvalidArgument)
+		}
+		in.Name = &trimmed
+	}
 	if !id.Valid() || !in.ExpectedRevision.Valid() || !validKey(in.IdempotencyKey) || !metadataText(in.Country, 80) || !metadataText(in.City, 80) || in.Tags == nil || len(in.Tags) > 16 {
 		return out, problem(domain.InvalidArgument)
 	}
@@ -155,6 +219,15 @@ func (s *Service) UpdateMetadata(ctx context.Context, id domain.ID, in MetadataI
 		}
 		if changed != 1 {
 			return problem(domain.NotFound)
+		}
+		if in.Name != nil {
+			changed, e = q.B13SetNodeName(ctx, dbgen.B13SetNodeNameParams{Name: *in.Name, UpdatedAt: now, ID: string(id)})
+			if e != nil {
+				return e
+			}
+			if changed != 1 {
+				return problem(domain.NotFound)
+			}
 		}
 		if e = q.B13ClearTags(ctx, string(id)); e != nil {
 			return e

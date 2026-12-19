@@ -82,6 +82,24 @@ func (q *Queries) B13SetManualLocation(ctx context.Context, arg B13SetManualLoca
 	return result.RowsAffected()
 }
 
+const b13SetNodeName = `-- name: B13SetNodeName :execrows
+UPDATE nodes SET name=?,updated_at=? WHERE id=? AND removed_at IS NULL
+`
+
+type B13SetNodeNameParams struct {
+	Name      string
+	UpdatedAt string
+	ID        string
+}
+
+func (q *Queries) B13SetNodeName(ctx context.Context, arg B13SetNodeNameParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, b13SetNodeName, arg.Name, arg.UpdatedAt, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const b13Tags = `-- name: B13Tags :many
 SELECT tag FROM b13_node_tags WHERE node_id=? ORDER BY position
 `
