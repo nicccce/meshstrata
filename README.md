@@ -2,26 +2,28 @@
 
 Meshstrata is a distributed proxy management project with a Go Controller and
 Agent, SQLite state, an embedded Vue management UI, authenticated node enrollment
-and mTLS control. The current local RC supports reviewed node setup, route
+and mTLS control. The v0.1.0 Linux amd64 Quickstart supports reviewed node setup, route
 publication, complete HTTPS subscriptions, native Mihomo forwarding and revocation.
 
 ## 快速部署
 
-Linux amd64 快速部署包提供 Controller HTTPS 首装、直连子机的安装命令，以及直连和组合连接的 Mihomo 配置及 HTTPS 订阅链接。交付目录为 `bin/quickstart/`，完整归档为 `bin/meshstrata-quickstart-linux-amd64.tar.gz`。
+**v0.1.0 正式版 · Linux amd64**　[下载快速部署包](v0.1.0/meshstrata-quickstart-v0.1.0-linux-amd64.tar.gz) · [SHA-256 校验文件](v0.1.0/meshstrata-quickstart-v0.1.0-linux-amd64.tar.gz.sha256) · [更新说明](v0.1.0/RELEASE-NOTES.md)
+
+部署包提供 Controller HTTPS 首装、直连子机的安装命令，以及直连和组合连接的 Mihomo 配置及 HTTPS 订阅链接。升级前请停服备份完整数据目录。此版首次启动会将数据库迁移至 021。
 
 在解压目录运行 `./quick-controller.py setup`。向导推荐使用 Nginx 在 HTTPS 443 端口提供管理页面，节点控制连接直达 8444 端口。新版签名包默认通过 TCP 8445 提供节点连通性检测和独立的 TLS 目标。参阅[快速部署指南](documents/deployment/QUICKSTART.md)和[节点卸载指南](documents/deployment/NODE-UNINSTALL.md)。
 
-当前源码增加 TUIC v5、AnyTLS 和按线路、订阅选择的业务 UDP。已有配置保持关闭。升级、节点证书、端口及验证步骤见[协议与 UDP 转发指南](documents/deployment/PROTOCOLS-UDP.md)。仓库中的历史签名包不包含这些改动。
+v0.1.0 增加 TUIC v5、AnyTLS 和按线路、订阅选择的业务 UDP。已有配置保持关闭。升级、节点证书、端口及验证步骤见[协议与 UDP 转发指南](documents/deployment/PROTOCOLS-UDP.md)。
 
 在「客户端配置 → 订阅」创建配置，选择已发布线路即可生成 Mihomo 订阅。默认提供自动选择、故障转移、手动线路和 DIRECT，支持按域名、IP 和端口分流。参阅[分流规则和 DNS 设置](documents/deployment/QUICKSTART.md#编辑分流和-dns)。
 
-当前源码支持[按节点监测月流量](documents/deployment/QUICKSTART.md#监测节点月流量)。在「节点 → 节点详情 → 月流量监测」指定公网网卡、计费方向、每月额度和重置日。节点列表展示用量进度和预警。可用运营商当前读数校准，超额后转发继续运行。已有发布包需使用新版 Controller 才有此功能。
+在「节点 → 节点详情 → 月流量监测」指定公网网卡、计费方向、每月额度和重置日，即可[按节点监测月流量](documents/deployment/QUICKSTART.md#监测节点月流量)。节点列表展示用量进度和预警。可用运营商当前读数校准，超额后转发继续运行。
 
 在「运行记录 → 定时脚本」可上传 Python 或 Shell 脚本，按间隔查询运营商、检查服务，在 Controller 查看 JSON 指标、趋势、表格和日志。可选用运营商读数校准流量。执行和联网默认关闭，见[启用定时脚本](documents/deployment/QUICKSTART.md#启用定时脚本)。
 
-## 当前本地交付入口
+## 历史本地候选版交付入口
 
-当前为 **Linux amd64 本地 RC**，不是全量 v1 或对外生产发布。管理员按目标选择入口；
+以下记录适用于 **Linux amd64 本地 RC**。管理员按目标选择入口。
 `run` 前台进程不等于安装了正式系统服务。以下组合已在 Ubuntu/systemd 与
 Alpine/OpenRC 的共享内核隔离系统内验收；本批候选的待验状态单列。普通服务运行无需
 Go、Node.js、Python 或 OpenSSL CLI。

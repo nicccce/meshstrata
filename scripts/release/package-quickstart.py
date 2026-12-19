@@ -34,6 +34,8 @@ QUICK_INPUTS = {
     "quick-controller.py": "scripts/release/quick-controller.py",
     "README.md": "documents/deployment/QUICKSTART.md",
     "NODE-UNINSTALL.md": "documents/deployment/NODE-UNINSTALL.md",
+    "PROTOCOLS-UDP.md": "documents/deployment/PROTOCOLS-UDP.md",
+    "examples/traffic-budget.py": "documents/deployment/examples/traffic-budget.py",
 }
 CORE_LOCK = "scripts/compat/mihomo/version-lock.json"
 
@@ -44,11 +46,12 @@ def sha(path):
 
 
 def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_sums(folder, names):
-    (folder / "SHA256SUMS").write_text("".join(f"{sha(folder / name)}  {name}\n" for name in names))
+    (folder / "SHA256SUMS").write_text("".join(f"{sha(folder / name)}  {name}\n" for name in names),
+                                      encoding="utf-8", newline="\n")
 
 
 def archive(path, folder, names, prefix=""):
@@ -59,6 +62,8 @@ def archive(path, folder, names, prefix=""):
                 member = tarfile.TarInfo(prefix + name)
                 member.size = file.stat().st_size
                 member.mode = 0o755 if file.stat().st_mode & stat.S_IXUSR else 0o644
+                if prefix == "quickstart/" and name in ("quick-controller.py", "meshstrata-controller"):
+                    member.mode = 0o755
                 with file.open("rb") as payload:
                     tar.addfile(member, payload)
 
@@ -70,7 +75,7 @@ def snapshot(source, env, quick_inputs):
     }
     packages = subprocess.check_output(
         ["go", "list", "-mod=readonly", "-deps", "-json=Dir,Module,GoFiles,EmbedFiles", *TARGETS.values()],
-        cwd=ROOT, env=env, text=True,
+        cwd=ROOT, env=env, encoding="utf-8",
     )
     decoder = json.JSONDecoder()
     remaining = packages.strip()
@@ -105,6 +110,47 @@ def build(target, output, source, env, identity, pins=None):
     )
 
 
+def sign_node(node, signing_key):
+    if signing_key is None:
+        # Only the public key and signature leave this process.
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        private = Ed25519PrivateKey.generate()
+        (node / "review-key.pub").write_bytes(private.public_key().public_bytes(
+            Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+        (node / "SHA256SUMS.sig").write_bytes(private.sign((node / "SHA256SUMS").read_bytes()))
+    else:
+        subprocess.run(["openssl", "pkey", "-in", signing_key, "-pubout", "-out", "review-key.pub"],
+                       cwd=node, check=True)
+        subprocess.run([
+            "openssl", "pkeyutl", "-sign", "-rawin", "-inkey", signing_key,
+            "-in", "SHA256SUMS", "-out", "SHA256SUMS.sig",
+        ], cwd=node, check=True)
+    subprocess.run([
+        "openssl", "pkeyutl", "-verify", "-pubin", "-rawin", "-inkey", "review-key.pub",
+        "-in", "SHA256SUMS", "-sigfile", "SHA256SUMS.sig",
+    ], cwd=node, check=True)
+
+
+def verify_node(node, key_sha, installer_sha):
+    bundle = node
+    command = []
+    if os.name == "nt":
+        # The installer is a Linux executable. Mount only the signed payload.
+        bundle = Path("/bundle")
+        command = [
+            "docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
+            "--user=65534:65534", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+            "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=64m,mode=1777",
+            "--mount", f"type=bind,src={node},dst=/bundle,readonly", "docker.io/library/python:3.13-alpine",
+        ]
+    subprocess.run([
+        *command, "sh", (bundle / "install.sh").as_posix(), "--verify-only",
+        "--trust-key", (bundle / "review-key.pub").as_posix(), "--trust-key-sha256", key_sha,
+        "--installer-sha256", installer_sha,
+    ], check=True, stdin=subprocess.DEVNULL)
+
+
 def assemble(args, work, env):
     source, node, quick = (work / name for name in ("source", "node", "quickstart"))
     node.mkdir()
@@ -135,21 +181,14 @@ def assemble(args, work, env):
         "dirty": True, "build_time": now, "version": args.version,
         "go_version": subprocess.check_output(["go", "version"], env=env, text=True).strip(),
         "mihomo_version": core["version"], "mihomo_sha256": core["binary_sha256"],
-        "trust": "Quickstart candidate signing key" if "-rc." in args.version else "Quickstart local signing key",
+        "trust": ("Quickstart per-build signing key" if args.signing_key is None else
+                  "Quickstart candidate signing key" if "-rc." in args.version else "Quickstart local signing key"),
         "files": {name: sha(node / name) for name in NODE_FILES if name != "manifest.json"},
     })
     write_sums(node, NODE_FILES)
-    key = node / "review-key.pub"
-    subprocess.run(["openssl", "pkey", "-in", args.signing_key, "-pubout", "-out", key], check=True)
-    subprocess.run([
-        "openssl", "pkeyutl", "-sign", "-rawin", "-inkey", args.signing_key,
-        "-in", node / "SHA256SUMS", "-out", node / "SHA256SUMS.sig",
-    ], check=True)
-    key_sha, installer_sha = sha(key), sha(node / "meshstrata-installer")
-    subprocess.run([
-        "sh", node / "install.sh", "--verify-only", "--trust-key", key,
-        "--trust-key-sha256", key_sha, "--installer-sha256", installer_sha,
-    ], check=True, stdin=subprocess.DEVNULL)
+    sign_node(node, args.signing_key)
+    key_sha, installer_sha = sha(node / "review-key.pub"), sha(node / "meshstrata-installer")
+    verify_node(node, key_sha, installer_sha)
     node_archive = quick / "meshstrata-node.tar.gz"
     for name in NODE_FILES:
         (node / name).chmod(0o644)
@@ -161,6 +200,7 @@ def assemble(args, work, env):
     pins = ":".join((sha(node_archive), key_sha, installer_sha))
     build("controller", quick / "meshstrata-controller", source, env, identity, pins=pins)
     for name, path in quick_inputs.items():
+        (quick / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / path, quick / name)
     (quick / "quick-controller.py").chmod(0o755)
     names = ("meshstrata-controller", "meshstrata-node.tar.gz", *quick_inputs)
@@ -175,9 +215,12 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--output", type=Path, required=True, help="new .tar.gz file in an existing directory")
     parser.add_argument("--mihomo", type=Path, required=True, help="Linux amd64 binary from the version lock")
-    parser.add_argument("--signing-key", type=Path, required=True, help="private Ed25519 PEM in a private directory")
+    keys = parser.add_mutually_exclusive_group(required=True)
+    keys.add_argument("--signing-key", type=Path, help="private Ed25519 PEM in a private directory")
+    keys.add_argument("--ephemeral-signing-key", action="store_true", help="create a one-off Ed25519 key for this package")
     args = parser.parse_args()
-    args.signing_key = args.signing_key.resolve(strict=True)
+    if args.signing_key:
+        args.signing_key = args.signing_key.resolve(strict=True)
     args.output = args.output.absolute()
     sums = args.output.with_name(args.output.name + ".sha256")
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?", args.version):
@@ -186,14 +229,14 @@ def main():
         parser.error("--output must end in .tar.gz and use a shell-safe basename")
     if args.output.exists() or sums.exists() or args.output.is_symlink() or sums.is_symlink():
         parser.error("output files already exist")
-    if (not args.signing_key.is_file() or args.signing_key.stat().st_mode & 0o077
+    if args.signing_key and (not args.signing_key.is_file() or args.signing_key.stat().st_mode & 0o077
             or args.signing_key.parent.stat().st_mode & 0o077):
         parser.error("signing key and directory must be private")
     env = dict(os.environ, GOOS="linux", GOARCH="amd64", CGO_ENABLED="0", GOWORK="off")
     with tempfile.TemporaryDirectory(prefix=".meshstrata-quickstart-", dir=args.output.parent) as temp:
         output = assemble(args, Path(temp), env)
         sums_temp = Path(temp) / sums.name
-        sums_temp.write_text(f"{sha(output)}  {output.name}\n")
+        sums_temp.write_text(f"{sha(output)}  {output.name}\n", encoding="utf-8", newline="\n")
         os.link(output, args.output)
         try:
             os.link(sums_temp, sums)

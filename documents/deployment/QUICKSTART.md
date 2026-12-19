@@ -5,14 +5,14 @@
 将 Quickstart 的 `.tar.gz` 和同名 `.sha256` 文件一起复制到 Linux amd64 主机。从可信渠道取得校验值，在存放归档的目录执行以下命令。把 `archive` 设为实际归档名。
 
 ```sh
-archive=meshstrata-quickstart-linux-amd64.tar.gz
+archive=meshstrata-quickstart-v0.1.0-linux-amd64.tar.gz
 sha256sum -c "$archive.sha256"
 tar -xzf "$archive"
 cd quickstart
 sha256sum -c SHA256SUMS
 ```
 
-也可直接复制完整的 `bin/quickstart/`。始终把 `meshstrata-node.tar.gz` 与 `meshstrata-controller` 放在同一目录。
+始终把同一归档中的 `meshstrata-node.tar.gz` 与 `meshstrata-controller` 放在同一目录。早期同名试打包文件需整套替换，请以本次发布的 SHA-256 校验值为准。
 
 准备 Python 3.8 或更新版本、可信的 HTTPS 完整证书链和未加密的 PEM 私钥。推荐由同机 Nginx 公开提供管理页面、订阅和安装包下载。准备一个证书覆盖的 DNS 域名，例如 `controller.example.com`，并将它的 A 记录指向 Nginx 的公网 IPv4。向导会根据节点控制域名解析 Controller 的 IPv4，自动配置内置检测服务。地址有多个或尚未解析时，按提示选择节点能够直达的 IPv4，也可以传入 `--setup-ip` 指定。
 
@@ -85,7 +85,7 @@ sudo systemctl reload nginx
 
 ### 已安装早期版本的服务器
 
-用原运行账户停止旧 Controller，备份整个原数据目录。将新版解压到独立目录，保留旧目录和数据的原路径。进入新版 `quickstart` 后执行以下命令，将第一行换成原数据目录的绝对路径。已启用内置检测的服务器跳过 `enable-defaults`。
+用原运行账户停止旧 Controller，备份整个原数据目录。v0.1.0 首次启动会迁移至数据库版本 021。回退时需要恢复升级前的数据和旧版程序。将新版解压到独立目录，保留旧目录和数据的原路径。进入新版 `quickstart` 后执行以下命令，将第一行换成原数据目录的绝对路径。已启用内置检测的服务器跳过 `enable-defaults`。
 
 ```sh
 DATA=/path/to/old/quickstart/controller-data
@@ -190,7 +190,7 @@ Agent 启动、重连、计数器重置、上报失败都可能产生缺口。�
 3. 点「创建配置并生成订阅」。页面自动跟踪同步状态，确认后可预览分组和规则、复制 HTTPS 订阅链接或下载完整配置。文件和链接都含访问权限，请私下传递。
 4. 在 Mihomo 中导入配置，选择**规则模式**。默认仅监听本机 `127.0.0.1:7890`，在客户端启用系统代理，或给应用设置对应的 HTTP/SOCKS 代理。需要接管系统流量时，可在配置页选择 TUN，并授予客户端虚拟网卡权限。当前使用 IPv4，订阅默认不代理应用 UDP。
 
-使用本轮源码构建的版本可在首次部署时加 `--udp-probe`，然后在线路和 TUN 订阅上分别启用业务 UDP。已有部署、端口限制和手动准备 TUIC v5 或 AnyTLS 的步骤见[协议与 UDP 转发指南](PROTOCOLS-UDP.md)。
+v0.1.0 可在首次部署时加 `--udp-probe`，然后在线路和 TUN 订阅上分别启用业务 UDP。已有部署、端口限制和手动准备 TUIC v5 或 AnyTLS 的步骤见[协议与 UDP 转发指南](PROTOCOLS-UDP.md)。
 
 新配置默认启用自动选择。`All-Proxies` 提供以下选项。
 
@@ -233,5 +233,7 @@ python3 scripts/release/package-quickstart.py \
   --signing-key /private/release-key.pem \
   --output "/path/to/meshstrata-quickstart-${VERSION}-linux-amd64.tar.gz"
 ```
+
+如果按构建独立签名，可安装 Python 的 `cryptography` 库，将上面的 `--signing-key /private/release-key.pem` 换成 `--ephemeral-signing-key`。此选项在内存生成一次性密钥，只发布公钥与签名。重新构建会产生新的公钥和归档摘要。Windows 交叉构建时还需要 Docker 和本地 `docker.io/library/python:3.13-alpine` 镜像，供 Linux 安装器在断网容器内验签。
 
 `make quickstart` 继续从已审核的 B16 Node 角色构建早期 Quickstart 包。该节点包没有内置卸载命令，首装需显式指定 `--canary IP:端口`。使用外部 TCP 回显服务时，保留自定义 REALITY 目标和 SNI。
