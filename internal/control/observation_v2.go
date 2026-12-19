@@ -114,12 +114,19 @@ func (r ObservationReportV2) Valid(node domain.ID) bool {
 		return false
 	}
 	if i := r.Inventory; i != nil {
+		seen := make(map[domain.Protocol]bool)
 		for _, c := range i.Capabilities {
-			if c.BusinessUDP != domain.NotChecked {
+			switch c.Protocol {
+			case domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2, domain.TUIC, domain.AnyTLS:
+			default:
 				return false
 			}
+			if seen[c.Protocol] || c.BusinessUDP != domain.NotChecked {
+				return false
+			}
+			seen[c.Protocol] = true
 		}
-		return i.NodeID == node && i.NodeRevision.Valid() && i.DNS.Pin.Valid() && len(i.Interfaces) > 0 && len(i.Interfaces) <= 512 && len(i.Sockets) > 0 && len(i.Sockets) <= 32 && len(i.Capabilities) > 0 && len(i.Capabilities) <= 4 && len(i.Loops.LocalAddresses) > 0 && len(i.Loops.LocalAddresses) <= 512 && i.Loops.ProtectedEndpoints != nil && len(i.Loops.ProtectedEndpoints) <= 1024 && i.Loops.ProtectedNetworks != nil && len(i.Loops.ProtectedNetworks) <= 256 && i.Loops.ProtectedInterfaces != nil && len(i.Loops.ProtectedInterfaces) <= 128 && !i.ObservedAt.IsZero() && i.ExpiresAt.After(i.ObservedAt)
+		return i.NodeID == node && i.NodeRevision.Valid() && i.DNS.Pin.Valid() && len(i.Interfaces) > 0 && len(i.Interfaces) <= 512 && len(i.Sockets) > 0 && len(i.Sockets) <= 32 && len(i.Capabilities) > 0 && len(i.Loops.LocalAddresses) > 0 && len(i.Loops.LocalAddresses) <= 512 && i.Loops.ProtectedEndpoints != nil && len(i.Loops.ProtectedEndpoints) <= 1024 && i.Loops.ProtectedNetworks != nil && len(i.Loops.ProtectedNetworks) <= 256 && i.Loops.ProtectedInterfaces != nil && len(i.Loops.ProtectedInterfaces) <= 128 && !i.ObservedAt.IsZero() && i.ExpiresAt.After(i.ObservedAt)
 	}
 	e := r.Egress
 	return e.NodeID == node && e.NodeRevision.Valid() && e.DNS.Valid() && e.Target.Valid() && e.Interface != "" && len(e.Interface) <= 15 && e.SourceIP.IsValid() && e.Probe.IsValid() && e.Probe.Port() != 0 && !e.ObservedAt.IsZero() && e.ExpiresAt.After(e.ObservedAt) && !e.BusinessUDP

@@ -117,6 +117,8 @@ const (
 	Trojan    Protocol = "trojan"
 	VLESS     Protocol = "vless"
 	Hysteria2 Protocol = "hysteria2"
+	TUIC      Protocol = "tuic"
+	AnyTLS    Protocol = "anytls"
 )
 
 type Node struct {

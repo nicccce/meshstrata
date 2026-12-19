@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { PinWire, SubscriptionPreviewWire, SubscriptionWire } from '../../data/contracts'
@@ -8,12 +8,15 @@ import { authorization, createLinkLease, operationTasks, toLocal, toUTC } from '
 import { APIError } from '../../data/errors'
 import { subscriptionFile } from '../../data/http'
 import { pollUntil } from '../../data/operations'
+import { samePin } from '../../data/task-references'
+import { routeUpdate, type PublishedRoute } from './live-form'
 import LiveFrame from './LiveFrame.vue'
 import LivePin from './LivePin.vue'
 import LivePager from './LivePager.vue'
 import LiveSubscriptionUsage from './LiveSubscriptionUsage.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import Icon from '../../components/Icon.vue'
+import TrafficBadge from '../../components/TrafficBadge.vue'
 
 const ui = useB11(), { b, l, date, busy, error, notice } = ui, route = useRoute(), id = String(route.params.subscriptionId)
 const { t } = useI18n()
@@ -21,7 +24,18 @@ const sub = shallowRef<SubscriptionWire>(), preview = shallowRef<SubscriptionPre
 const profile = shallowRef<PinWire>(), action = useIntent(ui), original = shallowRef<{ revision: number; tasks: string[] }>()
 const selectedRoute = shallowRef<PinWire>(), following = ref(false)
 const profiles = useCursor(ui, (cursor, signal) => b.profiles({ cursor, limit: 25 }, signal))
-const publishedRoutes = shallowRef<Record<string, PinWire | null>>({})
+const publishedRoutes = shallowRef<Record<string, PublishedRoute>>({})
+const entries = computed(() => {
+  const value = sub.value
+  return value?.entries.map(entry => ({
+    entry, update: routeUpdate(entry, publishedRoutes.value[entry.route.id], value.preferences.business_udp),
+  })) ?? []
+})
+const selectedUpdate = computed(() => {
+  const pin = selectedRoute.value
+  return pin && entries.value.find(({ update }) => update && !update.blocked && samePin(update.pin, pin))
+})
+const confirmationForm = ref<HTMLFieldSetElement>()
 const routeCheckIncomplete = ref(false)
 let routeCheck: AbortController | undefined
 let tracking: AbortController | undefined
@@ -80,7 +94,7 @@ async function checkPublishedRoutes(value: SubscriptionWire) {
   routeCheck = own
   const signal = AbortSignal.any([ui.scope.signal, own.signal])
   const ids = [...new Set(value.entries.filter(entry => !entry.revoked_at && Date.parse(entry.expires_at) > Date.now()).map(entry => entry.route.id))]
-  const found: Record<string, PinWire | null> = {}
+  const found: Record<string, PublishedRoute> = {}
   let incomplete = false
   for (let offset = 0; offset < ids.length; offset += 8) {
     const batch = ids.slice(offset, offset + 8)
@@ -88,8 +102,10 @@ async function checkPublishedRoutes(value: SubscriptionWire) {
     if (signal.aborted) return
     responses.forEach((response, index) => {
       const routeID = batch[index]!
-      if (response.status === 'fulfilled' && response.value.pin.id === routeID && (!response.value.published || response.value.published.id === routeID)) found[routeID] = response.value.published
-      else incomplete = true
+      if (response.status === 'fulfilled' && response.value.pin.id === routeID && (!response.value.published || response.value.published.id === routeID)) {
+        const { published, published_business_udp } = response.value
+        found[routeID] = { published, published_business_udp }
+      } else incomplete = true
     })
   }
   if (!signal.aborted && routeCheck === own && sub.value === value) { publishedRoutes.value = found; routeCheckIncomplete.value = incomplete }
@@ -138,7 +154,13 @@ function choose(value: typeof kind.value) {
   if (value === 'renew') expiry.value = toLocal(new Date(renewalBase() + 30 * 86400000).toISOString())
   kind.value = value; profile.value = undefined; confirmation.value = false; preview.value = undefined
 }
-function chooseRoute(pin: PinWire) { choose('route'); selectedRoute.value = pin }
+async function chooseRoute(pin: PinWire) {
+  choose('route')
+  selectedRoute.value = pin
+  await nextTick()
+  confirmationForm.value?.focus({ preventScroll: true })
+  confirmationForm.value?.scrollIntoView({ block: 'center' })
+}
 
 async function followAdoption() {
   const revision = sub.value?.route_adoption?.revision
@@ -172,6 +194,7 @@ async function submit() {
     catch { ui.notice.value = l('expiryInvalid'); return }
   }
   const selected = kind.value
+  if (selected === 'route' && !selectedUpdate.value) return
   await action.submit(
     () => selected === 'delete'
       ? b.deleteIntent(value)
@@ -236,6 +259,11 @@ onMounted(load)
         </div>
 
         <p class="muted small-note">{{ l('fileHelp') }}</p>
+        <div class="badges">
+          <strong>{{ t('features.subscriptions.routing.' + (sub.preferences.mode === 'system_proxy' ? 'systemTitle' : 'tunTitle')) }}</strong>
+          <TrafficBadge :udp="sub.preferences.business_udp" />
+          <span v-if="sub.preferences.business_udp" class="muted">{{ t('features.subscriptions.routing.tunHint') }}</span>
+        </div>
         <p v-if="sub.preferences.auto_select" class="muted small-note">{{ l('clientHint') }}</p>
 
         <details class="advanced-box">
@@ -279,7 +307,7 @@ onMounted(load)
         <h2>{{ l('entries') }}</h2>
         <p v-if="routeCheckIncomplete" class="callout warning">{{ l('routeUpdateCheckIncomplete') }}</p>
         <div class="entries-grid">
-          <article v-for="entry in sub.entries" :key="entry.id" class="card entry-card">
+          <article v-for="{ entry, update } in entries" :key="entry.id" class="card entry-card">
             <div class="entry-head">
               <h3>{{ entry.name }}</h3>
               <div class="badges">
@@ -287,13 +315,26 @@ onMounted(load)
                 <StatusBadge v-if="entry.revoked_at" status="revoked" :label="l('revoked')" />
               </div>
             </div>
-            <p class="muted">{{ entry.protocol ?? l('none') }} · {{ entry.host ?? l('none') }}:{{ entry.port ?? l('none') }}</p>
+            <div class="badges">
+              <strong>{{ entry.protocol ? t('features.routes.protocols.' + entry.protocol) : l('none') }}</strong>
+              <TrafficBadge :udp="entry.business_udp" />
+              <span class="muted">{{ entry.host ?? l('none') }}:{{ entry.port ?? l('none') }}</span>
+            </div>
+            <p v-if="entry.business_udp && !sub.preferences.business_udp" class="muted small-note">{{ t('features.subscriptions.routing.clientOff') }}</p>
             <p class="muted">{{ l('expiry') }}: {{ date(entry.expires_at) }}</p>
             <LivePin :pin="entry.route" />
-            <div v-if="publishedRoutes[entry.route.id] && publishedRoutes[entry.route.id]!.revision > entry.route.revision" class="update-banner">
-              <p>{{ l('routeUpdateAvailable') }}</p>
-              <button v-if="sub.route_adoption !== undefined && !entry.revoked_at && authorization(sub) === 'active' && Date.parse(entry.expires_at) > Date.now()"
-                type="button" :disabled="busy || action.pending.value || sub.route_adoption?.state === 'pending'" @click="chooseRoute(publishedRoutes[entry.route.id]!)">
+            <div v-if="update && authorization(sub) === 'active' && Date.parse(entry.expires_at) > Date.now()" class="update-banner">
+              <div class="badges">
+                <strong>{{ l('routeUpdateAvailable') }} · r{{ update.pin.revision }}</strong>
+                <TrafficBadge :udp="update.udp" />
+              </div>
+              <template v-if="update.blocked">
+                <p class="small-note">{{ t('features.subscriptions.routing.' + (update.udp === false ? 'updateTCP' : 'updateUnknown')) }}</p>
+                <RouterLink v-if="update.udp === false" :to="{ name: 'subscription-edit', params: { subscriptionId: id } }">{{ l('edit') }}</RouterLink>
+                <button v-else type="button" :disabled="busy" @click="load">{{ l('refresh') }}</button>
+              </template>
+              <button v-else-if="sub.route_adoption !== undefined"
+                type="button" :disabled="busy || action.pending.value || sub.route_adoption?.state === 'pending'" @click="chooseRoute(update.pin)">
                 {{ l('routeAdopt') }}
               </button>
             </div>
@@ -326,7 +367,7 @@ onMounted(load)
           <button type="button" :disabled="busy" @click="choose('adopt'); profiles.load()">{{ l('adopt') }}</button>
           <button type="button" class="danger-btn" :disabled="busy" @click="choose('delete')">{{ l('delete') }}</button>
         </div>
-        <fieldset v-if="kind && !action.pending.value" class="lifecycle-form" :disabled="busy">
+        <fieldset v-if="kind && !action.pending.value" ref="confirmationForm" tabindex="-1" class="lifecycle-form" :disabled="busy">
           <p class="muted">{{ l(kind === 'adopt' ? 'adoptHint' : `${kind}Hint`) }}</p>
           <label v-if="kind === 'renew'">{{ l('expiry') }}
             <input v-model="expiry" type="datetime-local" :aria-invalid="invalidRenewal" @input="confirmation = false" />
@@ -339,10 +380,17 @@ onMounted(load)
             </article>
             <LivePager v-if="profiles.previous.value || profiles.data.value?.next_cursor" :page="profiles.number.value" :previous="profiles.previous.value" :next="!!profiles.data.value?.next_cursor" :busy="busy" @next="profiles.next" @previous="profiles.back" @refresh="profiles.refresh" />
           </template>
-          <LivePin v-if="kind === 'route' && selectedRoute" :pin="selectedRoute" />
+          <template v-if="kind === 'route'">
+            <div v-if="selectedUpdate?.update" class="badges">
+              <strong>{{ selectedUpdate.entry.name }} · r{{ selectedUpdate.entry.route.revision }} → r{{ selectedUpdate.update.pin.revision }}</strong>
+              <TrafficBadge :udp="selectedUpdate.update.udp" />
+              <LivePin :pin="selectedUpdate.update.pin" />
+            </div>
+            <p v-else class="field-error">{{ l('routeUpdateCheckIncomplete') }}</p>
+          </template>
           <label class="inline-check"><input v-model="confirmation" type="checkbox" /> {{ l('confirmAction') }}</label>
           <div class="bar">
-            <button type="button" class="primary" :disabled="!confirmation || invalidRenewal || (kind === 'adopt' && !profile) || (kind === 'route' && !selectedRoute)" @click="submit">{{ l('confirm') }}</button>
+            <button type="button" class="primary" :disabled="!confirmation || invalidRenewal || (kind === 'adopt' && !profile) || (kind === 'route' && !selectedUpdate)" @click="submit">{{ l('confirm') }}</button>
             <button type="button" @click="kind = undefined">{{ t('common.cancel') }}</button>
           </div>
         </fieldset>

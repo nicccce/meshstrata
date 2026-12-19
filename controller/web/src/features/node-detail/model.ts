@@ -2,12 +2,12 @@ import type { DeepReadonly } from 'vue'
 import type { Node, Protocol, ProtocolSettings, Listener, Route, Workspace, Issue } from '../../domain'
 
 export type ReadonlyNode = DeepReadonly<Node>
-export const protocols: Protocol[] = ['ss2022', 'trojan', 'vless', 'hysteria2']
+export const protocols: Protocol[] = ['ss2022', 'trojan', 'vless', 'hysteria2', 'tuic', 'anytls']
 export const cloneNode = (node: ReadonlyNode): Node => JSON.parse(JSON.stringify(node))
 export const cloneListener = (listener: DeepReadonly<Listener>): Listener => JSON.parse(JSON.stringify(listener))
 export const cloneRoute = (route: DeepReadonly<Route>): Route => JSON.parse(JSON.stringify(route))
 export const issue = (code: string, field?: string, params?: Issue['params']): Issue => ({ code: `features.node-detail.errors.${code}`, field, params })
-export const transportFor = (protocol: Protocol): Listener['transport'] => protocol === 'hysteria2' ? 'udp' : protocol === 'ss2022' ? 'tcp_udp' : 'tcp'
+export const transportFor = (protocol: Protocol): Listener['transport'] => ['hysteria2', 'tuic'].includes(protocol) ? 'udp' : protocol === 'ss2022' ? 'tcp_udp' : 'tcp'
 export function defaultsFor(node: ReadonlyNode): ProtocolSettings[] {
   return (node.mode === 'reverse' ? ['ss2022'] as const : protocols).map(protocol => {
     const current = node.protocolDefaults.find(item => item.protocol === protocol)

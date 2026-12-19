@@ -11,6 +11,8 @@ Linux amd64 快速部署包提供 Controller HTTPS 首装、直连子机的安�
 
 在解压目录运行 `./quick-controller.py setup`。向导推荐使用 Nginx 在 HTTPS 443 端口提供管理页面，节点控制连接直达 8444 端口。新版签名包默认通过 TCP 8445 提供节点连通性检测和独立的 TLS 目标。参阅[快速部署指南](documents/deployment/QUICKSTART.md)和[节点卸载指南](documents/deployment/NODE-UNINSTALL.md)。
 
+当前源码增加 TUIC v5、AnyTLS 和按线路、订阅选择的业务 UDP。已有配置保持关闭。升级、节点证书、端口及验证步骤见[协议与 UDP 转发指南](documents/deployment/PROTOCOLS-UDP.md)。仓库中的历史签名包不包含这些改动。
+
 在「客户端配置 → 订阅」创建配置，选择已发布线路即可生成 Mihomo 订阅。默认提供自动选择、故障转移、手动线路和 DIRECT，支持按域名、IP 和端口分流。参阅[分流规则和 DNS 设置](documents/deployment/QUICKSTART.md#编辑分流和-dns)。
 
 ## 当前本地交付入口
@@ -445,9 +447,9 @@ documented in the [I02 integration report](documents/backend-delivery/I02.md) an
 
 安全 Controller 的 `secure` 配置新增 `enable_v2: true`、可信 HTTPS
 `public_origin` 和 `egress_probes: ["受控回显服务IP:端口"]`。回显服务只能回显收到的
-随机字节；两侧批准的数值地址必须一致，末端节点必须可达。它是运维受控验证目标，不能由浏览器
+随机字节，内置 UDP 探测返回请求摘要。两侧批准的数值地址必须一致，末端节点必须可达。它是运维受控验证目标，不能由浏览器
 提交 URL 或任意地址替代。保留原 TLS、CA、keyring、allowed_origins 配置，再使用原
-`prepare-local`、`run`、`initialize-admin`（密码经 stdin）流程；数据库安装连续迁移 011。
+`prepare-local`、`run`、`initialize-admin`（密码经 stdin）流程。升级前备份数据库，当前源码包含迁移 019。
 
 Agent 保留可信入网 CA/指纹、node_id 与 `control.mode: "runtime"`，在 `runtime`
 显式设置 `enable_v2: true`、固定摘要的 `mihomo_binary` 和 `provisioning`：
@@ -458,7 +460,7 @@ Agent 保留可信入网 CA/指纹、node_id 与 `control.mode: "runtime"`，在
 - `topology` 使用 `local_addresses`、`protected_endpoints`、`protected_networks`、
   `protected_interfaces`。后两项必须显式提供（可为空）；保护端点至少包括控制面，实际部署应包含
   Relay、管理 API 和宿主保留网络/接口。实际本机地址、接口与本平台 socket 由 Agent 观察补充。
-- `egress_probes` 为 1–8 个已批准的数值 TCP 回显目标。可选 `targets` 批准出口类型、接口或
+- `egress_probes` 为 1–8 个已批准的数值 TCP 回显目标。启用业务 UDP 时，首个目标还要支持同端口的 UDP 探测。可选 `targets` 批准出口类型、接口或
   固定 host/dial_ip/port；不能借 Controller 请求改变本地白名单的目的地。HTTP/SOCKS5 认证
   通过节点 mTLS 递送；本地 JSON 如含 `auth` 则必须位于 0700 目录中的 0600 受限文件。
 - TLS/REALITY 私钥在节点本地。先配置 `runtime.materials` 的 LocalMaterial ID/purpose，

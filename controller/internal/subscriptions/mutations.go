@@ -312,6 +312,9 @@ func (s *Service) prepareConfig(ctx context.Context, d stage3.SubscriptionDraft,
 		if err != nil {
 			return plan, err
 		}
+		if d.Preferences.BusinessUDP && !r.Tail.BusinessUDP {
+			return plan, invalid("/preferences/business_udp")
+		}
 
 		prior, have := existing[pin.ID]
 		if !have {

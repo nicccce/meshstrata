@@ -1140,18 +1140,19 @@ func (q *Queries) B08RoutePinInUse(ctx context.Context, arg B08RoutePinInUsePara
 }
 
 const b08SetPublishState = `-- name: B08SetPublishState :execrows
-UPDATE b08_intents SET state = ?1
-WHERE id = ?2 AND revoked_at IS NULL AND state = ?3
+UPDATE b08_intents SET state = ?1, route_json = ?2
+WHERE id = ?3 AND revoked_at IS NULL AND state = ?4
 `
 
 type B08SetPublishStateParams struct {
-	Next     string
-	ID       string
-	Expected string
+	Next      string
+	RouteJson string
+	ID        string
+	Expected  string
 }
 
 func (q *Queries) B08SetPublishState(ctx context.Context, arg B08SetPublishStateParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, b08SetPublishState, arg.Next, arg.ID, arg.Expected)
+	result, err := q.db.ExecContext(ctx, b08SetPublishState, arg.Next, arg.RouteJson, arg.ID, arg.Expected)
 	if err != nil {
 		return 0, err
 	}

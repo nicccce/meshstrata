@@ -54,7 +54,7 @@ func TestRealKernelCompatibility(t *testing.T) {
 		data, _ := json.MarshalIndent(report, "", "  ")
 		_ = os.WriteFile(filepath.Join(root, "evidence.json"), data, 0600)
 	}()
-	for _, protocol := range []core.Protocol{core.SS2022, core.Trojan, core.VLESS, core.Hysteria2} {
+	for _, protocol := range []core.Protocol{core.SS2022, core.Trojan, core.VLESS, core.Hysteria2, core.TUIC, core.AnyTLS} {
 		t.Run(string(protocol), func(t *testing.T) {
 			result := map[string]any{"status": "failure", "listener_sharing": "disabled", "business_udp": "unverified"}
 			report["protocols"].(map[string]any)[string(protocol)] = result
@@ -155,7 +155,9 @@ func TestRealKernelCompatibility(t *testing.T) {
 			otherAddr := client(other, "other-client")
 			bad := first
 			bad.Password = randomPassword(t)
-			bad.UUID = randomUUID(t)
+			if protocol != core.TUIC {
+				bad.UUID = randomUUID(t)
+			}
 			badAddr := client(bad, "bad-client")
 			held, err := socksConnect(firstAddr, echoAddr)
 			if err != nil {
@@ -217,7 +219,9 @@ func TestRealKernelCompatibility(t *testing.T) {
 			}
 			rotated := first
 			rotated.Password = randomPassword(t)
-			rotated.UUID = randomUUID(t)
+			if protocol != core.TUIC {
+				rotated.UUID = randomUUID(t)
+			}
 			next := writeCandidate(t, a, []core.Entry{rotated, other}, "rotated.json")
 			app, err := a.Reload(ctx, next)
 			if err != nil {
@@ -226,9 +230,8 @@ func TestRealKernelCompatibility(t *testing.T) {
 			result["rotation_apply"] = app
 			oldAuthAddr := firstAddr
 			oldAuthLog := clientLogs["first-client"]
-			if protocol == core.Hysteria2 {
-				// A fresh process forces fresh QUIC authentication; reusing the
-				// old client's outer QUIC connection tests a different property.
+			if protocol == core.Hysteria2 || protocol == core.TUIC || protocol == core.AnyTLS {
+				// Force fresh authentication instead of reusing a multiplexed session.
 				oldAuthAddr = client(first, "revoked-client")
 				oldAuthLog = clientLogs["revoked-client"]
 				oldLogOffset = 0
@@ -286,7 +289,7 @@ func TestRealKernelCompatibility(t *testing.T) {
 			result["revocation_verification"] = revocation
 			result["existing_session_verification_scope"] = "captured server-tracked sessions absent after exact-ID cleanup; obsolete client channel does not forward"
 			if !revocation.Verified {
-				t.Error("incomplete revocation evidence")
+				t.Errorf("incomplete revocation evidence: %+v", revocation)
 			}
 			// Reproduce API success while a third-party process owns the requested port.
 			occupied, err := net.Listen("tcp4", "127.0.0.1:0")
@@ -295,7 +298,7 @@ func TestRealKernelCompatibility(t *testing.T) {
 			}
 			defer occupied.Close()
 			port := uint16(occupied.Addr().(*net.TCPAddr).Port)
-			if protocol == core.Hysteria2 {
+			if protocol == core.Hysteria2 || protocol == core.TUIC {
 				occupied.Close()
 				u, err := net.ListenPacket("udp4", net.JoinHostPort("127.0.0.1", fmtPort(port)))
 				if err != nil {
@@ -519,7 +522,10 @@ func clientProxy(e core.Entry, realityPub []byte, cert string) map[string]any {
 		p["type"] = "ss"
 		p["cipher"] = e.Cipher
 		p["password"] = e.Password
-	case core.Trojan:
+	case core.Trojan, core.TUIC, core.AnyTLS:
+		if e.Protocol == core.TUIC {
+			p["uuid"] = e.UUID
+		}
 		p["password"] = e.Password
 		p["sni"] = "test.local"
 

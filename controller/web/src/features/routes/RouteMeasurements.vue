@@ -35,7 +35,7 @@ async function measure() {
   const batchId = crypto.randomUUID()
   const firstNode = workspace.nodes.find(node => node.id === revision.nodeIds[0])
   const entry = workspace.listeners.find(listener => listener.id === revision.entryListenerId)
-  const firstTransport = entry?.protocol === 'hysteria2' ? 'udp' : 'tcp'
+  const firstTransport = ['hysteria2','tuic'].includes(entry?.protocol ?? '') ? 'udp' : 'tcp'
   const firstMeasured = selectedMode === 'network_rtt' ? localClientPaired.value && !!workspace.settings.localClient?.rawRtt : selectedMode === 'browser_estimate' && !!firstNode?.probe?.enabled
   const samples: Measurement[] = []
   const first: Measurement = {
@@ -49,7 +49,7 @@ async function measure() {
   revision.links.forEach((link, index) => {
     const listener = workspace.listeners.find(item => item.id === link.listenerId)
     const measured = !link.tunnelId && !!listener
-    samples.push({ ...first, id: `measure-${batchId}-${index}`, name: t(`${prefix}internalHop`, { index: index + 1 }), kind: 'network_rtt', method: link.tunnelId ? 'tunnel_rtt_unavailable' : `simulated_${link.protocol === 'hysteria2' ? 'quic' : 'tcp'}_rtt`, transport: link.protocol === 'hysteria2' ? 'udp' : 'tcp', value: measured ? 16 + index * 11 : null, samples: measured ? 3 : 0, scope: `node-${link.fromNodeId}-to-${link.toNodeId}`, fromNodeId: link.fromNodeId, toNodeId: link.toNodeId, timingBasis: 'raw-transport-rtt' })
+    samples.push({ ...first, id: `measure-${batchId}-${index}`, name: t(`${prefix}internalHop`, { index: index + 1 }), kind: 'network_rtt', method: link.tunnelId ? 'tunnel_rtt_unavailable' : `simulated_${['hysteria2','tuic'].includes(link.protocol ?? '') ? 'quic' : 'tcp'}_rtt`, transport: ['hysteria2','tuic'].includes(link.protocol ?? '') ? 'udp' : 'tcp', value: measured ? 16 + index * 11 : null, samples: measured ? 3 : 0, scope: `node-${link.fromNodeId}-to-${link.toNodeId}`, fromNodeId: link.fromNodeId, toNodeId: link.toNodeId, timingBasis: 'raw-transport-rtt' })
   })
   if (samples.every(sample => sample.value !== null)) {
     samples.push({ ...first, id: `measure-${batchId}-cost`, name: t(`${prefix}estimatedCost`), kind: 'path_cost', method: selectedMode === 'browser_estimate' ? 'simulated_mixed_estimate' : 'simulated_rtt_sum', scope: 'client-to-terminal', value: samples.reduce((total, sample) => total + (sample.value ?? 0), 0), transport: 'mixed' })

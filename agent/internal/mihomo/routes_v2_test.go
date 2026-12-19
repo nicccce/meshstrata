@@ -45,6 +45,10 @@ func TestV2PolicyBoundaries(t *testing.T) {
 		"unknown outbound":          func(c *core.Config) { c.Proxies[0].Type = "wireguard" },
 		"listener policy omitted":   func(c *core.Config) { c.Listeners[0].Rule = "" },
 		"listener policy swapped":   func(c *core.Config) { c.Listeners[0].Rule = "other" },
+		"UDP restriction removed": func(c *core.Config) {
+			key := c.Listeners[0].Rule
+			c.SubRules[key] = c.SubRules[key][1:]
+		},
 		"rule injection": func(c *core.Config) {
 			c.SubRules[c.Listeners[0].Rule] = []string{"SCRIPT,unapproved,DIRECT", "MATCH,REJECT"}
 		},

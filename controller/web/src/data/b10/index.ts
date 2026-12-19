@@ -17,8 +17,8 @@ export function preparedHop(h: PreparedRealityHop): HopWire {
   return D.hop({ node_id: h.node_id, node_config: h.socket, dns: h.dns, endpoint: h.endpoint, dial_ip: h.dial_ip })
 }
 export function dualRealityInput(name: string, choices: DualRealityChoices): RouteInput {
-  if (choices.ingress.node_id === choices.exit.node_id || choices.business_udp !== false) return argument()
-  return { name, hops: [preparedHop(choices.ingress),preparedHop(choices.exit)], egress: immutablePin(choices.egress), egress_is_default: true, business_udp: false }
+  if (choices.ingress.node_id === choices.exit.node_id || typeof choices.business_udp !== 'boolean') return argument()
+  return { name, hops: [preparedHop(choices.ingress),preparedHop(choices.exit)], egress: immutablePin(choices.egress), egress_is_default: true, business_udp: choices.business_udp }
 }
 export function routeInput(route: RouteWire): RouteInput {
   if (!route.hops?.length) throw new APIError({ code: 'ROUTE_DETAIL_REQUIRED' })

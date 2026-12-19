@@ -3,6 +3,7 @@ package runtime
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
 	"io"
 	"net"
@@ -117,6 +118,9 @@ func probeUDP(ctx context.Context, socks net.Conn, target string, payload []byte
 	}
 	prefix := append([]byte{0, 0, 0}, socksAddress(dest)...)
 	packet := append(prefix, payload...)
+	// The built-in UDP responder returns a shorter digest. Existing external
+	// and loopback echo services return the entire random challenge.
+	digest := sha256.Sum256(payload)
 	for range 3 {
 		deadline := time.Now().Add(300 * time.Millisecond)
 		if limit, ok := ctx.Deadline(); ok && limit.Before(deadline) {
@@ -144,7 +148,7 @@ func probeUDP(ctx context.Context, socks net.Conn, target string, payload []byte
 		}
 		received := make([]byte, reader.Len())
 		_, err = io.ReadFull(reader, received)
-		if err == nil && bytes.Equal(received, payload) {
+		if err == nil && (bytes.Equal(received, payload) || bytes.Equal(received, digest[:])) {
 			return true
 		}
 	}

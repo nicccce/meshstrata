@@ -532,15 +532,49 @@ func (s *Service) acceptRelease(ctx context.Context, w work, task domain.ID, sta
 		if state.State != "published" {
 			return failPublish(ctx, q, i, stamp(now))
 		}
-		if err := affected(q.B08SetPublishState(ctx, dbgen.B08SetPublishStateParams{ID: i.ID, Expected: "dispatching", Next: "confirmed"})); err != nil {
+		route, err := rowRoute(i)
+		if err != nil {
+			return err
+		}
+		if route.Tail.BusinessUDP {
+			// Only this entry release includes the subscription's actual ingress.
+			// A route publication can succeed with no ingress listener at all.
+			if !verifiedPath(route.Tail, state.Nodes) {
+				return failPublish(ctx, q, i, stamp(now))
+			}
+			route.Verification = domain.Verified
+			i.RouteJson, err = jsonValue(route)
+			if err != nil {
+				return err
+			}
+		}
+		if err := affected(q.B08SetPublishState(ctx, dbgen.B08SetPublishStateParams{ID: i.ID, Expected: "dispatching", Next: "confirmed", RouteJson: i.RouteJson})); err != nil {
 			return err
 		}
 		return confirmRevision(ctx, q, i.SubscriptionID, i.SubjectRevision, stamp(now))
 	})
 }
 
+func verifiedPath(tail control.RouteTail, results []domain.NodeResult) bool {
+	if len(tail.Hops) == 0 || len(results) != len(tail.Hops) {
+		return false
+	}
+	needed := make(map[domain.ID]bool, len(tail.Hops))
+	for _, h := range tail.Hops {
+		needed[h.NodeID] = true
+	}
+	for _, n := range results {
+		if !needed[n.NodeID] || !n.Applied || n.Verification != domain.Verified || n.ConfirmedAt == nil ||
+			n.ConfirmedAt.IsZero() || n.Issue != nil || n.Rollback != "none" {
+			return false
+		}
+		delete(needed, n.NodeID)
+	}
+	return len(needed) == 0
+}
+
 func failPublish(ctx context.Context, q *dbgen.Queries, i dbgen.B08Intent, now string) error {
-	if err := affected(q.B08SetPublishState(ctx, dbgen.B08SetPublishStateParams{ID: i.ID, Expected: i.State, Next: "failed"})); err != nil {
+	if err := affected(q.B08SetPublishState(ctx, dbgen.B08SetPublishStateParams{ID: i.ID, Expected: i.State, Next: "failed", RouteJson: i.RouteJson})); err != nil {
 		return err
 	}
 	// Retire the failed candidate, not any still-valid previous snapshot.

@@ -226,4 +226,55 @@ func TestEgressLoopsProtectOwnedWildcardAndLoopbackAliases(t *testing.T) {
 	if CheckEgressTargetLoops(target, inv, nil) != nil {
 		t.Fatal("remote proxy confused with local wildcard")
 	}
+	inv.ProtectedEndpoints = []netip.AddrPort{}
+	probe := netip.MustParseAddrPort("127.0.0.1:3128")
+	sockets := []SocketV2{{Address: "0.0.0.0", Port: 3128, Transport: "udp"}}
+	if CheckProbeLoops(target.NodeID, probe, inv, sockets, false) != nil || CheckProbeLoops(target.NodeID, probe, inv, sockets, true) == nil {
+		t.Fatal("probe loop check did not account for UDP-only listeners")
+	}
+}
+
+func TestTLSRouteCredentialsAndBusinessUDP(t *testing.T) {
+	_, _, b := v2Fixture()
+	l := &b.Listeners[0]
+	l.Tail.BusinessUDP = true
+	h := &l.Tail.Hops[0]
+	h.Endpoint.Cipher = ""
+	h.Endpoint.ServerName = "test.local"
+	h.Endpoint.TLSLeafSHA256 = TLSLeafSHA256(strings.Repeat("a", 64))
+	l.Socket.Certificate = &LocalMaterial{ID: bid("cert"), Purpose: "tls_certificate"}
+	l.Socket.PrivateKey = &LocalMaterial{ID: bid("key"), Purpose: "tls_private_key"}
+	l.Socket.TLSLeafSHA256 = h.Endpoint.TLSLeafSHA256
+	for _, protocol := range []domain.Protocol{domain.Trojan, domain.AnyTLS, domain.TUIC, domain.Hysteria2} {
+		h.Endpoint.Protocol = protocol
+		l.Socket.Transport = "tcp"
+		if protocol == domain.TUIC || protocol == domain.Hysteria2 {
+			l.Socket.Transport = "udp"
+		}
+		c := &l.Socket.Credential
+		c.UUID = ""
+		if protocol == domain.TUIC {
+			if ValidProxyCredential(h.Endpoint, *c, b.NodeID) {
+				t.Fatal("missing TUIC UUID")
+			}
+			c.UUID = "00112233-4455-6677-8899-aabbccddeeff"
+		}
+		s := l.Socket
+		h.NodeConfig = testPin(bid("socket_config"), SocketSpec{Address: s.Address, Transport: s.Transport, Certificate: s.Certificate, PrivateKey: s.PrivateKey, TLSLeafSHA256: s.TLSLeafSHA256, ServerNames: s.ServerNames, ShortIDs: s.ShortIDs})
+		for _, kind := range []string{"socks5", "http"} {
+			policy := &b.Terminal[0]
+			target := &policy.Spec.Targets[0]
+			target.Spec.Type = kind
+			target.Pin = testPin(target.Pin.ID, target.Spec)
+			policy.Auth[0].Target = target.Pin
+			policy.Spec.Rules[0].Target = &target.Pin
+			policy.Pin = testPin(policy.Pin.ID, policy.Spec)
+			l.Forward.Terminal = &policy.Pin
+			l.Tail.Egress = policy.Pin
+			l.Internal.Digest, _ = l.Tail.Key()
+			if (b.Validate() == nil) != (kind == "socks5") {
+				t.Fatalf("%s with %s UDP", protocol, kind)
+			}
+		}
+	}
 }

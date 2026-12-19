@@ -1,7 +1,7 @@
 export type ID = string
 export type ConnectionState = 'online' | 'offline' | 'unknown'
 export type VerificationState = 'not_checked' | 'verified' | 'failed' | 'incomplete'
-export type Protocol = 'ss2022' | 'trojan' | 'vless' | 'hysteria2'
+export type Protocol = 'ss2022' | 'trojan' | 'vless' | 'hysteria2' | 'tuic' | 'anytls'
 export interface Entity { id: ID; name: string; updatedAt: string }
 export interface Issue { code: string; params?: Record<string, string | number>; field?: string }
 export interface Node extends Entity {

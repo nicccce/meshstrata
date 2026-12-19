@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HelpTip from '../../components/HelpTip.vue'
 import EmptyState from '../../components/EmptyState.vue'
-import { dnsExample, dnsLines as lines, hasDomainBusinessDNS, resolverDiagnostic, type Resolver } from './live-form'
+import { selectedUDP, dnsExample, dnsLines as lines, hasDomainBusinessDNS, resolverDiagnostic, type Resolver } from './live-form'
+import TrafficBadge from '../../components/TrafficBadge.vue'
+import TrafficToggle from '../../components/TrafficToggle.vue'
+import Icon from '../../components/Icon.vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import type { ClientPreferencesWire, PinWire, SubscriptionWire } from '../../data/contracts'
+import type { ClientPreferencesWire, PinWire, RouteWire, SubscriptionWire } from '../../data/contracts'
 import { useB11, useCursor, useIntent, useMemoryForm, requireReview } from '../../data/b11/ui'
 import { toLocal, toUTC } from '../../data/b11/state'
+import { samePin } from '../../data/task-references'
 import { APIError } from '../../data/errors'
 import LiveFrame from './LiveFrame.vue'
 import LivePager from './LivePager.vue'
@@ -19,9 +23,13 @@ const ui = useB11(), { b, l, date, busy, error, notice } = ui, route = useRoute(
 const id = typeof route.params.subscriptionId === 'string' ? route.params.subscriptionId : undefined
 const sub = shallowRef<SubscriptionWire>(), revision = ref(0), selected = ref<PinWire[]>([]), profile = shallowRef<PinWire>()
 const { t } = useI18n()
-const routing = (key: string) => t('features.subscriptions.routing.' + key)
+const routing = (key: string, args: Record<string, string | number> = {}) => t('features.subscriptions.routing.' + key, args)
 const help = (key: string, params: Record<string, string | number> = {}) => t('features.subscriptions.formHelp.' + key, params)
-const labels = new Map<string, string>()
+const chosenRoutes = reactive(new Map<string, RouteWire>())
+const udpOnly = ref(false)
+const checkedUnknown = ref(false)
+const routeOptions = ref<HTMLElement>()
+const modeOptions = ref<HTMLElement>()
 const newRules = ref(templates.split)
 const useNewRules = ref(!id)
 const created = shallowRef<{ pin: PinWire; name: string; source: string }>()
@@ -52,6 +60,36 @@ const resolvers: Resolver[] = ['bootstrap', 'proxy', 'direct', 'business']
 
 const publishedList = computed(() => routes.data.value?.items.filter(r => r.published) ?? [])
 const showBusinessWarning = computed(() => hasDomainBusinessDNS(form.business))
+const udp = computed({
+  get: () => preferences.value.business_udp,
+  set(value: boolean) { preferences.value = { ...preferences.value, business_udp: value } },
+})
+const modeConflict = computed(() => udp.value && preferences.value.mode !== 'tun')
+const activeEntries = computed(() => new Map(sub.value?.entries.filter(e => !e.revoked_at).map(e => [e.route.id, e])))
+const selectedByID = computed(() => new Map(selected.value.map(pin => [pin.id, pin])))
+function describeRoute(pin: PinWire, item?: RouteWire) {
+  const entry = activeEntries.value.get(pin.id)
+  return { pin, name: item?.name ?? entry?.name ?? pin.id, udp: selectedUDP(pin, item, entry),
+    newer: item?.published && item.published.revision > pin.revision ? item.published.revision : undefined }
+}
+const choices = computed(() => publishedList.value.map(item => {
+  const selectedPin = selectedByID.value.get(item.pin.id)
+  // Keep the subscribed revision until the user explicitly adopts an update.
+  const pin = selectedPin ?? activeEntries.value.get(item.pin.id)?.route ?? item.published!
+  return { ...describeRoute(pin, chosenRoutes.get(pin.id) ?? item), selected: !!selectedPin, item }
+}))
+const visibleChoices = computed(() => choices.value.filter(c => !udpOnly.value || c.udp === true))
+const chosen = computed(() => selected.value.map(pin => describeRoute(pin, chosenRoutes.get(pin.id) ?? publishedList.value.find(r => r.pin.id === pin.id))))
+const incompatible = computed(() => chosen.value.filter(c => c.udp === false))
+const unknown = computed(() => chosen.value.filter(c => c.udp === undefined))
+const unresolved = computed(() => [...incompatible.value, ...unknown.value])
+const confirmedChoices = computed(() => udp.value ? chosen.value.filter(c => c.udp === true) : chosen.value)
+const udpBlocked = computed(() => modeConflict.value || (udp.value && incompatible.value.length > 0))
+const needsUDPCheck = computed(() => udp.value && unknown.value.length > 0)
+watch(udp, on => { if (!on) udpOnly.value = false })
+watch(publishedList, items => {
+  for (const item of items) if (selectedByID.value.has(item.pin.id)) chosenRoutes.set(item.pin.id, item)
+})
 
 function setExpiryPreset(preset: '30' | '90' | '365' | 'custom') {
   expiryPreset.value = preset
@@ -62,18 +100,12 @@ function setExpiryPreset(preset: '30' | '90' | '365' | 'custom') {
 }
 
 function selectAllPublished() {
-  for (const item of publishedList.value) {
-    const pin = item.published!
-    labels.set(pin.id, item.name)
-    if (!selected.value.some(p => p.id === pin.id)) {
-      selected.value = [...selected.value, pin]
-    }
-  }
+  for (const choice of visibleChoices.value) if (!choice.selected && (!udp.value || choice.udp === true)) toggle(choice.pin, choice.item)
 }
 
 function clientPreferences(): ClientPreferencesWire {
   const current = preferences.value
-  const ids = new Set(sub.value?.entries.filter(e => selected.value.some(p => p.id === e.route.id)).map(e => e.id))
+  const ids = new Set(sub.value?.entries.filter(e => !e.revoked_at && selected.value.some(p => samePin(p, e.route))).map(e => e.id))
   return {
     ...current,
     all_routes_group: current.all_routes_group || !!current.auto_select || useNewRules.value,
@@ -106,6 +138,31 @@ function fieldError(key: 'name' | 'expiry' | Resolver) {
   return diag.key ? help(diag.key, { line: diag.line ?? 1 }) : ''
 }
 
+watch([selected, udp], () => { checkedUnknown.value = false })
+function showConflict() {
+  const section = modeConflict.value ? modeOptions.value : routeOptions.value
+  section?.focus({ preventScroll: true })
+  section?.scrollIntoView({ block: 'start' })
+}
+async function verifyUDP() {
+  const pending = unknown.value
+  const checked = await ui.run(async signal => {
+    for (let i = 0; i < pending.length; i += 8) {
+      const batch = pending.slice(i, i + 8)
+      const results = await Promise.all(batch.map(({ pin }) => b.route(pin.id, signal)))
+      if (signal.aborted) return false
+      for (const item of results) if (selectedByID.value.has(item.pin.id)) chosenRoutes.set(item.pin.id, item)
+    }
+    return true
+  })
+  await nextTick()
+  if (checked) {
+    checkedUnknown.value = true
+    showConflict()
+  } else if (error.value) {
+    document.querySelector('.subscription-editor .problem')?.scrollIntoView({ block: 'center' })
+  }
+}
 function check() {
   tried.value = true
   const dnsError = resolvers.some(key => fieldError(key))
@@ -115,16 +172,23 @@ function check() {
     requestAnimationFrame(() => document.querySelector('.subscription-form .field-error')?.scrollIntoView({ block: 'center' }))
     return
   }
+  if (udpBlocked.value || needsUDPCheck.value) { showConflict(); return }
   review.confirm()
   if (!id) save()
+  else void nextTick(() => document.querySelector('.subscription-form .summary-card')?.scrollIntoView({ block: 'center' }))
 }
 
 const disabled = computed(() => busy.value || action.pending.value || !!sub.value?.revoked_at)
 watch(error, e => { if (e?.status === 409) { review.invalidate(); conflicted.value = true } })
 
-function toggle(pin: PinWire, name: string) {
-  labels.set(pin.id, name)
-  selected.value = selected.value.some(p => p.id === pin.id) ? selected.value.filter(p => p.id !== pin.id) : [...selected.value, pin]
+function toggle(pin: PinWire, item?: RouteWire) {
+  if (selectedByID.value.has(pin.id)) {
+    selected.value = selected.value.filter(p => p.id !== pin.id)
+    chosenRoutes.delete(pin.id)
+  } else if (item) {
+    chosenRoutes.set(pin.id, item)
+    selected.value = [...selected.value, pin]
+  }
 }
 
 async function load() {
@@ -133,7 +197,9 @@ async function load() {
     if (!value) return
     sub.value = value; revision.value = value.revision; form.name = value.name; form.expiry = toLocal(value.expires_at)
     expiryPreset.value = 'custom'
-    selected.value = value.entries.filter(e => !e.revoked_at).map(e => e.route); profile.value = value.profile; preferences.value = value.preferences
+    selected.value = value.entries.filter(e => !e.revoked_at).map(e => e.route); profile.value = value.profile
+    // Older configurations omit the mode. Their generated client uses TUN.
+    preferences.value = { ...value.preferences, mode: value.preferences.mode || 'tun' }
     form.bootstrap = value.preferences.dns.bootstrap.join('\n')
     form.proxy = value.preferences.dns.proxy_servers.join('\n')
     form.business = value.preferences.dns.business.join('\n')
@@ -162,6 +228,7 @@ function selectMode(value: string) {
 }
 
 function save() {
+  if (udpBlocked.value || needsUDPCheck.value) { review.invalidate(); showConflict(); return }
   if (!review.valid.value || rulesError.value || !selected.value.length) { ui.error.value = new APIError({ code: 'REVIEW_REQUIRED' }); return }
   let expires_at: string
   try { expires_at = id ? sub.value!.expires_at : toUTC(form.expiry); if (Date.parse(expires_at) <= Date.now()) throw new Error() }
@@ -195,7 +262,7 @@ onMounted(load)
 </script>
 
 <template>
-  <LiveFrame :title="help(id ? 'edit' : 'create')" :busy="busy" :error="error" :notice="notice">
+  <LiveFrame class="subscription-editor" :title="help(id ? 'edit' : 'create')" :busy="busy" :error="error" :notice="notice">
     <template #actions>
       <RouterLink :to="{ name: 'subscriptions' }">← {{ l('back') }}</RouterLink>
     </template>
@@ -206,42 +273,102 @@ onMounted(load)
           <input v-model="form.name" maxlength="100" autocomplete="off" placeholder="Mihomo · 01" @input="touched.add('name')" :aria-invalid="!!fieldError('name')" />
           <span v-if="fieldError('name')" class="field-error">{{ fieldError('name') }}</span>
         </label>
-        <div>
-          <label>{{ l('expiry') }} <HelpTip :text="help('expiry')" />
-            <div v-if="!id" class="preset-pills" role="group">
-              <button type="button" :class="{ active: expiryPreset === '30' }" @click="setExpiryPreset('30')">{{ l('expiryPreset30') }}</button>
-              <button type="button" :class="{ active: expiryPreset === '90' }" @click="setExpiryPreset('90')">{{ l('expiryPreset90') }}</button>
-              <button type="button" :class="{ active: expiryPreset === '365' }" @click="setExpiryPreset('365')">{{ l('expiryPreset365') }}</button>
-              <button type="button" :class="{ active: expiryPreset === 'custom' }" @click="setExpiryPreset('custom')">{{ l('expiryPresetCustom') }}</button>
-            </div>
-            <input v-model="form.expiry" type="datetime-local" :disabled="!!id" @input="expiryPreset = 'custom'; touched.add('expiry')" :aria-invalid="!!fieldError('expiry')" />
-            <span v-if="fieldError('expiry')" class="field-error">{{ fieldError('expiry') }}</span>
-          </label>
+        <div class="expiry">
+          <label for="subscription-expiry">{{ l('expiry') }} <HelpTip :text="help('expiry')" /></label>
+          <div v-if="!id" class="preset-pills" role="group">
+            <button type="button" :class="{ active: expiryPreset === '30' }" @click="setExpiryPreset('30')">{{ l('expiryPreset30') }}</button>
+            <button type="button" :class="{ active: expiryPreset === '90' }" @click="setExpiryPreset('90')">{{ l('expiryPreset90') }}</button>
+            <button type="button" :class="{ active: expiryPreset === '365' }" @click="setExpiryPreset('365')">{{ l('expiryPreset365') }}</button>
+            <button type="button" :class="{ active: expiryPreset === 'custom' }" @click="setExpiryPreset('custom')">{{ l('expiryPresetCustom') }}</button>
+          </div>
+          <input id="subscription-expiry" v-model="form.expiry" type="datetime-local" :disabled="!!id" @input="expiryPreset = 'custom'; touched.add('expiry')" :aria-invalid="!!fieldError('expiry')" />
+          <span v-if="fieldError('expiry')" class="field-error">{{ fieldError('expiry') }}</span>
         </div>
       </div>
 
       <p v-if="sub" class="muted">{{ l('routeChange') }} {{ l('renewHint') }}</p>
-      <div class="section-head">
-        <h2>{{ l('routes') }}</h2>
-        <button v-if="publishedList.length > 1" type="button" @click="selectAllPublished">{{ l('selectAllRoutes') }}</button>
-      </div>
-      <p v-if="tried && !selected.length" class="field-error">{{ help('routes') }}</p>
+      <section ref="modeOptions" class="mode-options" tabindex="-1" aria-labelledby="mode-title">
+        <h2 id="mode-title">{{ routing('mode') }}</h2>
+        <div class="mode-grid">
+          <label v-for="mode in (['system_proxy', 'tun'] as const)" :key="mode" class="mode-card" :class="{ active: preferences.mode === mode }">
+            <input type="radio" name="network-mode" :value="mode" :checked="preferences.mode === mode" @change="selectMode(mode)" />
+            <span>
+              <strong>{{ routing(mode === 'tun' ? 'tunTitle' : 'systemTitle') }}</strong>
+              <small>{{ routing(mode === 'tun' ? 'tunHint' : 'systemHint') }}</small>
+            </span>
+          </label>
+        </div>
+        <TrafficToggle v-model="udp" test-id="subscription-business-udp" :title="routing('udp')" :hint="routing(udp ? 'udpHintOn' : 'udpHintOff')">
+          <template v-if="modeConflict" #default>
+            <div role="alert" class="fix-mode">
+              <Icon name="alert" :size="17" />
+              <span>{{ routing('udpMode') }}</span>
+              <button type="button" data-testid="use-tun" @click="selectMode('tun')">{{ routing('switchTUN') }}</button>
+            </div>
+          </template>
+        </TrafficToggle>
+      </section>
 
-      <div v-if="selected.length" class="chip-list">
-        <button v-for="pin in selected" :key="pin.id" type="button" class="chip" @click="toggle(pin, labels.get(pin.id) ?? sub?.entries.find(e => e.route.id === pin.id)?.name ?? pin.id)">
-          {{ labels.get(pin.id) ?? sub?.entries.find(e => e.route.id === pin.id)?.name ?? pin.id }} · r{{ pin.revision }} ×
-        </button>
-      </div>
-
-      <EmptyState v-if="routes.data.value && !publishedList.length" icon="routes" :title="l('noRoutes')" :body="t('features.routes.emptyBody')">
-        <RouterLink class="primary-link" :to="{ name: 'route-new' }">{{ l('goCreateRoute') }}</RouterLink>
-      </EmptyState>
-      <label v-for="item in publishedList" :key="item.pin.id" class="route-check">
-        <input type="checkbox" :checked="selected.some(p => p.id === item.pin.id)" @change="toggle(item.published!, item.name)" />
-        <span>{{ item.name }}</span>
-        <LivePin :pin="item.published!" />
-      </label>
-      <LivePager v-if="routes.previous.value || routes.data.value?.next_cursor" :page="routes.number.value" :previous="routes.previous.value" :next="!!routes.data.value?.next_cursor" :busy="busy" @previous="routes.back" @next="routes.next" @refresh="routes.refresh" />
+      <section ref="routeOptions" class="route-options" tabindex="-1" aria-labelledby="routes-title">
+        <div class="section-head">
+          <h2 id="routes-title">{{ l('routes') }} <small aria-live="polite">{{ routing('chosenCount', { count: selected.length }) }}</small></h2>
+          <div class="route-tools">
+            <label v-if="publishedList.length" class="inline-check"><input v-model="udpOnly" type="checkbox" data-testid="udp-filter" />{{ routing('udpOnly') }}</label>
+            <button v-if="publishedList.length > 1" type="button" class="text-button"
+              :disabled="!visibleChoices.some(c => !c.selected && (!udp || c.udp === true))" @click="selectAllPublished">
+              {{ routing(udp || udpOnly ? 'selectUDPPage' : 'selectPage') }}
+            </button>
+          </div>
+        </div>
+        <p v-if="tried && !selected.length" class="field-error">{{ help('routes') }}</p>
+        <div v-if="confirmedChoices.length" class="chip-list">
+          <button v-for="choice in confirmedChoices" :key="choice.pin.id" type="button" class="chip"
+            :aria-label="routing('removeRoute', { name: choice.name, revision: choice.pin.revision })" @click="toggle(choice.pin)">
+            {{ choice.name }} · r{{ choice.pin.revision }} <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div v-if="udp && selected.length" class="compatibility" aria-live="polite" :class="{ attention: unresolved.length }">
+          <Icon :name="incompatible.length ? 'alert' : unknown.length ? 'info' : 'check'" :size="17" />
+          <div>
+            <strong>{{ routing('compatibleCount', { count: confirmedChoices.length, total: selected.length }) }}</strong>
+            <p v-if="incompatible.length">{{ routing('incompatible') }}</p>
+            <p v-if="unknown.length">
+              {{ routing(checkedUnknown ? 'unknownAfter' : 'unknownBefore') }}
+              <button type="button" class="text-button" @click="verifyUDP">{{ routing('verifyUDP') }}</button>
+            </p>
+            <div v-for="c in unresolved" :key="c.pin.id" class="fix-route">
+              <span>{{ c.name }} · r{{ c.pin.revision }} · {{ routing(c.udp === false ? 'tcpOnly' : 'udpUnknown') }}</span>
+              <button type="button" class="text-button" :aria-label="routing('removeRoute', { name: c.name, revision: c.pin.revision })" @click="toggle(c.pin)">{{ routing('remove') }}</button>
+            </div>
+            <p v-if="id && unresolved.some(c => c.newer)">
+              {{ routing('adoptHint') }}
+              <RouterLink :to="{ name: 'subscription-detail', params: { subscriptionId: id } }">{{ routing('viewSubscription') }} →</RouterLink>
+            </p>
+          </div>
+        </div>
+        <EmptyState v-if="routes.data.value && !publishedList.length" icon="routes" :title="l('noRoutes')" :body="t('features.routes.emptyBody')">
+          <RouterLink class="primary-link" :to="{ name: 'route-new' }">{{ l('goCreateRoute') }}</RouterLink>
+        </EmptyState>
+        <div v-else-if="publishedList.length && !visibleChoices.length" class="no-matches">
+          {{ routing('noUDP') }} <button type="button" class="text-button" @click="udpOnly = false">{{ routing('showAll') }}</button>
+        </div>
+        <div v-else-if="visibleChoices.length" class="route-choices">
+          <div v-for="choice in visibleChoices" :key="choice.pin.id" class="route-row" :class="{ selected: choice.selected }">
+            <label class="route-check">
+              <input type="checkbox" :checked="choice.selected" @change="toggle(choice.pin, choice.item)" />
+              <span class="route-name">{{ choice.name }}<small v-if="choice.newer">{{ routing('pinnedVersion', { current: choice.pin.revision, latest: choice.newer }) }}</small></span>
+              <TrafficBadge :udp="choice.udp" />
+            </label>
+            <LivePin :pin="choice.pin" />
+          </div>
+        </div>
+        <LivePager v-if="routes.previous.value || routes.data.value?.next_cursor" :page="routes.number.value" :previous="routes.previous.value" :next="!!routes.data.value?.next_cursor" :busy="busy" @previous="routes.back" @next="routes.next" @refresh="routes.refresh" />
+        <label class="inline-check">
+          <input type="checkbox" :checked="preferences.auto_select" @change="setAuto(($event.target as HTMLInputElement).checked)" />
+          {{ routing('auto') }}
+        </label>
+        <p v-if="preferences.auto_select" class="field-hint">{{ routing('autoHelp') }}</p>
+      </section>
 
       <h2>{{ l('profile') }}</h2>
       <div v-if="id || profiles.data.value?.items.length" class="tabs-bar">
@@ -271,18 +398,6 @@ onMounted(load)
       </template>
       <p v-if="tried && rulesError" class="field-error">{{ rulesError }}</p>
 
-      <h2>{{ routing('mode') }}</h2>
-      <label class="inline-check">
-        <input type="checkbox" :checked="preferences.auto_select" @change="setAuto(($event.target as HTMLInputElement).checked)" />
-        {{ routing('auto') }}
-      </label>
-      <p v-if="preferences.auto_select" class="muted">{{ routing('autoHelp') }}</p>
-      <select :aria-label="routing('mode')" :value="preferences.mode" @change="selectMode(($event.target as HTMLSelectElement).value)">
-        <option value="tun">{{ routing('tun') }}</option>
-        <option value="system_proxy">{{ routing('system') }}</option>
-      </select>
-      <p class="muted">{{ routing('coverage') }}</p>
-
       <details :open="advanced" @toggle="advanced = ($event.target as HTMLDetailsElement).open">
         <summary>{{ routing('dnsTitle') }}</summary>
         <p class="muted">{{ help('dnsHelp') }}</p>
@@ -300,12 +415,19 @@ onMounted(load)
 
       <p v-if="!id && resolvers.every(key => form[key] === dnsExample[key])" class="muted">{{ routing('dnsDefault') }}</p>
 
-      <button type="button" class="primary" @click="check">{{ id ? l('review') : routing('generate') }}</button>
+      <div class="form-submit">
+        <span>{{ routing(preferences.mode === 'tun' ? 'tunTitle' : 'systemTitle') }}</span>
+        <TrafficBadge v-if="!udpBlocked && (!udp || selected.length)" :udp="udp && unknown.length ? undefined : udp" />
+        <button v-if="udpBlocked" type="button" class="text-button" @click="showConflict">{{ routing(modeConflict ? 'fixMode' : 'fixRoutes') }} ↑</button>
+        <button v-if="needsUDPCheck && !udpBlocked" type="button" class="primary" @click="verifyUDP">{{ routing('verifyUDP') }}</button>
+        <button v-else type="button" class="primary" :disabled="udpBlocked" @click="check">{{ id ? l('review') : routing('generate') }}</button>
+      </div>
 
-      <article v-if="id && review.valid.value" class="card summary-card">
+      <article v-if="id && review.valid.value && !udpBlocked && !needsUDPCheck" class="card summary-card">
         <h3>{{ form.name }}</h3>
         <p class="muted">{{ l('routes') }}: {{ selected.length }} · {{ l('expiry') }}: {{ date(toUTC(form.expiry)) }}</p>
-        <p class="muted">{{ routing('mode') }}: {{ preferences.mode === 'tun' ? routing('tun') : routing('system') }}</p>
+        <p class="muted">{{ routing('mode') }} · {{ routing(preferences.mode === 'tun' ? 'tunTitle' : 'systemTitle') }}</p>
+        <p>{{ routing(preferences.business_udp ? 'udpOn' : 'udpOff') }}</p>
         <button type="button" class="primary" @click="save">{{ l('save') }}</button>
       </article>
     </fieldset>
@@ -322,13 +444,60 @@ onMounted(load)
 </template>
 
 <style scoped>
-.subscription-form { border: 0; display: grid; gap: 14px; }
-.subscription-form details { margin: 8px 0; padding: 14px 16px; background: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.subscription-editor { max-width: 960px; margin-inline: auto; }
+.subscription-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.subscription-form .expiry label { margin-bottom: 6px; }
+.chip-list .chip { max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: left; }
+.subscription-form details { margin: 8px 0; padding: 10px 16px; background: #fafafd; border: 1px solid var(--color-border); border-radius: 10px; }
 .subscription-form summary { font-weight: 600; }
 .subscription-form .bar { margin-top: 8px; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; }
-.route-check, .inline-check { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; padding: 8px 0; }
+.section-head small, .mode-card small, .route-name small { font-size: 13px; color: var(--color-muted); font-weight: 400; }
+.mode-card small, .route-name small { display: block; margin-top: 3px; }
+.section-head small { margin-left: 6px; }
+.mode-options, .route-options { scroll-margin: 90px 0; padding-top: 18px; border-top: 1px solid var(--color-border); }
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 12px; margin-bottom: 12px; }
+.mode-grid label.mode-card, .route-choices label.route-check, .subscription-form label.inline-check {
+  display: flex; align-items: center; min-width: 0; gap: 10px; margin: 0; cursor: pointer;
+}
+.mode-grid label.mode-card { align-items: flex-start; border: 1px solid #dad7e4; border-radius: 12px; padding: 14px 16px; }
+.mode-grid label.active { background: var(--tint); color: var(--color-primary); border-color: var(--color-primary); }
+.subscription-form input:is([type=radio],[type=checkbox]) { flex: none; margin: 0; }
+.mode-grid input[type=radio] { margin-top: 4px; }
+.route-options, .route-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.route-tools, .fix-mode, .fix-route, .form-submit { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
+.route-tools, .form-submit { font-size: 13px; }
+.route-options .field-hint { margin: -8px 0 0 26px; }
+.route-choices { gap: 0; overflow: hidden; border-radius: 10px; border: 1px solid var(--color-border); }
+.route-row { display: flex; align-items: center; gap: 0 12px; padding: 0 14px; flex-wrap: wrap; }
+.route-row + .route-row { border-top: 1px solid var(--color-border); }
+.route-row.selected { background: #faf5fc; }
+.route-row:hover { background: #f6f5fa; }
+.route-choices label.route-check { flex: 1 1 250px; padding: 12px 0; }
+.route-name { margin-right: auto; overflow-wrap: anywhere; }
+.route-row :deep(.pin) { max-width: 100%; padding: 5px 0; }
+.compatibility { display: flex; gap: 9px; align-items: flex-start; border-radius: 10px; font-size: 13px; background: #e9f8f3; color: #12664f; padding: 12px 14px; }
+.compatibility > svg { flex: none; margin-top: 2px; }
+.compatibility > div { flex: 1; }
+.compatibility.attention, .no-matches { color: #80470a; background: #fff6e7; }
+.compatibility p { margin: 4px 0; color: inherit; }
+.fix-mode { color: #834b08; }
+.fix-mode button { margin-left: auto; }
+.fix-route { justify-content: space-between; }
+.fix-route button { padding: 2px 6px; min-height: 28px; }
+.no-matches { padding: 8px 14px; border-radius: 10px; }
+.form-submit { border-top: 1px solid var(--color-border); padding-top: 16px; }
+.form-submit button.primary { margin-left: auto; font-size: 14px; }
+@media (max-width: 560px) {
+  .subscription-form .preset-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-pills button { font-size: 13px; padding-inline: 6px; }
+  .fix-route button { margin-left: auto; }
+  .fix-route span { flex: 1; }
+  .form-submit button.primary { width: 100%; }
+  .route-row :deep(.pin) { padding: 0 0 10px 26px; }
+  .route-choices label.route-check { flex-basis: 100%; padding-bottom: 6px; }
+}
 .profile-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .preset-pills { margin: 6px 0 8px; }
 .summary-card { display: grid; gap: 8px; justify-items: start; }

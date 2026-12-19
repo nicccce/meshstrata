@@ -46,12 +46,13 @@ type group struct {
 }
 
 type plan struct {
-	preview stage3.Preview
-	groups  []group
-	routes  map[domain.ID]string
-	names   map[string]int
-	extras  map[string]inlineProvider
-	dns     dnsConfig
+	preview  stage3.Preview
+	groups   []group
+	routes   map[domain.ID]string
+	names    map[string]int
+	extras   map[string]inlineProvider
+	dns      dnsConfig
+	udpRules []string
 }
 
 func failure(path string, code domain.ErrorCode) *domain.Problem {
@@ -233,7 +234,10 @@ func compile(s stage3.ClientSnapshot, draft bool) (*plan, error) {
 			return block(path+"/endpoint", domain.InvalidArgument)
 		}
 		tail := e.Route.Tail
-		if opts.BusinessUDP && (!tail.BusinessUDP || e.Route.Verification != domain.Verified) {
+		// A pending entry can be previewed before its listener exists. Both
+		// download formats require positive evidence for the actual identity.
+		pending := draft && e.Sync == "pending" && e.Route.Verification == domain.NotChecked
+		if opts.BusinessUDP && (!tail.BusinessUDP || !pending && e.Route.Verification != domain.Verified) {
 			return block(path+"/business_udp", domain.InvalidArgument)
 		}
 		if opts.AllRoutesGroup {
@@ -351,31 +355,35 @@ func project(input stage3.GenerationInput) (*plan, []fields, error) {
 	seen := map[string]bool{}
 	for i, s := range input.Secrets {
 		e, c := input.Snapshot.Entries[i], s.Credential
-		secret := c.Password
-		if c.UUID != "" {
-			secret = strings.ToLower(c.UUID)
+		for _, secret := range []string{c.Password, strings.ToLower(c.UUID)} {
+			if secret == "" {
+				continue
+			}
+			if seen[secret] {
+				return nil, nil, failure("/entries/"+strconv.Itoa(i)+"/credential", domain.InvalidArgument)
+			}
+			seen[secret] = true
 		}
-		if seen[secret] {
-			return nil, nil, failure("/entries/"+strconv.Itoa(i)+"/credential", domain.InvalidArgument)
-		}
-		seen[secret] = true
 		q := e.Endpoint
 		udp := input.Snapshot.Preferences.BusinessUDP
 		proxy := fields{"name": p.preview.ProxyLabels[i].Name, "server": q.Host, "port": q.Port, "ip-version": "ipv4"}
 		switch q.Protocol {
 		case domain.SS2022:
 			proxy["type"], proxy["cipher"], proxy["password"], proxy["udp"] = "ss", q.Cipher, c.Password, udp
-		case domain.Trojan:
-			proxy["type"], proxy["sni"], proxy["password"], proxy["udp"] = "trojan", q.ServerName, c.Password, udp
+		case domain.Trojan, domain.AnyTLS:
+			proxy["type"], proxy["sni"], proxy["password"], proxy["udp"] = string(q.Protocol), q.ServerName, c.Password, udp
 			proxy["skip-cert-verify"] = false
 		case domain.VLESS:
 			proxy["type"], proxy["servername"], proxy["uuid"], proxy["udp"] = "vless", q.ServerName, c.UUID, udp
 			proxy["network"], proxy["tls"], proxy["flow"] = "tcp", true, "xtls-rprx-vision"
 			proxy["client-fingerprint"], proxy["skip-cert-verify"] = "chrome", false
 			proxy["reality-opts"] = fields{"public-key": q.RealityPublicKey, "short-id": q.ShortID}
-		case domain.Hysteria2:
-			proxy["type"], proxy["sni"], proxy["password"], proxy["skip-cert-verify"] = "hysteria2", q.ServerName, c.Password, false
-			// Hy2 always uses outer QUIC; the full config's rule gates inner UDP.
+		case domain.Hysteria2, domain.TUIC:
+			proxy["type"], proxy["sni"], proxy["password"], proxy["skip-cert-verify"] = string(q.Protocol), q.ServerName, c.Password, false
+			// QUIC is the outer transport even when rules reject inner UDP.
+			if q.Protocol == domain.TUIC {
+				proxy["uuid"], proxy["alpn"], proxy["udp-relay-mode"] = c.UUID, []string{"h3"}, "native"
+			}
 		}
 		if q.TLSLeafSHA256 != "" {
 			proxy["fingerprint"] = string(q.TLSLeafSHA256)
@@ -399,6 +407,9 @@ func (b *Builder) BuildFull(input stage3.GenerationInput) (stage3.FullConfig, er
 	}
 	if len(p.extras) != 0 {
 		c["rule-providers"] = p.extras
+	}
+	if len(p.udpRules) != 0 {
+		c["sub-rules"] = fields{udpPolicy: p.udpRules}
 	}
 	if input.Snapshot.Preferences.Mode == "system_proxy" {
 		c["mixed-port"], c["tun"] = 7890, fields{"enable": false}

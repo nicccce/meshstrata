@@ -30,6 +30,7 @@ func TestSetupListenerValidation(t *testing.T) {
 	} {
 		s.EnableV2 = tc.v2
 		s.SetupListenAddress = tc.address
+		s.EnableUDPProbe = tc.address != ""
 		data, err := json.Marshal(map[string]any{"secure": s})
 		if err != nil {
 			t.Fatal(err)
@@ -40,5 +41,13 @@ func TestSetupListenerValidation(t *testing.T) {
 		if _, err := LoadController(path); (err == nil) != tc.valid {
 			t.Errorf("v2=%v address=%q: %v", tc.v2, tc.address, err)
 		}
+	}
+	s.EnableV2, s.SetupListenAddress, s.EnableUDPProbe = true, "", true
+	data, _ := json.Marshal(map[string]any{"secure": s})
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadController(path); err == nil {
+		t.Fatal("UDP responder requires an explicit setup listen address")
 	}
 }

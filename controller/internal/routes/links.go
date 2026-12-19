@@ -5,7 +5,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -264,25 +263,12 @@ func (s *Service) reserveLink(ctx context.Context, pub domain.ID, i int, subject
 }
 
 func (s *Service) randomProxy(ep control.ProxyEndpoint) (stage3.ProxySecret, error) {
-	n := 32
-	if ep.Cipher == "2022-blake3-aes-128-gcm" || ep.Protocol == domain.VLESS {
-		n = 16
-	}
-	var random [32]byte
-	defer clear(random[:])
-	s.entropy.Lock()
-	_, err := io.ReadFull(s.opts.Random, random[:n])
-	s.entropy.Unlock()
-	if err != nil {
-		return stage3.ProxySecret{}, err
-	}
-	if ep.Protocol == domain.VLESS {
-		random[6] = random[6]&15 | 64
-		random[8] = random[8]&63 | 128
-		u := hex.EncodeToString(random[:16])
-		return stage3.ProxySecret{UUID: u[:8] + "-" + u[8:12] + "-" + u[12:16] + "-" + u[16:20] + "-" + u[20:]}, nil
-	}
-	return stage3.ProxySecret{Password: base64.StdEncoding.EncodeToString(random[:n])}, nil
+	return stage3.GenerateProxySecret(ep, func(dst []byte) error {
+		s.entropy.Lock()
+		defer s.entropy.Unlock()
+		_, err := io.ReadFull(s.opts.Random, dst)
+		return err
+	})
 }
 
 // LinkAllocation is prepared by the gateway before its write transaction.

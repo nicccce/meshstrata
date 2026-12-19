@@ -249,7 +249,7 @@ func validateListenerProtocol(l BundleListener, principal domain.ID) error {
 			return ErrBundle
 		}
 	}
-	tcp, udp := l.Protocol != domain.Hysteria2, l.Protocol == domain.Hysteria2 || l.Protocol == domain.SS2022 && l.BusinessUDP
+	tcp, udp := core.Protocol(l.Protocol).OuterSockets(l.BusinessUDP)
 	transport := "tcp"
 	if !tcp {
 		transport = "udp"
@@ -267,8 +267,8 @@ func validateListenerProtocol(l BundleListener, principal domain.ID) error {
 		if l.Credential.UUID != "" || l.Certificate != nil || l.PrivateKey != nil || l.RealityKey != nil {
 			return ErrBundle
 		}
-	case domain.Trojan, domain.Hysteria2:
-		if l.Credential.UUID != "" || l.Cipher != "" || !material(l.Certificate, "tls_certificate") || !material(l.PrivateKey, "tls_private_key") || l.RealityKey != nil {
+	case domain.Trojan, domain.Hysteria2, domain.TUIC, domain.AnyTLS:
+		if (l.Protocol != domain.TUIC && l.Credential.UUID != "") || !safeText(l.Credential.Password, 512) || l.Cipher != "" || !material(l.Certificate, "tls_certificate") || !material(l.PrivateKey, "tls_private_key") || l.RealityKey != nil {
 			return ErrBundle
 		}
 		entry.Certificate = "local"

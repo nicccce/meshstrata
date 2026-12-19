@@ -306,7 +306,7 @@ async function logout() {
     </div>
   </div>
   <NModal v-model:show="rotationOpen" preset="card" :title="text('rotationTitle')" class="rotation-dialog" :style="{ width: 'min(600px, calc(100vw - 32px))' }">
-    <p>{{ text('rotationHint') }}</p><ul v-if="workspace.nodes.length" class="object-list"><li v-for="node in workspace.nodes" :key="node.id"><RouterLink :to="pageLocation('node-detail', { nodeId: node.id }, { tab: 'protocols' })" @click="rotationOpen = false">{{ node.name }}</RouterLink><span>{{ node.protocolDefaults.filter(item => item.enabled && ['trojan', 'hysteria2'].includes(item.protocol)).map(item => item.protocol).join(', ') || text('notChecked') }}</span></li></ul><p v-else>{{ text('noNodes') }}</p><NButton @click="rotationOpen = false">{{ text('close') }}</NButton>
+    <p>{{ text('rotationHint') }}</p><ul v-if="workspace.nodes.length" class="object-list"><li v-for="node in workspace.nodes" :key="node.id"><RouterLink :to="pageLocation('node-detail', { nodeId: node.id }, { tab: 'protocols' })" @click="rotationOpen = false">{{ node.name }}</RouterLink><span>{{ node.protocolDefaults.filter(item => item.enabled && ['trojan', 'hysteria2', 'tuic', 'anytls'].includes(item.protocol)).map(item => item.protocol).join(', ') || text('notChecked') }}</span></li></ul><p v-else>{{ text('noNodes') }}</p><NButton @click="rotationOpen = false">{{ text('close') }}</NButton>
   </NModal>
 </template>
 <style scoped>

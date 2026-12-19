@@ -129,7 +129,7 @@ WHERE id = sqlc.arg(id) AND state = 'committed' AND revoked_at IS NULL;
 UPDATE b08_intents SET task_id = sqlc.arg(task_id) WHERE id = sqlc.arg(id) AND task_id IS NULL;
 
 -- name: B08SetPublishState :execrows
-UPDATE b08_intents SET state = sqlc.arg(next)
+UPDATE b08_intents SET state = sqlc.arg(next), route_json = sqlc.arg(route_json)
 WHERE id = sqlc.arg(id) AND revoked_at IS NULL AND state = sqlc.arg(expected);
 
 -- name: B08RetireIntent :execrows

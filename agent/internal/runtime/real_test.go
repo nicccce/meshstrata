@@ -34,7 +34,7 @@ func TestRealMihomoRuntime(t *testing.T) {
 	if binary == "" {
 		t.Skip("explicit locked-kernel verification required")
 	}
-	for _, proto := range []domain.Protocol{domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2} {
+	for _, proto := range []domain.Protocol{domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2, domain.TUIC, domain.AnyTLS} {
 		t.Run(string(proto), func(t *testing.T) { realProtocol(t, binary, proto) })
 	}
 }
@@ -113,11 +113,14 @@ func realProtocol(t *testing.T, binary string, proto domain.Protocol) {
 		l.Protocol = proto
 		l.Credential.Password = randomPassword(t)
 		switch proto {
-		case domain.Trojan, domain.Hysteria2:
+		case domain.Trojan, domain.Hysteria2, domain.TUIC, domain.AnyTLS:
+			if proto == domain.TUIC {
+				l.Credential.UUID = randomUUID(t)
+			}
 			l.Cipher = ""
 			l.Certificate, l.PrivateKey = &certRef, &keyRef
 			l.Transport = "tcp"
-			if proto == domain.Hysteria2 {
+			if proto == domain.Hysteria2 || proto == domain.TUIC {
 				l.Transport = "udp"
 			}
 		case domain.VLESS:
@@ -283,7 +286,7 @@ func realProtocol(t *testing.T, binary string, proto domain.Protocol) {
 
 func freeEndpoint(t *testing.T, proto domain.Protocol) uint16 {
 	t.Helper()
-	if proto == domain.Hysteria2 {
+	if proto == domain.Hysteria2 || proto == domain.TUIC {
 		l, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		if err != nil {
 			t.Fatal(err)

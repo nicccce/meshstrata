@@ -66,7 +66,7 @@ func validV2Outbound(p core.OutboundV2) bool {
 		switch proto {
 		case domain.SS2022:
 			expected.Cipher = p.Cipher
-		case domain.Trojan, domain.Hysteria2:
+		case domain.Trojan, domain.Hysteria2, domain.TUIC, domain.AnyTLS:
 			expected.SNI, expected.Fingerprint = p.SNI, p.Fingerprint
 		case domain.VLESS:
 			if p.Reality == nil {

@@ -47,14 +47,14 @@ export interface DataAccess {
 export interface PinWire { readonly id: ID; readonly revision: Revision; readonly digest: string }
 export interface BusinessIssueWire { path: string; line: number; column: number; code: string }
 export interface ProxyEndpointWire {
-  host: string; port: number; protocol: 'ss2022' | 'trojan' | 'vless' | 'hysteria2'
+  host: string; port: number; protocol: 'ss2022' | 'trojan' | 'vless' | 'hysteria2' | 'tuic' | 'anytls'
   cipher: string; server_name: string; reality_public_key: string; short_id: string
   tls_leaf_sha256?: string
 }
 export interface HopWire { node_id: ID; node_config: PinWire; dns: PinWire; endpoint: ProxyEndpointWire; dial_ip: string }
 export interface RouteWire {
   pin: PinWire; name: string; hops?: HopWire[]; egress: PinWire
-  egress_is_default: boolean; business_udp: boolean; published: PinWire | null
+  egress_is_default: boolean; business_udp: boolean; published_business_udp?: boolean; published: PinWire | null
 }
 export interface RouteVersionWire { draft: PinWire; published: PinWire | null; state: string; task_id: ID | null }
 export interface CatalogWire { pin: PinWire; name: string; source?: string; sets?: PinWire[]; domains?: string[] }
@@ -79,6 +79,7 @@ export interface ClientPreferencesWire {
 }
 export interface SubscriptionEntryWire {
   id: ID; identity_id: ID; generation: Revision; route: PinWire; name: string
+  business_udp?: boolean
   host?: string; port?: number; protocol?: ProxyEndpointWire['protocol']
   expires_at: string; revoked_at: string | null; sync: string; cleanup: string
 }

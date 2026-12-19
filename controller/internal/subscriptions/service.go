@@ -343,10 +343,11 @@ func validPreferences(p stage3.ClientPreferences) error {
 	if p.Mode != "tun" && p.Mode != "system_proxy" {
 		return invalid("/preferences/mode")
 	}
-	// Until I03 has capability evidence, only the IPv4/default-deny client is
-	// accepted. A successful route digest alone is no evidence of UDP/IPv6.
-	if p.IPv6 || p.BusinessUDP {
+	if p.IPv6 {
 		return invalid("/preferences")
+	}
+	if p.BusinessUDP && p.Mode != "tun" {
+		return invalid("/preferences/business_udp")
 	}
 	if field := clientdns.InvalidField(p.DNS); field != "" {
 		return invalid("/preferences/dns/" + field)

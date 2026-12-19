@@ -3,6 +3,7 @@ package controller
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
 	"errors"
 	"io"
@@ -14,6 +15,37 @@ import (
 
 	"github.com/nicccce/meshstrata/internal/control"
 )
+
+// Only answer fixed-size marked challenges. A short digest cannot itself
+// trigger a reply. Keep a global bound without retaining peer addresses.
+func serveUDPProbe(ctx context.Context, conn net.PacketConn) error {
+	stop := context.AfterFunc(ctx, func() { conn.Close() })
+	defer stop()
+	var buf [control.SetupProbeSize + 1]byte
+	var reset time.Time
+	var remaining int
+	for {
+		n, peer, err := conn.ReadFrom(buf[:])
+		if err != nil {
+			if ctx.Err() != nil {
+				return nil
+			}
+			return err
+		}
+		if n != control.SetupProbeSize || !bytes.HasPrefix(buf[:n], []byte(control.SetupProbePrefix)) {
+			continue
+		}
+		now := time.Now()
+		if !now.Before(reset) {
+			reset, remaining = now.Add(time.Second), 128
+		}
+		if remaining > 0 {
+			remaining--
+			reply := sha256.Sum256(buf[:n])
+			_, _ = conn.WriteTo(reply[:], peer)
+		}
+	}
+}
 
 // The setup listener shares only the web certificate. It has no administrative
 // handlers, session keys, redirects or access to Controller state.

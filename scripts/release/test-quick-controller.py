@@ -135,6 +135,11 @@ class QuickControllerTest(unittest.TestCase):
         lookup.assert_called_once_with("nodes.invalid", None, socket.AF_INET, socket.SOCK_STREAM)
         self.assertEqual(config["secure"]["setup_listen_address"], "192.0.2.1:8445")
         self.assertEqual(config["secure"]["egress_probes"], ["198.51.100.5:8445"])
+        self.assertNotIn("enable_udp_probe", config["secure"])
+
+    def test_builtin_udp_probe_is_opt_in(self):
+        _, config = self.prepare("nginx", canary=None, setup_ip="198.51.100.6", udp_probe=True)
+        self.assertIs(config["secure"]["enable_udp_probe"], True)
 
     def test_builtin_override_and_listener_conflicts(self):
         for conflict in (443, 8443, 8444):

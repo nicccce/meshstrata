@@ -1,3 +1,22 @@
+import type { PinWire, RouteWire, SubscriptionEntryWire } from '../../data/contracts'
+import { samePin } from '../../data/task-references'
+
+// An entry may deliberately stay on an older revision. Never infer its policy
+// from the current draft, a newer publication, or a partial response.
+export function selectedUDP(pin: PinWire, route?: RouteWire, entry?: SubscriptionEntryWire): boolean | undefined {
+  if (entry && !entry.revoked_at && samePin(entry.route, pin) && entry.business_udp !== undefined) return entry.business_udp
+  return route?.published && samePin(route.published, pin) ? route.published_business_udp : undefined
+}
+
+export type PublishedRoute = Pick<RouteWire, 'published' | 'published_business_udp'>
+
+export function routeUpdate(entry: SubscriptionEntryWire, next: PublishedRoute | undefined, needsUDP: boolean) {
+  const pin = next?.published
+  if (entry.revoked_at || !pin || pin.id !== entry.route.id || pin.revision <= entry.route.revision) return
+  const udp = next.published_business_udp
+  return { pin, udp, blocked: needsUDP && udp !== true }
+}
+
 export const dnsLines = (value: string) => value.split('\n').map(v => v.trim()).filter(Boolean)
 export const dnsExample = {
   bootstrap: '223.5.5.5\n119.29.29.29',

@@ -53,7 +53,7 @@ const manualNodes = ref<string[]>([]); const portInputs = ref<Record<string, num
 const protocolChoices = ref<Record<string, Protocol>>({})
 const revisionForCost = (nodeIds: readonly string[]) => {
   const selected = paths.value.find(p => p.revision.nodeIds.join('>') === nodeIds.join('>'))
-  const transports = nodeIds.map((_, i) => (selected && selectedListener(selected, i)?.protocol === 'hysteria2') || (i === 0 && protocolChoices.value[`candidate-${nodeIds.join('-')}`] === 'hysteria2') ? 'udp' : 'tcp')
+  const transports = nodeIds.map((_, i) => (selected && ['hysteria2','tuic'].includes(selectedListener(selected, i)?.protocol ?? '')) || (i === 0 && ['hysteria2','tuic'].includes(protocolChoices.value[`candidate-${nodeIds.join('-')}`] ?? '')) ? 'udp' : 'tcp')
   return pathCost(workspace, nodeIds, form.value.environment, mode.value === 'network' ? 'network' : 'browser', transports)
 }
 const groups = computed(() => (['network', 'browser', 'partial'] as const).map(key => ({ key, items: candidateList.value.filter(c => revisionForCost(c.nodeIds).mode === key) })))
@@ -90,7 +90,7 @@ function createPath(nodeIds: string[], entryProtocol?: Protocol): PathDraft | un
     if (!node || !protocol || !protocols(node, form.value.allowUdpTransport).includes(protocol)) { message.error(tr('errors.protocolInvalid')); return }
     const defaults = node.protocolDefaults.find(p => p.protocol === protocol)
     const address = node.mode === 'reverse' ? '127.0.0.1' : defaults?.listenAddress ?? '0.0.0.0'
-    const transport: Listener['transport'] = node.mode === 'reverse' ? 'tcp' : protocol === 'hysteria2' ? 'udp' : defaults?.transport ?? (form.value.requireUdpRelay ? 'tcp_udp' : 'tcp')
+    const transport: Listener['transport'] = node.mode === 'reverse' ? 'tcp' : ['hysteria2','tuic'].includes(protocol) ? 'udp' : protocol === 'ss2022' && form.value.requireUdpRelay ? 'tcp_udp' : 'tcp'
     const port = freePort(workspace, node.id, defaults?.preferredPort ?? 0, transport, address, staged, defaults)
     if (!port) { message.error(tr('errors.portExhausted')); return }
     staged.push({ id: uid('listener-draft'), name: tr('listenerName', { node: node.name }), updatedAt: now(), nodeId: node.id, protocol, address, port, transport, routeIds: [], revision: 1, state: 'draft', cleanup: 'none' })
@@ -165,7 +165,7 @@ function allocateListener(path: PathDraft, index: number, protocol?: Protocol) {
   const current = selectedListener(path, index); const node = workspace.nodes.find(n => n.id === path.revision.nodeIds[index]); if (!current || !node) return
   if (isReverse.value && index > 0) { message.warning(tr('reverseLocked')); return }
   const edited = copy<Listener>(current); edited.id = uid('listener-draft'); edited.revision = current.revision + 1; edited.protocol = protocol ?? current.protocol; edited.routeIds = []; edited.entryIds = []; edited.state = 'draft'; edited.updatedAt = now(); edited.nextHopListenerId = path.revision.links[index]?.listenerId
-  edited.transport = edited.protocol === 'hysteria2' ? 'udp' : form.value.requireUdpRelay ? 'tcp_udp' : 'tcp'
+  edited.transport = ['hysteria2','tuic'].includes(edited.protocol) ? 'udp' : edited.protocol === 'ss2022' && form.value.requireUdpRelay ? 'tcp_udp' : 'tcp'
   const requested = portInputs.value[`${path.id}-${index}`]
   if (requested !== undefined && requested !== null) {
     if (!Number.isInteger(requested) || requested < 1 || requested > 65535) { message.error(tr('errors.portInvalid')); return }

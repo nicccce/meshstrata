@@ -169,7 +169,10 @@ func (s *Service) node(ctx context.Context, h stage3.HopDraft, udp, checkPort bo
 		if c.Protocol != h.Endpoint.Protocol {
 			continue
 		}
-		if !c.Available || udp && c.BusinessUDP != domain.Verified {
+		// Inventory only describes the socket. An untested route is eligible for
+		// the authenticated per-listener UDP probe during apply. Never turn a
+		// failed, incomplete or missing capability into a successful check.
+		if !c.Available || udp && c.BusinessUDP != domain.NotChecked && c.BusinessUDP != domain.Verified {
 			return in, problem(domain.DependencyInUse, hopPath(i, "/endpoint/protocol"))
 		}
 		capCount++
@@ -179,7 +182,7 @@ func (s *Service) node(ctx context.Context, h stage3.HopDraft, udp, checkPort bo
 	}
 	count := 0
 	for _, c := range snap.Sockets {
-		if c.Pin != h.NodeConfig {
+		if c.Pin != h.NodeConfig || c.Protocol != "" && c.Protocol != h.Endpoint.Protocol {
 			continue
 		}
 		p, err := stage3.NewPin(c.Pin.ID, c.Pin.Revision, c.Spec)
@@ -314,9 +317,9 @@ func socketValid(s control.SocketSpec, ep control.ProxyEndpoint, udp bool) bool 
 	switch ep.Protocol {
 	case domain.SS2022:
 		return noReality && noTLS && (!udp && s.Transport == "tcp" || udp && s.Transport == "tcp_udp")
-	case domain.Trojan, domain.Hysteria2:
+	case domain.Trojan, domain.AnyTLS, domain.Hysteria2, domain.TUIC:
 		transport := "tcp"
-		if ep.Protocol == domain.Hysteria2 {
+		if ep.Protocol == domain.Hysteria2 || ep.Protocol == domain.TUIC {
 			transport = "udp"
 		}
 		return s.Transport == transport && noReality && material(s.Certificate, "tls_certificate") && material(s.PrivateKey, "tls_private_key")
@@ -419,7 +422,9 @@ func (s *Service) policy(ctx context.Context, d stage3.RouteDraft, in nodeInput)
 
 func (s *Service) checkPolicyEvidence(ctx context.Context, t control.TerminalV2, in nodeInput, udp bool, now time.Time) error {
 	for _, target := range t.Spec.Targets {
-		if target.Spec.Type == "node_default" && !udp {
+		// A node-default exit is tested through the actual listener. A successful
+		// probe on this exit cannot authorize a different interface or proxy.
+		if target.Spec.Type == "node_default" {
 			continue
 		}
 		if target.Spec.Type == "http" && udp {
@@ -513,7 +518,7 @@ func (s *Service) checkBundle(ctx context.Context, b control.BundleV2, in nodeIn
 	for i, h := range path.Hops {
 		ip, _ := netip.ParseAddr(h.DialIP)
 		// Even the reviewed entry baseline is a candidate for later subscription use.
-		if i == 0 || h.Endpoint.Protocol != domain.Hysteria2 {
+		if i == 0 || (h.Endpoint.Protocol != domain.Hysteria2 && h.Endpoint.Protocol != domain.TUIC) {
 			inv.ProtectedEndpoints = append(inv.ProtectedEndpoints, netip.AddrPortFrom(ip, h.Endpoint.Port))
 		}
 	}

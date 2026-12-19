@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,18 +21,19 @@ import (
 	"github.com/nicccce/meshstrata/internal/domain"
 )
 
-// Actual independent kernels exercise each typed next-hop outbound. These local
-// TCP canaries do not attest multi-host DNS, client imports or business UDP.
+// Independent kernels exercise TCP and business UDP on each typed next-hop
+// outbound. These local probes do not attest multi-host DNS or client imports.
 func TestRealV2NextHopProtocols(t *testing.T) {
 	binary := os.Getenv("I03_MIHOMO_BINARY")
 	if binary == "" {
 		t.Skip("explicit locked-kernel verification required")
 	}
-	for _, protocol := range []domain.Protocol{domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2} {
+	for _, protocol := range []domain.Protocol{domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2, domain.TUIC, domain.AnyTLS} {
 		t.Run(string(protocol), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 			defer cancel()
-			chain := localChain(t)
+			chain := udpChain(t)
+			canary := dualCanary(t, false)
 			root := privateTestDir(t)
 			cert := makeCertificate(t, root)
 			leaf := sha256.Sum256(cert.Certificate[0])
@@ -49,11 +51,15 @@ func TestRealV2NextHopProtocols(t *testing.T) {
 			switch protocol {
 			case domain.SS2022:
 				endpoint.Cipher = "2022-blake3-aes-128-gcm"
-			case domain.Trojan, domain.Hysteria2:
+				spec.Transport = "tcp_udp"
+			case domain.Trojan, domain.Hysteria2, domain.TUIC, domain.AnyTLS:
+				if protocol == domain.TUIC {
+					socket.Credential.UUID = randomUUID(t)
+				}
 				endpoint.ServerName, endpoint.TLSLeafSHA256 = "test.local", control.TLSLeafSHA256(hex.EncodeToString(leaf[:]))
 				spec.Certificate, spec.PrivateKey, spec.TLSLeafSHA256 = &certificate, &privateKey, endpoint.TLSLeafSHA256
 				socket.Credential.Password = randomPassword(t)
-				if protocol == domain.Hysteria2 {
+				if protocol == domain.Hysteria2 || protocol == domain.TUIC {
 					spec.Transport = "udp"
 				}
 			case domain.VLESS:
@@ -101,13 +107,14 @@ func TestRealV2NextHopProtocols(t *testing.T) {
 				if i == 1 {
 					prepare = configure
 				}
-				fixture, runtime, _, _, _ := realV2NodeConfigured(t, binary, chain[i], prepare)
+				fixture, runtime, probes, _, _ := realV2NodeConfigured(t, binary, chain[i], prepare)
+				probes.options.V2Canaries = []netip.AddrPort{canary}
 				result, err := runtime.Execute(ctx, fixture.v2Command(chain[i]))
 				if err != nil || result.Verification != domain.Verified {
-					t.Fatal("next-hop TCP did not verify", i, protocol, result, err)
+					t.Fatal("next-hop TCP/UDP did not verify", i, protocol, result, err)
 				}
 			}
-			if protocol == domain.Trojan || protocol == domain.Hysteria2 {
+			if protocol == domain.Trojan || protocol == domain.AnyTLS || protocol == domain.Hysteria2 || protocol == domain.TUIC {
 				// A separately admitted ingress expects the wrong remote leaf. The
 				// real receiver stays unchanged; syntax/API/socket success cannot
 				// promote this route without the authenticated end-to-end echo.

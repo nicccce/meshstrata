@@ -255,10 +255,11 @@ func (q *Queries) I03CListProfiles(ctx context.Context, arg I03CListProfilesPara
 }
 
 const i03CListRoutes = `-- name: I03CListRoutes :many
-SELECT r.id, r.name, r.revision, r.published_revision, r.state, r.updated_at,v.draft_digest,v.egress_id,v.egress_revision,v.egress_digest,v.node_default,v.business_udp,h.revision AS confirmed_revision,p.route_digest FROM routes r
+SELECT r.id, r.name, r.revision, r.published_revision, r.state, r.updated_at,v.draft_digest,v.egress_id,v.egress_revision,v.egress_digest,v.node_default,v.business_udp,h.revision AS confirmed_revision,p.route_digest,pv.business_udp AS published_business_udp FROM routes r
 JOIN b06_route_versions v ON v.route_id=r.id AND v.revision=r.revision
 LEFT JOIN b06_route_heads h ON h.route_id=r.id
 LEFT JOIN b06_published_versions p ON p.route_id=r.id AND p.revision=h.revision AND p.confirmed=1
+LEFT JOIN b06_route_versions pv ON pv.route_id=p.route_id AND pv.revision=p.revision
 WHERE r.id>?1 AND NOT EXISTS(SELECT 1 FROM i03c_archives a WHERE a.kind='route' AND a.id=r.id)
 ORDER BY r.id LIMIT ?2
 `
@@ -269,20 +270,21 @@ type I03CListRoutesParams struct {
 }
 
 type I03CListRoutesRow struct {
-	ID                string
-	Name              string
-	Revision          int64
-	PublishedRevision sql.NullInt64
-	State             string
-	UpdatedAt         string
-	DraftDigest       string
-	EgressID          string
-	EgressRevision    int64
-	EgressDigest      string
-	NodeDefault       int64
-	BusinessUdp       int64
-	ConfirmedRevision sql.NullInt64
-	RouteDigest       sql.NullString
+	ID                   string
+	Name                 string
+	Revision             int64
+	PublishedRevision    sql.NullInt64
+	State                string
+	UpdatedAt            string
+	DraftDigest          string
+	EgressID             string
+	EgressRevision       int64
+	EgressDigest         string
+	NodeDefault          int64
+	BusinessUdp          int64
+	ConfirmedRevision    sql.NullInt64
+	RouteDigest          sql.NullString
+	PublishedBusinessUdp sql.NullInt64
 }
 
 func (q *Queries) I03CListRoutes(ctx context.Context, arg I03CListRoutesParams) ([]I03CListRoutesRow, error) {
@@ -309,6 +311,7 @@ func (q *Queries) I03CListRoutes(ctx context.Context, arg I03CListRoutesParams) 
 			&i.BusinessUdp,
 			&i.ConfirmedRevision,
 			&i.RouteDigest,
+			&i.PublishedBusinessUdp,
 		); err != nil {
 			return nil, err
 		}

@@ -331,6 +331,9 @@ func (a *Adapter) policy(b []byte, expected []core.Expected, format int) error {
 			return core.ErrInvalid
 		}
 		names[l.Name] = true
+		if format == 2 && (c.SubRules[l.Rule][0] == "NETWORK,udp,REJECT") == e.BusinessUDP {
+			return core.ErrInvalid
+		}
 		entry := core.Entry{NodeID: e.NodeID, ListenerID: l.Name, IdentityID: "identity", Address: l.Listen, Port: l.Port, Protocol: e.Protocol, BusinessUDP: e.BusinessUDP, Cipher: l.Cipher, Password: l.Password, Certificate: l.Certificate, PrivateKey: l.PrivateKey}
 		if e.Protocol == core.Trojan || e.Protocol == core.VLESS {
 			if len(l.Users) != 1 {
@@ -340,12 +343,16 @@ func (a *Adapter) policy(b []byte, expected []core.Expected, format int) error {
 			entry.Password = l.Users[0].Password
 			entry.UUID = l.Users[0].UUID
 		}
-		if e.Protocol == core.Hysteria2 {
-			if len(l.HyUsers) != 1 {
+		if e.Protocol == core.Hysteria2 || e.Protocol == core.AnyTLS || e.Protocol == core.TUIC {
+			if len(l.MappedUsers) != 1 {
 				return core.ErrInvalid
 			}
-			for k, v := range l.HyUsers {
-				entry.IdentityID = k
+			for k, v := range l.MappedUsers {
+				if e.Protocol == core.TUIC {
+					entry.UUID = k
+				} else {
+					entry.IdentityID = k
+				}
 				entry.Password = v
 			}
 		}
@@ -370,8 +377,7 @@ func (a *Adapter) policy(b []byte, expected []core.Expected, format int) error {
 		if !bytes.Equal(x, y) {
 			return core.ErrInvalid
 		}
-		tcp := e.Protocol != core.Hysteria2
-		udp := e.Protocol == core.Hysteria2 || (e.Protocol == core.SS2022 && e.BusinessUDP)
+		tcp, udp := e.Protocol.OuterSockets(e.BusinessUDP)
 		if e.TCP != tcp || e.UDP != udp {
 			return core.ErrInvalid
 		}

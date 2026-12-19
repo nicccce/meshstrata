@@ -88,6 +88,7 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 		count++
 	}
 	var probe net.Listener
+	var udpProbe net.PacketConn
 	if cfg.Secure.EnableV2 && cfg.Secure.SetupListenAddress != "" {
 		probe, e = net.Listen("tcp4", cfg.Secure.SetupListenAddress)
 		if e != nil {
@@ -95,10 +96,21 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 		}
 		defer probe.Close()
 		count++
+		if cfg.Secure.EnableUDPProbe {
+			udpProbe, e = net.ListenPacket("udp4", cfg.Secure.SetupListenAddress)
+			if e != nil {
+				return fmt.Errorf("listen for UDP forwarding probes: %w", e)
+			}
+			defer udpProbe.Close()
+			count++
+		}
 	}
 	done := make(chan error, count)
 	if probe != nil {
 		go func() { done <- serveSetupProbe(local, probe, services.webTLS.Certificates) }()
+	}
+	if udpProbe != nil {
+		go func() { done <- serveUDPProbe(local, udpProbe) }()
 	}
 	go func() { done <- services.logPolicy.Run(local) }()
 	if services.business != nil {

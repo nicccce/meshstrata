@@ -27,7 +27,7 @@ export function object<T>(fields: { [K in keyof T]-?: Decode<T[K]> }): Decode<T>
 }
 export const pin: Decode<C.PinWire> = v => Object.freeze(object<C.PinWire>({ id, revision, digest })(v))
 export const verification = enumOf(['not_checked', 'verified', 'failed', 'incomplete'])
-export const protocol = enumOf(['ss2022', 'trojan', 'vless', 'hysteria2'])
+export const protocol = enumOf(['ss2022', 'trojan', 'vless', 'hysteria2', 'tuic', 'anytls'])
 const code = pattern(/^[A-Z][A-Z0-9_]{0,63}$/)
 // Only schema member names / numeric indexes. Arbitrary values and params are never exposed.
 const fieldNames = new Set('name source sets domains node_id next_node node_config dns pin revision digest hops endpoint host port protocol cipher server_name reality_public_key short_id tls_leaf_sha256 dial_ip egress egress_is_default business_udp target targets rules destination no_resolve interface authenticated preferences mode ipv6 all_routes_group group_by_exit auto_select direct selections selected_entry_id bootstrap proxy_servers business routes profile expires_at expected_revision idempotency_key deadline sockets spec address requested_port transport certificate private_key reality_key reality_destination server_names short_ids pool_first pool_last'.split(' '))
@@ -48,20 +48,26 @@ const nodeResult: Decode<C.NodeResultWire> = v => {
 export const task: Decode<C.TaskWire> = object({ id, revision, kind: enumOf(['publish','rollback','revoke','cleanup','query_status','test_protocol','measure','check_egress','query_usage','read_logs']), subject: object({ id, revision }), state: enumOf(['queued','running','succeeded','failed','cancelled','timed_out']), deadline: timestamp, created_at: timestamp, nodes: array(nodeResult) })
 export const endpoint: Decode<C.ProxyEndpointWire> = object({ host: string, port: integer(0, 65535), protocol, cipher: string, server_name: string, reality_public_key: string, short_id: string, tls_leaf_sha256: optional(digest) })
 export const hop: Decode<C.HopWire> = object({ node_id: id, node_config: pin, dns: pin, endpoint, dial_ip: string })
-export const route: Decode<C.RouteWire> = object({ pin, name: string, hops: optional(array(hop, 32)), egress: pin, egress_is_default: bool, business_udp: bool, published: nullable(pin) })
+export const route: Decode<C.RouteWire> = object({ pin, name: string, hops: optional(array(hop, 32)), egress: pin, egress_is_default: bool, business_udp: bool, published_business_udp: optional(bool), published: nullable(pin) })
 export const routeVersion: Decode<C.RouteVersionWire> = object({ draft: pin, published: nullable(pin), state: string, task_id: nullable(id) })
 export const catalog: Decode<C.CatalogWire> = object({ pin, name: string, source: optional(string), sets: optional(array(pin, 32)), domains: optional(array(string, 10000)) })
 export const target: Decode<C.EgressTargetWire> = object({ node_id: id, type: enumOf(['node_default','interface','http','socks5']), interface: string, host: string, dial_ip: string, port: integer(0,65535), authenticated: bool })
 export const egress: Decode<C.EgressWire> = object({ pin, name: string, node_id: id, target: optional(target), dns: optional(pin), targets: optional(array(pin)), rules: optional(array(object({ destination: string, target: nullable(pin), no_resolve: bool }))), verification, observation: optional(object({ scope: enumOf(['tcp_canary']), business_udp: enumOf(['not_checked']), node_revision: revision, dns: pin, target: pin, interface: string, source_ip: string, observed_at: timestamp, expires_at: timestamp, current: bool })) })
 const strings = array(string)
 export const preferences: Decode<C.ClientPreferencesWire> = object({ mode: enumOf(['', 'tun','system_proxy']), ipv6: bool, business_udp: bool, all_routes_group: bool, group_by_exit: bool, auto_select: optional(bool), selections: array(object({ name: string, selected_entry_id: id })), dns: object({ bootstrap: strings, proxy_servers: strings, business: strings, direct: optional(strings) }) })
-const entry: Decode<C.SubscriptionEntryWire> = object({ id, identity_id: id, generation: revision, route: pin, name: string, host: optional(string), port: optional(integer(1,65535)), protocol: optional(protocol), expires_at: timestamp, revoked_at: nullable(timestamp), sync: string, cleanup: string })
+const entry: Decode<C.SubscriptionEntryWire> = object({ id, identity_id: id, generation: revision, route: pin, business_udp: optional(bool), name: string, host: optional(string), port: optional(integer(1,65535)), protocol: optional(protocol), expires_at: timestamp, revoked_at: nullable(timestamp), sync: string, cleanup: string })
 const managementFields = { id, name: string, revision, updated_at: timestamp, expires_at: timestamp, revoked_at: nullable(timestamp), profile: pin, entries: array(entry), sync: string }
 export const subscriptionManagement: Decode<C.SubscriptionManagementWire> = object(managementFields)
 export const subscription: Decode<C.SubscriptionWire> = object({ ...managementFields, preferences, desired_revision: revision, confirmed_revision: nullable(revision), operations: array(object({ entry_id: id, generation: revision, state: string, cleanup: string, task_id: nullable(id), cleanup_task_id: nullable(id) }),1024), route_adoption: optional(nullable(object({ state: enumOf(['pending','confirmed','failed']), revision, from_revision: revision, route: pin, task_id: nullable(id), confirmed_available: bool }))) })
 export const material: Decode<C.MaterialRefWire> = object({ id, purpose: enumOf(['tls_certificate','tls_private_key','reality_private_key']) })
 export const dns: Decode<C.PreparationWire['dns']> = object({ pin, bootstrap: strings, resolvers: strings, ipv6: bool })
-export const socket: Decode<C.PinnedSocketWire> = object({ protocol, pin, pool_first: integer(1,65535), pool_last: integer(1,65535), spec: object({ tls_leaf_sha256: optional(digest), address: string, requested_port: integer(0,65535), transport: enumOf(['tcp','udp','tcp_udp']), certificate: nullable(material), private_key: nullable(material), reality_key: nullable(material), reality_destination: string, server_names: strings, short_ids: strings }) })
+const socketFields = object<C.PinnedSocketWire>({ protocol, pin, pool_first: integer(0,65535), pool_last: integer(0,65535), spec: object({ tls_leaf_sha256: optional(digest), address: string, requested_port: integer(0,65535), transport: enumOf(['tcp','udp','tcp_udp']), certificate: nullable(material), private_key: nullable(material), reality_key: nullable(material), reality_destination: string, server_names: strings, short_ids: strings }) })
+export const socket: Decode<C.PinnedSocketWire> = value => {
+  const s = socketFields(value)
+  // A fixed listener can omit the allocation pool by reporting 0–0.
+  if (s.pool_last < s.pool_first || (!s.pool_first && (s.pool_last || !s.spec.requested_port))) return invalid()
+  return s
+}
 export const preparation: Decode<C.PreparationWire> = object({ node_id: id, revision, prepared_revision: revision, dns, sockets: array(socket), dependencies: array(id,201), observation: nullable(object({ revision, observed_at: timestamp, expires_at: timestamp, current: bool, capabilities: array(object({ available: bool, protocol, business_udp: verification })) })) })
 export const session: Decode<C.AuthSessionWire> = object({ username: pattern(/^[a-zA-Z0-9_.-]{1,64}$/), expires_at: timestamp, csrf_token: pattern(/^[A-Za-z0-9_-]{43}$/) })
 export const taskAccepted: Decode<C.TaskAcceptedWire> = object({ task_id: id })

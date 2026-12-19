@@ -11,11 +11,14 @@ export const copy = <T>(value: DeepReadonly<T> | T): T => JSON.parse(JSON.string
 export const now = () => new Date().toISOString()
 export const uid = (prefix: string) => `${prefix}-${crypto.randomUUID()}`
 export function protocols(node: DeepReadonly<Node> | undefined, allowUdp: boolean): Protocol[] {
-  return node?.protocolDefaults.filter(p => p.enabled && (allowUdp || p.protocol !== 'hysteria2')).map(p => p.protocol) ?? []
+  return node?.protocolDefaults.filter(p => p.enabled && (allowUdp || !['hysteria2', 'tuic'].includes(p.protocol))).map(p => p.protocol) ?? []
+}
+function canCheckUDP(node: DeepReadonly<Node> | undefined) {
+  return node?.mode === 'direct' && (node.capabilities.udp === 'verified' || node.capabilities.udp === 'not_checked')
 }
 export function preferredProtocol(node: DeepReadonly<Node> | undefined, environment: AccessEnvironment, allowUdp: boolean, entry: boolean): Protocol | undefined {
   const enabled = protocols(node, allowUdp)
-  const order: Protocol[] = entry && environment === 'strong_regulation' ? ['vless', 'trojan', 'ss2022', 'hysteria2'] : ['ss2022', 'trojan', 'vless', 'hysteria2']
+  const order: Protocol[] = entry && environment === 'strong_regulation' ? ['vless', 'trojan', 'ss2022', 'hysteria2', 'tuic', 'anytls'] : ['ss2022', 'trojan', 'vless', 'hysteria2', 'tuic', 'anytls']
   return order.find(p => enabled.includes(p))
 }
 function observation(ws: ReadWorkspace, from: string | undefined, to: string, kind: Measurement['kind'], environment: string, transport: string, tunnel = false) {
@@ -36,7 +39,7 @@ export function candidates(ws: ReadWorkspace, form: RouteForm, count: number): C
     const relay = ws.nodes.find(n => n.id === ws.settings.relayNodeId && n.role === 'both' && n.control === 'online' && !n.removedAt)
     return relay && ws.settings.relay?.enabled !== false && !form.requireUdpRelay ? [{ id: `candidate-${relay.id}-${exit.id}`, nodeIds: [relay.id, exit.id] }] : []
   }
-  const nodes = ws.nodes.filter(n => !n.removedAt && n.mode === 'direct' && n.control === 'online' && protocols(n, form.allowUdpTransport).length && (!form.requireUdpRelay || n.capabilities.udp === 'verified'))
+  const nodes = ws.nodes.filter(n => !n.removedAt && n.mode === 'direct' && n.control === 'online' && protocols(n, form.allowUdpTransport).length && (!form.requireUdpRelay || canCheckUDP(n)))
   if (!nodes.some(n => n.id === exit.id)) return []
   const paths = nodes.map(entry => {
     if (entry.id === exit.id) return [exit.id]
@@ -100,7 +103,10 @@ export function pathIssues(ws: ReadWorkspace, form: RouteForm, path: PathDraft, 
     else if (ws.tunnels.some(t => t.id !== tunnel.id && t.relayNodeId === tunnel.relayNodeId && t.mappingPort === tunnel.mappingPort)) issues.push('portConflict')
     if (nodes.at(-1)?.tunnel === 'offline') issues.push('tunnelOffline')
   }
-  if (form.requireUdpRelay && (reverse || nodes.some(n => n?.capabilities.udp !== 'verified') || ids.some(id => ws.listeners.find(l => l.id === id)?.transport === 'tcp'))) issues.push('udpUnknown')
+  if (form.requireUdpRelay && (nodes.some(n => !canCheckUDP(n)) || ids.some(id => {
+    const listener = ws.listeners.find(l => l.id === id)
+    return listener?.protocol === 'ss2022' && listener.transport !== 'tcp_udp'
+  }))) issues.push('udpUnknown')
   if (revision.policyId) {
     const policy = ws.policies.find(p => p.id === revision.policyId)
     if (!policy || policy.terminalNodeId !== form.exitNodeId || policy.revision !== revision.policyRevision) issues.push('policyInvalid')

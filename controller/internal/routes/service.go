@@ -135,9 +135,6 @@ func routeDraftShape(d stage3.RouteDraft) error {
 			ip.String() != h.DialIP || lerr == nil && literal != ip {
 			return problem(domain.InvalidArgument, hopPath(i, "/dial_ip"))
 		}
-		if d.BusinessUDP && ep.Protocol != domain.SS2022 && ep.Protocol != domain.Hysteria2 {
-			return problem(domain.InvalidArgument, hopPath(i, "/endpoint/protocol"))
-		}
 	}
 	return nil
 }

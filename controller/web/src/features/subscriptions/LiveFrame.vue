@@ -46,7 +46,7 @@ const friendly = computed(() => {
 .code-pill { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #ffffffc8; border: 1px solid #ecc6cd; color: var(--color-error); }
 .problem ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
 .b11 :deep(.card) { padding: 20px 22px; margin: 14px 0 }
-.b11 :deep(label:not([class^=n-])) { display: block; margin: 12px 0 }
+.b11 :deep(label:where(:not([class^=n-]))) { display: block; margin: 12px 0 }
 .b11 :deep(input:not([type=checkbox],[type=radio],[class^=n-])),
 .b11 :deep(textarea),
 .b11 :deep(select) { display: block; width: 100%; margin-top: 6px }

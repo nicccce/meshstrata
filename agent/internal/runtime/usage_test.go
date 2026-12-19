@@ -59,6 +59,11 @@ func TestUsageCurrentBindingEmptyUnknownAndGeneration(t *testing.T) {
 	if row = get(); row.Stats == nil || row.Stats.Uploaded != "9007199254740993" {
 		t.Fatal("precision", row)
 	}
+	k.hook = func() { r.interrupt(errRestricted) }
+	if row = get(); row.State != "unavailable" || row.Reason != "binding_unverified" || row.Stats != nil {
+		t.Fatal("authorization changed during sample", row)
+	}
+	k.hook = nil
 	q.Entries[0].Generation++
 	if row = get(); row.State != "unavailable" || row.Stats != nil {
 		t.Fatal("generation leak", row)

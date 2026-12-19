@@ -68,8 +68,8 @@ export function buildPlan(ws: ReadWorkspace, draft: Draft, subscriptionId: strin
     const protocol = node.protocolDefaults.find(p => p.protocol === source.protocol)
     const existing = ws.entries.find(e => e.subscriptionId === subscriptionId && e.routeId === routeId && e.cleanup !== 'confirmed' && e.identityState !== 'revoked')
     if (!existing && (!protocol || !protocol.enabled)) { error('protocolDisabled', `${node.name}: ${source.protocol}`, 'routes'); continue }
-    if (form.client.allowBusinessUdp) {
-      // No per-segment DNS/UDP verification contract exists: do not infer from transport support.
+    if (form.client.allowBusinessUdp && (form.client.mode !== 'tun' || !revision.requireUdpRelay ||
+        !revision.validated || route.verification !== 'verified' || pathNodes.some(n => n?.mode !== 'direct'))) {
       error('udpUnverified', route.name, 'policy')
     }
     if (form.client.ipv6) error('ipv6Unverified', route.name, 'policy')
@@ -182,8 +182,9 @@ export function renderConfig(ws: ReadWorkspace, draft: Draft, plan: Plan, provid
     const routeName = ws.routes.find(r => r.id === p.entry.routeId)?.name ?? p.entry.routeId
     lines.push(`  - name: ${q(routeName)}`, `    type: ${p.listener.protocol === 'ss2022' ? 'ss' : p.listener.protocol}`, `    server: ${q(p.server)}`, `    port: ${p.entry.port}`)
     if (p.listener.protocol === 'ss2022') lines.push(`    cipher: ${q(defaults?.cipher ?? '2022-blake3-aes-128-gcm')}`, `    password: "REPLACE_WITH_ENTRY_KEY"`)
-    if (p.listener.protocol === 'trojan' || p.listener.protocol === 'hysteria2') lines.push('    password: "REPLACE_WITH_ENTRY_PASSWORD"', `    sni: ${q(defaults?.serverName ?? p.server)}`, '    skip-cert-verify: false')
+    if (['trojan','hysteria2','tuic','anytls'].includes(p.listener.protocol)) lines.push('    password: "REPLACE_WITH_ENTRY_PASSWORD"', `    sni: ${q(defaults?.serverName ?? p.server)}`, '    skip-cert-verify: false')
     if (p.listener.protocol === 'vless') lines.push('    uuid: "00000000-0000-4000-8000-000000000000"', '    tls: true', `    servername: ${q(defaults?.serverName ?? p.server)}`, '    skip-cert-verify: false')
+    if (p.listener.protocol === 'tuic') lines.push('    uuid: "REPLACE_WITH_ENTRY_UUID"', '    alpn: ["h3"]', '    udp-relay-mode: native')
     lines.push(`    udp: ${form.client.allowBusinessUdp}`)
   }
   if (providerOnly) return `${lines.join('\n')}\n`

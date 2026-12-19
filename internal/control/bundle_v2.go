@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/nicccce/meshstrata/internal/domain"
+	core "github.com/nicccce/meshstrata/internal/mihomo"
 )
 
 // Format 2 has a separate codec and requires explicit authenticated V2 recovery
@@ -78,13 +79,13 @@ func dialIP(s string) (netip.Addr, bool) {
 
 func (p ProxyEndpoint) Valid() bool {
 	_, literal := dialIP(p.Host)
-	if (!literal && !DomainName(p.Host)) || p.Port == 0 || p.TLSLeafSHA256 != "" && (!p.TLSLeafSHA256.Valid() || p.Protocol != domain.Trojan && p.Protocol != domain.Hysteria2) {
+	if (!literal && !DomainName(p.Host)) || p.Port == 0 || p.TLSLeafSHA256 != "" && (!p.TLSLeafSHA256.Valid() || p.Protocol != domain.Trojan && p.Protocol != domain.Hysteria2 && p.Protocol != domain.TUIC && p.Protocol != domain.AnyTLS) {
 		return false
 	}
 	switch p.Protocol {
 	case domain.SS2022:
 		return ssKeySize(p.Cipher) != 0 && p.ServerName == "" && p.RealityPublicKey == "" && p.ShortID == ""
-	case domain.Hysteria2, domain.Trojan:
+	case domain.Hysteria2, domain.Trojan, domain.AnyTLS, domain.TUIC:
 		_, ipName := dialIP(p.ServerName)
 		return (ipName || DomainName(p.ServerName)) && p.Cipher == "" && p.RealityPublicKey == "" && p.ShortID == ""
 	case domain.VLESS:
@@ -125,14 +126,12 @@ func ValidProxyCredential(p ProxyEndpoint, c PrivateCredential, audience domain.
 		}
 		key, err := base64.StdEncoding.Strict().DecodeString(c.Password)
 		return err == nil && len(key) == size
-	case domain.Trojan, domain.Hysteria2:
+	case domain.TUIC:
+		return core.ValidUUID(c.UUID) && c.Password != c.UUID && len(c.Password) >= 16 && safeText(c.Password, 512)
+	case domain.Trojan, domain.Hysteria2, domain.AnyTLS:
 		return c.UUID == "" && len(c.Password) >= 16 && safeText(c.Password, 512)
 	case domain.VLESS:
-		if c.Password != "" || len(c.UUID) != 36 || c.UUID[8] != '-' || c.UUID[13] != '-' || c.UUID[18] != '-' || c.UUID[23] != '-' {
-			return false
-		}
-		key, err := hex.DecodeString(strings.ReplaceAll(c.UUID, "-", ""))
-		return err == nil && len(key) == 16
+		return c.Password == "" && core.ValidUUID(c.UUID)
 	}
 	return false
 }
@@ -263,8 +262,7 @@ func (t RouteTail) Key() (string, error) {
 		_, dial := dialIP(h.DialIP)
 		_, literal := dialIP(h.Endpoint.Host)
 		if !h.NodeID.Valid() || nodes[h.NodeID] || !h.DNS.Valid() || !h.NodeConfig.Valid() || !h.Endpoint.Valid() || !dial ||
-			(literal && h.Endpoint.Host != h.DialIP) ||
-			(t.BusinessUDP && h.Endpoint.Protocol != domain.Hysteria2 && h.Endpoint.Protocol != domain.SS2022) {
+			(literal && h.Endpoint.Host != h.DialIP) {
 			return "", ErrBundle
 		}
 		nodes[h.NodeID] = true
@@ -401,6 +399,7 @@ func (b BundleV2) Validate() error {
 		dnsSeen["r"+server] = true
 	}
 	policies := map[Pin]bool{}
+	tcpOnly := map[Pin]bool{}
 	for i, p := range b.Terminal {
 		if i > 0 && !pinBefore(b.Terminal[i-1].Pin, p.Pin) || p.Spec.DNS != b.DNS.Pin || p.Spec.NodeID != b.NodeID ||
 			p.Spec.Validate(p.Pin, b.DNS.IPv6) != nil || p.Auth == nil || len(p.Auth) > MaxEgressTargets {
@@ -408,6 +407,9 @@ func (b BundleV2) Validate() error {
 		}
 		j := 0
 		for _, target := range p.Spec.Targets {
+			if target.Spec.Type == "http" {
+				tcpOnly[p.Pin] = true
+			}
 			if target.Spec.CredentialRef == "" {
 				continue
 			}
@@ -516,7 +518,7 @@ func (b BundleV2) Validate() error {
 			if next != nil || terminal == nil || *terminal != l.Tail.Egress {
 				return ErrBundle
 			}
-			if _, ok := policies[*terminal]; !ok {
+			if _, ok := policies[*terminal]; !ok || l.Tail.BusinessUDP && tcpOnly[*terminal] {
 				return ErrBundle
 			}
 			policies[*terminal] = true
@@ -596,6 +598,17 @@ type LoopInventory struct {
 // It is also used before admitting restricted probe evidence, without creating
 // a bundle or placeholder authentication material.
 func CheckEgressTargetLoops(s EgressTarget, inv LoopInventory, sockets []SocketV2) error {
+	return checkTargetLoops(s, inv, sockets, false)
+}
+
+// CheckProbeLoops checks both transports when the same approved destination
+// will receive TCP and UDP probes. Ordinary HTTP targets only use TCP.
+func CheckProbeLoops(node domain.ID, probe netip.AddrPort, inv LoopInventory, sockets []SocketV2, udp bool) error {
+	ip := probe.Addr().String()
+	return checkTargetLoops(EgressTarget{NodeID: node, Type: "http", Host: ip, DialIP: ip, Port: probe.Port()}, inv, sockets, udp)
+}
+
+func checkTargetLoops(s EgressTarget, inv LoopInventory, sockets []SocketV2, udp bool) error {
 	if !s.Valid() || len(inv.LocalAddresses) == 0 || inv.ProtectedEndpoints == nil || inv.ProtectedNetworks == nil || inv.ProtectedInterfaces == nil {
 		return ErrBundle
 	}
@@ -621,7 +634,7 @@ func CheckEgressTargetLoops(s EgressTarget, inv LoopInventory, sockets []SocketV
 		}
 	}
 	for _, l := range sockets {
-		if l.Port == s.Port && l.Transport != "udp" && (l.Address == ip.String() || local && addressesOverlap(l.Address, ip.String())) {
+		if l.Port == s.Port && (udp || l.Transport != "udp") && (l.Address == ip.String() || local && addressesOverlap(l.Address, ip.String())) {
 			return ErrBundle
 		}
 	}

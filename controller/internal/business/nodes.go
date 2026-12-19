@@ -69,7 +69,13 @@ func (s *Service) preparation(ctx context.Context, key domain.ID) (Preparation, 
 		}
 		v := &Observation{Revision: domain.Revision(inv.NodeRevision), ObservedAt: inv.ObservedAt, ExpiresAt: inv.ExpiresAt, Current: inv.NodeRevision == n.Revision && inv.DnsDigest == out.DNS.Pin.Digest && inv.ExpiresAt > time.Now().UTC().Format("2006-01-02T15:04:05.000000000Z"), Capabilities: []control.ProtocolCapabilityV2{}}
 		socks, e := q.I03Sockets(ctx, string(key))
+		seen := make(map[string]bool)
 		for _, sock := range socks {
+			// Multiple pools (e.g. SS2022 TCP and TCP+UDP) share a capability.
+			if seen[sock.Protocol] {
+				continue
+			}
+			seen[sock.Protocol] = true
 			v.Capabilities = append(v.Capabilities, control.ProtocolCapabilityV2{Available: true, Protocol: domain.Protocol(sock.Protocol), BusinessUDP: domain.Verification(sock.BusinessUdp)})
 		}
 		out.Observation = v
@@ -219,7 +225,7 @@ func validatePreparation(revision domain.Revision, dns control.DNSInput, sockets
 		}
 		seen[p.Pin] = true
 		switch p.Protocol {
-		case domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2:
+		case domain.SS2022, domain.Trojan, domain.VLESS, domain.Hysteria2, domain.TUIC, domain.AnyTLS:
 		default:
 			return problem(domain.InvalidArgument)
 		}

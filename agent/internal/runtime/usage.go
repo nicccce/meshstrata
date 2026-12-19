@@ -32,16 +32,20 @@ func (r *Runtime) QueryUsage(ctx context.Context, q control.UsageRequest) (contr
 		out.Entries[i] = control.UsageEntry{UsageIdentity: id, State: "unavailable", Reason: "binding_unverified"}
 	}
 	finish := func(reason string) (control.UsageSnapshot, error) {
+		out.FinishedAt = r.o.Now().UTC()
+		if err := ctx.Err(); err != nil {
+			if context.Cause(ctx) != errRestricted {
+				return control.UsageSnapshot{}, err
+			}
+			// A restriction invalidates all counters sampled during the query.
+			reason = "binding_unverified"
+		}
 		if reason != "" {
 			for i := range out.Entries {
 				out.Entries[i].State = "unavailable"
 				out.Entries[i].Reason = reason
 				out.Entries[i].Stats = nil
 			}
-		}
-		out.FinishedAt = r.o.Now().UTC()
-		if ctx.Err() != nil {
-			return control.UsageSnapshot{}, ctx.Err()
 		}
 		return out, nil
 	}

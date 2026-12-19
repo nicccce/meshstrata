@@ -1,5 +1,19 @@
 import { validDialIP } from '../../data/address'
-import type { HopWire } from '../../data/contracts'
+import type { HopWire, PinnedSocketWire } from '../../data/contracts'
+import { samePin } from '../../data/task-references'
+
+export function ssPoolIssue(hop: Pick<HopWire['endpoint'], 'protocol'> & { config?: HopWire['node_config'] },
+  sockets: readonly PinnedSocketWire[], udp: boolean) {
+  if (hop.protocol !== 'ss2022' || !hop.config || !sockets.length) return
+  const pin = hop.config
+  const matches = sockets.filter(s => s.protocol === 'ss2022' && s.spec.transport === (udp ? 'tcp_udp' : 'tcp'))
+  if (!matches.some(s => samePin(s.pin, pin))) return { options: matches }
+}
+
+export function socketTransport(protocol: HopWire['endpoint']['protocol'], udp: boolean) {
+  if (protocol === 'hysteria2' || protocol === 'tuic') return 'udp'
+  return protocol === 'ss2022' && udp ? 'tcp_udp' : 'tcp'
+}
 
 export function validName(value: string) {
   return !!value.trim() && new TextEncoder().encode(value).length <= 128 && !/[\x00-\x1f\x7f]/.test(value)

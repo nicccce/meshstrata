@@ -894,7 +894,9 @@
             "ss2022",
             "trojan",
             "vless",
-            "hysteria2"
+            "hysteria2",
+            "tuic",
+            "anytls"
           ]
         },
         "pin": {
@@ -934,7 +936,9 @@
             "ss2022",
             "trojan",
             "vless",
-            "hysteria2"
+            "hysteria2",
+            "tuic",
+            "anytls"
           ]
         },
         "business_udp": {
@@ -1061,7 +1065,7 @@
             "$ref": "#/$defs/ProtocolCapabilityV2"
           },
           "minItems": 1,
-          "maxItems": 4
+          "maxItems": 6
         },
         "observed_at": {
           "$ref": "#/$defs/Timestamp"

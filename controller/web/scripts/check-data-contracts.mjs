@@ -108,12 +108,19 @@ try {
   assert.equal(D.route({ pin, name: 'Draft', hops: [{ node_id: id('node'), node_config: pin, dns: pin, endpoint, dial_ip: '127.0.0.1' }], egress: pin, egress_is_default: true, business_udp: false, published: null }).hops[0].endpoint.port,0)
   assert.equal(D.route({ pin, name: 'List', egress: pin, egress_is_default: true, business_udp: false, published: null }).hops,undefined)
   assert.equal(D.catalog({ pin, name: 'Catalog', credential_ref: 'hidden' }).credential_ref,undefined)
+  for (const protocol of ['ss2022', 'trojan', 'vless', 'hysteria2', 'tuic', 'anytls']) {
+    assert.equal(D.endpoint({ ...endpoint, protocol }).protocol, protocol)
+  }
+  assert.equal(D.route({ pin, name: 'List', egress: pin, egress_is_default: true, business_udp: false, published: pin, published_business_udp: true }).published_business_udp, true)
   const preparation = { node_id: id('node'), revision: 2, prepared_revision: 2, dns: { pin, bootstrap: ['127.0.0.1'], resolvers: ['127.0.0.1'], ipv6: false }, sockets: [], dependencies: [], observation: null }
   assert.equal(D.preparation(preparation).observation,null)
   assert.throws(() => D.preparation({ ...preparation, dependencies: new Array(202).fill(id('node')) }))
   assert.equal(D.egress({ pin, name: 'Default', node_id: id('node'), verification: 'not_checked', target: { node_id: id('node'), type: 'node_default', interface: '', host: '', dial_ip: '', port: 0, authenticated: false } }).target.port,0)
   const sub = { id: id('subscription'), name: 'Sub', revision: 1, updated_at: now, expires_at: now, revoked_at: null, profile: pin, entries: [], sync: 'pending', preferences: { mode: 'tun', ipv6: false, business_udp: false, all_routes_group: true, group_by_exit: false, selections: [], dns: { bootstrap: [], proxy_servers: [], business: [] } }, desired_revision: 1, confirmed_revision: null, operations: [] }
   assert.equal(D.subscription({ ...sub, token: 'hidden' }).token,undefined); assert.equal(D.subscription(sub).confirmed_revision,null)
+  const entry = { id: id('entry'), identity_id: id('identity'), generation: 1, route: pin, name: 'Pinned', expires_at: now, revoked_at: null, sync: 'confirmed', cleanup: 'none', protocol: 'tuic', business_udp: true }
+  assert.equal(D.subscription({ ...sub, entries: [entry] }).entries[0].business_udp, true)
+  assert.throws(() => D.subscription({ ...sub, entries: [{ ...entry, business_udp: 'true' }] }))
   assert.throws(() => D.subscription({ ...sub, operations: new Array(1025).fill({}) }))
   assert.equal(D.downloadLink('https://download.example.invalid')({ download_url: 'https://download.example.invalid/subscriptions/v1/config/'+'a'.repeat(43) }).download_url.startsWith('https:'),true)
   for (const link of ['https://evil.invalid/subscriptions/v1/config/'+'a'.repeat(43),'http://download.example.invalid/subscriptions/v1/config/'+'a'.repeat(43),'https://download.example.invalid/subscriptions/v1/provider/'+'a'.repeat(43)]) assert.throws(() => D.downloadLink('https://download.example.invalid')({ download_url: link }))

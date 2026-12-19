@@ -200,18 +200,19 @@ type ManagementView struct {
 	Sync      string            `json:"sync"`
 }
 type ManagementEntry struct {
-	ID         domain.ID       `json:"id"`
-	IdentityID domain.ID       `json:"identity_id"`
-	Generation domain.Revision `json:"generation"`
-	Route      control.Pin     `json:"route"`
-	Name       string          `json:"name"`
-	Host       string          `json:"host,omitempty"`
-	Port       uint16          `json:"port,omitempty"`
-	Protocol   domain.Protocol `json:"protocol,omitempty"`
-	ExpiresAt  time.Time       `json:"expires_at"`
-	RevokedAt  *time.Time      `json:"revoked_at"`
-	Sync       string          `json:"sync"`
-	Cleanup    string          `json:"cleanup"`
+	ID          domain.ID       `json:"id"`
+	IdentityID  domain.ID       `json:"identity_id"`
+	Generation  domain.Revision `json:"generation"`
+	Route       control.Pin     `json:"route"`
+	BusinessUDP bool            `json:"business_udp"`
+	Name        string          `json:"name"`
+	Host        string          `json:"host,omitempty"`
+	Port        uint16          `json:"port,omitempty"`
+	Protocol    domain.Protocol `json:"protocol,omitempty"`
+	ExpiresAt   time.Time       `json:"expires_at"`
+	RevokedAt   *time.Time      `json:"revoked_at"`
+	Sync        string          `json:"sync"`
+	Cleanup     string          `json:"cleanup"`
 }
 
 func copyTime(v *time.Time) *time.Time {
@@ -227,7 +228,7 @@ func ProjectManagement(v stage3.SubscriptionView) ManagementView {
 		Profile: v.Profile, Sync: v.Sync, Entries: make([]ManagementEntry, 0, len(v.Entries))}
 	for _, e := range v.Entries {
 		out.Entries = append(out.Entries, ManagementEntry{ID: e.ID, IdentityID: e.IdentityID, Generation: e.Generation,
-			Route: e.Route.Pin, Name: e.Name, Host: e.Endpoint.Host, Port: e.Endpoint.Port, Protocol: e.Endpoint.Protocol,
+			Route: e.Route.Pin, BusinessUDP: e.Route.Tail.BusinessUDP, Name: e.Name, Host: e.Endpoint.Host, Port: e.Endpoint.Port, Protocol: e.Endpoint.Protocol,
 			ExpiresAt: e.ExpiresAt, RevokedAt: copyTime(e.RevokedAt), Sync: e.Sync, Cleanup: e.Cleanup})
 	}
 	return out

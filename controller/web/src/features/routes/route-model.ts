@@ -4,7 +4,7 @@ import type { Draft, Route, RouteRevision, Workspace } from '../../domain'
 export type Snapshot = DeepReadonly<Workspace>
 export type RouteSnapshot = DeepReadonly<Route>
 export type RevisionSnapshot = DeepReadonly<RouteRevision>
-export const protocols = ['ss2022', 'trojan', 'vless', 'hysteria2'] as const
+export const protocols = ['ss2022', 'trojan', 'vless', 'hysteria2', 'tuic', 'anytls'] as const
 export const states = ['draft', 'validating', 'applying', 'verifying', 'published', 'failed', 'rolling_back', 'rolled_back', 'rollback_pending', 'rollback_failed', 'withdrawn'] as const
 export const udpStates = ['not_checked', 'not_supported', 'incomplete'] as const
 export function clone<T>(value: DeepReadonly<T>): T { return JSON.parse(JSON.stringify(value)) }

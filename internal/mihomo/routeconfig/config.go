@@ -19,11 +19,8 @@ func nextProxy(name string, h control.HopSpec, c control.PrivateCredential, udp 
 	case core.SS2022:
 		out.Type = "ss"
 		out.Cipher = p.Cipher
-	case core.Trojan:
-		out.Type = "trojan"
-		out.SNI = p.ServerName
-	case core.Hysteria2:
-		out.Type = "hysteria2"
+	case core.Trojan, core.Hysteria2, core.TUIC, core.AnyTLS:
+		out.Type = string(p.Protocol)
 		out.SNI = p.ServerName
 	case core.VLESS:
 		out.Type = "vless"

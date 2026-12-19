@@ -53,5 +53,7 @@ export function protocolDefaults(mode: NodeForm['mode'], port: number): Protocol
     { protocol: 'trojan', enabled: true, preferredPort: port, autoPort: true, listenAddress: '0.0.0.0', transport: 'tcp' },
     { protocol: 'vless', enabled: true, preferredPort: port, autoPort: true, listenAddress: '0.0.0.0', transport: 'tcp', flow: 'xtls-rprx-vision' },
     { protocol: 'hysteria2', enabled: true, preferredPort: port, autoPort: true, listenAddress: '0.0.0.0', transport: 'udp' },
+    { protocol: 'tuic', enabled: true, preferredPort: port, autoPort: true, listenAddress: '0.0.0.0', transport: 'udp' },
+    { protocol: 'anytls', enabled: true, preferredPort: port, autoPort: true, listenAddress: '0.0.0.0', transport: 'tcp' },
   ]
 }

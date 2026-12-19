@@ -2,8 +2,10 @@ package clientconfig
 
 import (
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +17,7 @@ import (
 	"time"
 
 	"github.com/nicccce/meshstrata/controller/internal/stage3"
+	"github.com/nicccce/meshstrata/internal/domain"
 )
 
 func loopbackPort(t *testing.T) int {
@@ -25,6 +28,87 @@ func loopbackPort(t *testing.T) int {
 	}
 	defer l.Close()
 	return l.Addr().(*net.TCPAddr).Port
+}
+
+// Use two independent SOCKS associations so a cached UDP flow cannot mask a
+// rule change. Both destinations point to real local UDP sockets.
+func TestPinnedMihomoUDPOptOut(t *testing.T) {
+	if os.Getenv("B07_MIHOMO_LOOPBACK") != "1" {
+		t.Skip("requires local sockets")
+	}
+	binaryPath := pinnedMihomo(t)
+	listen := func() net.PacketConn {
+		c, err := net.ListenPacket("udp4", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { c.Close() })
+		return c
+	}
+	direct, blocked := listen(), listen()
+	in, _, _ := input(t)
+	in.Snapshot.Entries, in.Secrets = in.Snapshot.Entries[1:2], in.Secrets[1:2]
+	e := &in.Snapshot.Entries[0]
+	e.Route.Tail.BusinessUDP, e.Route.Verification = true, domain.Verified
+	repinRoute(t, e)
+	in.Snapshot.Preferences.Mode = "system_proxy"
+	in.Snapshot.Preferences.GroupByExit = false
+	in.Snapshot.Preferences.DNS.Direct = []string{"https://1.1.1.1/dns-query"}
+	profile(t, &in, fmt.Sprintf("DST-PORT,%d,PROXY\nMATCH,DIRECT", blocked.LocalAddr().(*net.UDPAddr).Port))
+	b, _ := NewBuilder(stage3.ClientOptions{})
+	out, err := b.BuildFull(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := decoded(t, out)
+	port := loopbackPort(t)
+	cfg["mixed-port"], cfg["hosts"] = port, fields{e.Endpoint.Host: "127.0.0.1"}
+	runMihomo(t, binaryPath, cfg, port)
+	const message = "meshstrata local UDP routing check"
+	for _, dst := range []net.PacketConn{direct, blocked} {
+		conn, err := net.DialTimeout("tcp4", fmt.Sprintf("127.0.0.1:%d", port), time.Second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.Close()
+		conn.SetDeadline(time.Now().Add(time.Second))
+		var reply [10]byte
+		if _, err = conn.Write([]byte{5, 1, 0}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = io.ReadFull(conn, reply[:2]); err != nil || reply[0] != 5 || reply[1] != 0 {
+			t.Fatal("SOCKS greeting failed", err)
+		}
+		if _, err = conn.Write([]byte{5, 3, 0, 1, 0, 0, 0, 0, 0, 0}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = io.ReadFull(conn, reply[:]); err != nil || reply[1] != 0 || reply[3] != 1 {
+			t.Fatal("UDP association failed", err)
+		}
+		relay := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: int(binary.BigEndian.Uint16(reply[8:]))}
+		packet := binary.BigEndian.AppendUint16([]byte{0, 0, 0, 1, 127, 0, 0, 1}, uint16(dst.LocalAddr().(*net.UDPAddr).Port))
+		// The TCP readiness check can finish before the UDP listener starts.
+		// Reuse the same association and require every blocked attempt to time out.
+		client := listen()
+		for attempt := 0; attempt < 5; attempt++ {
+			if _, err := client.WriteTo(append(packet, message...), relay); err != nil {
+				t.Fatal(err)
+			}
+			dst.SetReadDeadline(time.Now().Add(250 * time.Millisecond))
+			var payload [64]byte
+			n, _, err := dst.ReadFrom(payload[:])
+			if os.IsTimeout(err) && (dst == blocked || attempt < 4) {
+				continue
+			}
+			if dst == blocked {
+				t.Fatal("proxy UDP fell through to direct", err)
+			}
+			if err != nil || string(payload[:n]) != message {
+				t.Fatal("direct UDP failed", err)
+			}
+			break
+		}
+	}
 }
 
 func runMihomo(t *testing.T, binary string, cfg fields, port int) {

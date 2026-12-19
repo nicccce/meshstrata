@@ -12866,6 +12866,10 @@
           "business_udp": {
             "type": "boolean"
           },
+          "published_business_udp": {
+            "type": "boolean",
+            "description": "Business UDP setting of the published revision, omitted when there is no published revision."
+          },
           "published": {
             "anyOf": [
               {
@@ -13184,6 +13188,10 @@
       "BusinessEntry": {
         "type": "object",
         "properties": {
+          "business_udp": {
+            "type": "boolean",
+            "description": "Business UDP setting of this entry's pinned route revision."
+          },
           "id": {
             "$ref": "#/components/schemas/ID"
           },
@@ -13802,7 +13810,9 @@
               "ss2022",
               "trojan",
               "vless",
-              "hysteria2"
+              "hysteria2",
+              "tuic",
+              "anytls"
             ]
           },
           "pin": {
@@ -13951,7 +13961,9 @@
               "ss2022",
               "trojan",
               "vless",
-              "hysteria2"
+              "hysteria2",
+              "tuic",
+              "anytls"
             ]
           },
           "business_udp": {

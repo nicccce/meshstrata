@@ -219,6 +219,14 @@ Agent 每个 UTC 分钟向现有节点 mTLS 接口 `POST /control/v1/usage/histo
 
 分钟明细保留约 48 小时，清理前在同一事务汇总进月度账本。创建以来累计按对象 ID 汇总所有已保存的样本，本月和累计行可提供该范围的最早有效记录 `recorded_since`。以前已清理及采集开始前的用量无法回填，创建以来有数据时以 `partial` 表达覆盖不确定。月初第一分钟或累计尚无样本时，响应的 `started_at` 可以等于 `ended_at`。`received_bytes` 和 `transmitted_bytes` 在网卡维度表示收发，在订阅及线路维度表示下载和上传。`sample_count` 统计有效的节点分钟读数。业务短连接可能漏计，数据用于用量比较。
 
+## V2 协议与业务 UDP（迁移 019）
+
+节点准备、线路、入口及 V2 控制面接受 `tuic`（v5）和 `anytls`。TUIC 需要 UUID 和独立密码，外层为 UDP。AnyTLS 使用密码，外层为 TCP。两者的证书引用只指向节点本地材料。
+
+线路的 `business_udp` 属于草稿，读取线路时可选的 `published_business_udp` 对应 `published` 所指版本。订阅入口的 `business_udp` 对应入口实际引用的线路版本。它们均表达配置意图。业务 UDP 默认为关闭，打开 `preferences.business_udp` 需要 `mode=tun` 且所有选中线路版本均启用。单独的 provider 不携带分流规则。
+
+当前库存中的 `not_checked` 可在已准备的端口上发起实测。HTTP 出口不接受业务 UDP。启用 UDP 的入口只在本次发布的所有节点均应用、验证成功且无回滚或异常时确认；缺失、重复、错配的节点结果不会解锁下载。客户端偏好关闭时，不改变已发布的服务端入口权限。详见[协议与 UDP 转发](../../documents/deployment/PROTOCOLS-UDP.md)。
+
 ## B16 Settings → Logs 与限时 debug
 
 `GET/PUT /api/v1/settings/logs` 查看/保存全局基础策略；`POST/DELETE /api/v1/settings/logs/debug` 显式启停1–3600秒的 debug。所有写使用管理员会话、可信Origin/CSRF、严格JSON且无查询串。PUT带 expected_revision、idempotency_key、policy；debug启动改为duration_seconds，停止仅CAS/幂等键。基础策略含level(error/warn/info)、file_bytes、files、total_bytes、retention_seconds，范围沿既有Writer上限见OpenAPI。复用现有settings日志列和revision，新增015迁移仅记录显式激活、debug绝对截止及最多1024项幂等回执。冲突409，不以保存期望冒充所有Agent确认。

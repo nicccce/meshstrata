@@ -421,35 +421,9 @@ func (s *Service) DownloadProvider(ctx context.Context, token string) (stage3.Pr
 }
 
 func (s *Service) sealProxy(ctx context.Context, ref domain.ID, endpoint control.ProxyEndpoint) (secretstore.Sealed, error) {
-	var key [32]byte
-	defer clear(key[:])
-	n := len(key)
-	if endpoint.Protocol == domain.VLESS || endpoint.Cipher == "2022-blake3-aes-128-gcm" {
-		n = 16
-	}
-	if err := s.randomBytes(key[:n]); err != nil {
+	secret, err := stage3.GenerateProxySecret(endpoint, s.randomBytes)
+	if err != nil {
 		return secretstore.Sealed{}, err
-	}
-	secret := stage3.ProxySecret{}
-	switch endpoint.Protocol {
-	case domain.VLESS:
-		key[6] = key[6]&0x0f | 0x40
-		key[8] = key[8]&0x3f | 0x80
-		b := make([]byte, 36)
-		hex.Encode(b[0:8], key[:4])
-		hex.Encode(b[9:13], key[4:6])
-		hex.Encode(b[14:18], key[6:8])
-		hex.Encode(b[19:23], key[8:10])
-		hex.Encode(b[24:36], key[10:16])
-		b[8], b[13], b[18], b[23] = '-', '-', '-', '-'
-		secret.UUID = string(b)
-		clear(b)
-	case domain.SS2022:
-		secret.Password = base64.StdEncoding.EncodeToString(key[:n])
-	case domain.Trojan, domain.Hysteria2:
-		secret.Password = base64.RawURLEncoding.EncodeToString(key[:n])
-	default:
-		return secretstore.Sealed{}, problem(unavailable)
 	}
 	raw, err := json.Marshal(secret)
 	defer clear(raw)

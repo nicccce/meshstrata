@@ -11,6 +11,7 @@ import LiveFeedback from './LiveFeedback.vue'
 import LiveTask from './LiveTask.vue'
 import PageHeader from '../../components/PageHeader.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
+import TrafficBadge from '../../components/TrafficBadge.vue'
 import Icon from '../../components/Icon.vue'
 
 const route = useRoute(), { t } = useI18n(), a = useB10Action(), mutation = useB10Mutation<ArchiveWire>(a)
@@ -95,8 +96,14 @@ const locked = computed(() => a.busy.value || mutation.unknown.value || !!archiv
             <p class="muted">{{ label('fixedPath') }}</p>
           </div>
           <div class="status-pills">
-            <StatusBadge status="draft" :label="`${label('draft')} · r${detail.pin.revision}`" />
-            <StatusBadge :status="detail.published ? 'published' : 'draft'" :label="detail.published ? `${label('published')} · r${detail.published.revision}` : label('unpublished')" />
+            <span class="revision-state">
+              <StatusBadge status="draft" :label="`${label('draft')} · r${detail.pin.revision}`" />
+              <TrafficBadge :udp="detail.business_udp" />
+            </span>
+            <span class="revision-state">
+              <StatusBadge :status="detail.published ? 'published' : 'draft'" :label="detail.published ? `${label('published')} · r${detail.published.revision}` : label('unpublished')" />
+              <TrafficBadge v-if="detail.published" :udp="detail.published_business_udp" />
+            </span>
           </div>
         </div>
 
@@ -107,7 +114,8 @@ const locked = computed(() => a.busy.value || mutation.unknown.value || !!archiv
               <h3>{{ t('features.routes.live.hop', { index: index + 1 }) }} · {{ hop.node_id }}</h3>
               <RouterLink :to="{ name: 'node-detail', params: { nodeId: hop.node_id } }">{{ t('features.node-detail.NodeDetailPage.title') }} →</RouterLink>
             </div>
-            <p>{{ hop.endpoint.protocol === 'vless' ? 'VLESS + REALITY (XTLS Vision)' : hop.endpoint.protocol.toUpperCase() }} · {{ hop.endpoint.host }}:{{ hop.endpoint.port }} (IP: {{ hop.dial_ip }})</p>
+            <p>{{ t('features.routes.protocols.' + hop.endpoint.protocol) }} · {{ hop.endpoint.host }} · {{ hop.endpoint.port || label('autoPort') }} (IP {{ hop.dial_ip }})</p>
+            <p v-if="hop.endpoint.protocol !== 'vless' && hop.endpoint.server_name" class="muted">{{ label('tlsName') }} · {{ hop.endpoint.server_name }}</p>
             <p v-if="hop.endpoint.protocol === 'vless'" class="muted">SNI: {{ hop.endpoint.server_name }} · Short ID: {{ hop.endpoint.short_id }}</p>
           </article>
         </div>
@@ -126,7 +134,7 @@ const locked = computed(() => a.busy.value || mutation.unknown.value || !!archiv
 
       <section class="panel">
         <h2>{{ label('egress') }}</h2>
-        <p class="muted">{{ label('nodeDefault') }}: {{ label(String(detail.egress_is_default)) }} · UDP: {{ label(String(detail.business_udp)) }}</p>
+        <p class="muted">{{ label('nodeDefault') }} · {{ label(String(detail.egress_is_default)) }}</p>
         <div class="actions">
           <button type="button" :disabled="locked" @click="loadPolicy">{{ label('loadPolicy') }}</button>
         </div>
@@ -200,6 +208,7 @@ const locked = computed(() => a.busy.value || mutation.unknown.value || !!archiv
 .summary-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .summary-head h2 { margin: 0 0 4px; }
 .status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.revision-state { display: inline-flex; align-items: center; gap: 5px; }
 .hop-flow { display: grid; gap: 12px; margin-top: 14px; }
 .hop-card { padding: 14px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
 .hop-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }

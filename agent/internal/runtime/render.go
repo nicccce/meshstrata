@@ -155,9 +155,10 @@ func (r *Runtime) checkedRender(ctx context.Context, s *control.Snapshot) (rende
 			return rendered{}, checkpoint.ErrCorrupt
 		}
 		e := entry(src)
+		tcp, udp := e.Protocol.OuterSockets(e.BusinessUDP)
 		expected = append(expected, core.Expected{NodeID: e.NodeID, ListenerID: e.ListenerID, Protocol: e.Protocol,
-			Address: e.Address, Port: e.Port, TCP: e.Protocol != core.Hysteria2,
-			UDP: e.Protocol == core.Hysteria2 || (e.Protocol == core.SS2022 && e.BusinessUDP), BusinessUDP: e.BusinessUDP})
+			Address: e.Address, Port: e.Port, TCP: tcp,
+			UDP: udp, BusinessUDP: e.BusinessUDP})
 		b.Listeners = append(b.Listeners, src)
 	}
 	return rendered{Candidate: mihomo.Candidate{Path: filepath.Join(r.o.ConfigDir, name), Digest: s.EffectiveDigest, Expected: expected}, bundle: b}, nil

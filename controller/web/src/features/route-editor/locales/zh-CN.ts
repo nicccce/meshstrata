@@ -29,7 +29,7 @@ export default {
   allowUdpTransport: '允许 UDP 传输（如 Hysteria 2）',
   allowUdpHint: '允许外层采用 QUIC/UDP 传输协议。',
   requireUdpRelay: '需要支持 UDP 转发',
-  requireUdpHint: '仅匹配已验证支持 UDP 转发的节点与出口。',
+  requireUdpHint: '可选择待验证的直连节点，在演示发布时模拟全路径 UDP 校验。',
   reverseFixed: '固定反向路径',
   reverseNotice: '经由本地中转节点 {relay} 加密转发至远端出口（仅支持 TCP）。',
   relaySettings: '检查 Relay 设置',

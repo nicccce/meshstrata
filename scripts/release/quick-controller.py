@@ -124,12 +124,15 @@ def configure_setup(config, options):
     if len(probes) > 8:
         raise ValueError("At most eight probe addresses are supported. Free one slot before enabling defaults.")
     secure["setup_listen_address"] = f"{control.hostname}:{service}"
+    if getattr(options, "udp_probe", False):
+        secure["enable_udp_probe"] = True
     secure["egress_probes"] = probes
 
 
 def describe_setup(secure):
     if secure.get("setup_listen_address"):
-        print(f"Built-in node checks use {secure['egress_probes'][0]}. Allow TCP access from your nodes only.")
+        protocols = "TCP and UDP" if secure.get("enable_udp_probe") else "TCP"
+        print(f"Built-in node checks use {secure['egress_probes'][0]}. Allow {protocols} access from your nodes only.")
 
 
 def checked_private(path, mode, kind):
@@ -491,6 +494,7 @@ def main():
     for subcommand in (setup, init, upgrade):
         subcommand.add_argument("--setup-ip", type=setup_ipv4, help="Controller IPv4 reachable by nodes (default: resolve the control hostname)")
         subcommand.add_argument("--setup-port", type=port, help="built-in node check TCP port (default 8445)")
+        subcommand.add_argument("--udp-probe", action="store_true", help="also answer UDP forwarding probes on the built-in check port")
     for subcommand in (setup, init):
         subcommand.add_argument("--canary", type=canary_endpoint, help="use an external TCP echo IP:port instead of built-in checks")
     for subcommand in (init, retry):
@@ -508,8 +512,8 @@ def main():
     options = parser.parse_args(["setup"] if not arguments and sys.stdin.isatty() else arguments)
 
     os.umask(0o077)
-    if options.action in {"setup", "init"} and options.canary and (options.setup_ip or options.setup_port):
-        parser.error("Choose either an external --canary or built-in --setup-ip / --setup-port.")
+    if options.action in {"setup", "init"} and options.canary and (options.setup_ip or options.setup_port or options.udp_probe):
+        parser.error("Choose either an external --canary or built-in --setup-ip / --setup-port / --udp-probe.")
     if options.action == "setup":
         credentials = wizard(options)
     elif options.action == "init" and options.mode == "nginx":

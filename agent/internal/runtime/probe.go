@@ -36,7 +36,7 @@ import (
 var errProbe = errors.New("AGENT_AUTHENTICATED_PROBE_UNAVAILABLE")
 
 type ProbeOptions struct {
-	V2Canaries []netip.AddrPort // independent locally approved numeric TCP echo targets
+	V2Canaries []netip.AddrPort // locally approved TCP and (on opt-in routes) UDP probe targets
 	Binary     string
 	Dir        string
 	Materials  control.MaterialResolver
@@ -117,9 +117,6 @@ func (p *forwardProbe) Forward(ctx context.Context, e core.Expected, network str
 	var closeTarget func()
 	var err error
 	if len(p.canaries) > 0 {
-		if network != "tcp" {
-			return check(mihomo.Unverified)
-		}
 		target = p.canaries[0].String()
 		closeTarget = func() {}
 	} else {
@@ -258,7 +255,10 @@ func (p *Probes) proxy(ctx context.Context, l control.BundleListener, wrong bool
 	switch core.Protocol(l.Protocol) {
 	case core.SS2022:
 		out["type"], out["cipher"], out["password"] = "ss", l.Cipher, password
-	case core.Trojan, core.Hysteria2:
+	case core.Trojan, core.Hysteria2, core.AnyTLS, core.TUIC:
+		if core.Protocol(l.Protocol) == core.TUIC {
+			out["uuid"] = l.Credential.UUID
+		}
 		if l.Certificate == nil {
 			return nil, errProbe
 		}
@@ -525,13 +525,13 @@ func (p *Probes) observe(ctx context.Context, l control.BundleListener, target, 
 	if p.random(payload[:]) != nil {
 		return unknown
 	}
+	copy(payload[:], control.SetupProbePrefix)
 	switch network {
 	case "udp":
 		if probeUDP(ctx, conn, target, payload[:]) {
 			return forwarded
 		}
 	case "tcp":
-		copy(payload[:], control.SetupProbePrefix)
 		rep, _, err := socksRequest(conn, 1, target)
 		succeeded := err == nil && rep == 0
 		if succeeded {

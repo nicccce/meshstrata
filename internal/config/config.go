@@ -55,6 +55,7 @@ type ControllerSecure struct {
 	BootstrapLoopback    bool              `json:"bootstrap_loopback,omitempty"`
 	ControlListenAddress string            `json:"control_listen_address"`
 	SetupListenAddress   string            `json:"setup_listen_address,omitempty"`
+	EnableUDPProbe       bool              `json:"enable_udp_probe,omitempty"`
 	ControllerURL        string            `json:"controller_url"`
 	ServerNames          []string          `json:"server_names"`
 }
@@ -170,6 +171,9 @@ func LoadController(path string) (Controller, error) {
 		_, controlPort, err := net.SplitHostPort(s.ControlListenAddress)
 		if err != nil {
 			return cfg, errors.New("invalid control_listen_address")
+		}
+		if s.EnableUDPProbe && s.SetupListenAddress == "" {
+			return cfg, errors.New("enable_udp_probe requires the built-in setup listener")
 		}
 		if s.SetupListenAddress != "" {
 			addr, err := netip.ParseAddrPort(s.SetupListenAddress)

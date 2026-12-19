@@ -26,6 +26,7 @@ import { useB10Action, useB10Mutation } from '../routes/live'
 import LiveFeedback from '../routes/LiveFeedback.vue'
 import LiveNodeMetadata from './LiveNodeMetadata.vue'
 import LiveNodeResources from './LiveNodeResources.vue'
+import LiveNodeProtocols from './LiveNodeProtocols.vue'
 import NodeRemoval from '../node-detail/NodeRemoval.vue'
 
 const route = useRoute(), router = useRouter(), { t, locale } = useI18n(), a = useB10Action()
@@ -794,6 +795,7 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
     </div>
 
     <template v-if="nodeId">
+      <LiveNodeProtocols v-if="node?.mode === 'direct' && a.context.capabilities.preparation" :key="nodeId" :node-id="nodeId" />
       <LiveNodeResources :key="nodeId + '-resources'" :node-id="nodeId" />
       <LiveNodeMetadata :key="nodeId" :node-id="nodeId" :sync-version="metadataSync" />
       <NodeRemoval v-if="node" :node="node" :disabled="locked" />

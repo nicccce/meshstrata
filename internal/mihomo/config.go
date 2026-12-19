@@ -33,9 +33,11 @@ const (
 	Trojan    Protocol = "trojan"
 	VLESS     Protocol = "vless"
 	Hysteria2 Protocol = "hysteria2"
+	TUIC      Protocol = "tuic"
+	AnyTLS    Protocol = "anytls"
 )
 
-// Entry is one identity on one listener. Sharing remains disabled for all four
+// Entry is one identity on one listener. Sharing remains disabled for all
 // protocols until independent revocation AND established session isolation pass.
 // Credentials are private inputs: never serialize Entry into public DTOs/logs.
 type Entry struct {
@@ -90,13 +92,31 @@ type Listener struct {
 	Cipher      string            `json:"cipher,omitempty"`
 	Password    string            `json:"password,omitempty"`
 	Users       []User            `json:"users,omitempty"`
-	HyUsers     map[string]string `json:"-"`
+	MappedUsers map[string]string `json:"-"`
 	Certificate string            `json:"certificate,omitempty"`
 	PrivateKey  string            `json:"private-key,omitempty"`
 	Reality     *Reality          `json:"reality-config,omitempty"`
 }
 
-// Hy2 uses a mapping for users. Shadowsocks must explicitly disable UDP:
+func (l Listener) mappedUsers() bool {
+	return l.Type == "hysteria2" || l.Type == "tuic" || l.Type == "anytls"
+}
+
+// QUIC uses UDP even when the route only permits TCP payloads.
+func (p Protocol) OuterSockets(businessUDP bool) (tcp, udp bool) {
+	quic := p == Hysteria2 || p == TUIC
+	return !quic, quic || p == SS2022 && businessUDP
+}
+
+func ValidUUID(id string) bool {
+	if len(id) != 36 || id[8] != '-' || id[13] != '-' || id[18] != '-' || id[23] != '-' {
+		return false
+	}
+	b, err := hex.DecodeString(strings.ReplaceAll(id, "-", ""))
+	return err == nil && len(b) == 16
+}
+
+// Hy2, TUIC and AnyTLS use maps for users. Shadowsocks must explicitly disable UDP:
 // the pinned kernel defaults to UDP enabled when the field is omitted.
 func (l Listener) MarshalJSON() ([]byte, error) {
 	type plain Listener
@@ -104,13 +124,13 @@ func (l Listener) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if l.Type != "hysteria2" && l.Type != "shadowsocks" {
+	if !l.mappedUsers() && l.Type != "shadowsocks" {
 		return b, nil
 	}
 	var m map[string]any
 	_ = json.Unmarshal(b, &m)
-	if l.Type == "hysteria2" {
-		m["users"] = l.HyUsers
+	if l.mappedUsers() {
+		m["users"] = l.MappedUsers
 	} else {
 		m["udp"] = l.UDP
 	}
@@ -131,8 +151,8 @@ func (l *Listener) UnmarshalJSON(b []byte) error {
 		return ErrInvalid
 	}
 	if len(users) > 0 {
-		if l.Type == "hysteria2" {
-			if json.Unmarshal(users, &l.HyUsers) != nil {
+		if l.mappedUsers() {
+			if json.Unmarshal(users, &l.MappedUsers) != nil {
 				return ErrInvalid
 			}
 		} else {
@@ -190,7 +210,8 @@ func Generate(entries []Entry, dns DNS, socket string, rules []string) (Config, 
 			return Config{}, nil, err
 		}
 		c.Listeners = append(c.Listeners, l)
-		exp = append(exp, Expected{e.NodeID, e.ListenerID, e.Protocol, e.Address, e.Port, e.Protocol != Hysteria2, e.Protocol == Hysteria2 || (e.Protocol == SS2022 && e.BusinessUDP), e.BusinessUDP})
+		tcp, udp := e.Protocol.OuterSockets(e.BusinessUDP)
+		exp = append(exp, Expected{e.NodeID, e.ListenerID, e.Protocol, e.Address, e.Port, tcp, udp, e.BusinessUDP})
 	}
 	return c, exp, nil
 }
@@ -235,9 +256,7 @@ func BuildListener(e Entry) (Listener, error) {
 		l.Certificate = e.Certificate
 		l.PrivateKey = e.PrivateKey
 	case VLESS:
-		uuid := strings.ReplaceAll(e.UUID, "-", "")
-		b, err := hex.DecodeString(uuid)
-		if err != nil || len(b) != 16 || len(e.UUID) != 36 || e.UUID[8] != '-' || e.UUID[13] != '-' || e.UUID[18] != '-' || e.UUID[23] != '-' {
+		if !ValidUUID(e.UUID) {
 			return l, invalid("/entries/uuid")
 		}
 		k, err := base64.RawURLEncoding.DecodeString(e.RealityPrivateKey)
@@ -266,12 +285,19 @@ func BuildListener(e Entry) (Listener, error) {
 		l.Type = "vless"
 		l.Users = []User{{Username: e.IdentityID, UUID: e.UUID, Flow: "xtls-rprx-vision"}}
 		l.Reality = &Reality{Destination: e.RealityDestination, PrivateKey: e.RealityPrivateKey, ShortIDs: e.ShortIDs, ServerNames: e.ServerNames}
-	case Hysteria2:
+	case Hysteria2, TUIC, AnyTLS:
 		if len(e.Password) < 16 || e.Certificate == "" || e.PrivateKey == "" {
 			return l, invalid("/entries/tls")
 		}
-		l.Type = "hysteria2"
-		l.HyUsers = map[string]string{e.IdentityID: e.Password}
+		l.Type = string(e.Protocol)
+		key := e.IdentityID
+		if e.Protocol == TUIC {
+			if !ValidUUID(e.UUID) || e.Password == e.UUID {
+				return l, invalid("/entries/uuid")
+			}
+			key = e.UUID
+		}
+		l.MappedUsers = map[string]string{key: e.Password}
 		l.Certificate = e.Certificate
 		l.PrivateKey = e.PrivateKey
 	default:

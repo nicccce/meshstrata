@@ -338,15 +338,20 @@ func TestPinnedMihomoOfflineSyntax(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkOfflineSyntax(t, binary, out)
+}
+
+func checkOfflineSyntax(t *testing.T, binary string, out []byte) {
+	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
-	if err = os.WriteFile(path, out, 0600); err != nil {
+	if err := os.WriteFile(path, out, 0600); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	// -t parses, without bringing up listeners, TUN or outbound connections.
-	if err = exec.CommandContext(ctx, binary, "-t", "-d", dir, "-f", path).Run(); err != nil {
+	if err := exec.CommandContext(ctx, binary, "-t", "-d", dir, "-f", path).Run(); err != nil {
 		t.Fatalf("locked kernel did not accept generated config: %v", err)
 	}
 }

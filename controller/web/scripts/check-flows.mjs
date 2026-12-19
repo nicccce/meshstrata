@@ -32,6 +32,19 @@ try {
   draft.profileId = 'work'
   const plan = buildPlan(ws, draft, sub.id)
   assert.deepEqual(plan.errors, [])
+  const udpDraft = structuredClone(draft)
+  udpDraft.data.subscription.client = { mode: 'tun', allowBusinessUdp: true, ipv6: false }
+  const udpWS = structuredClone(ws)
+  const hasUDPError = () => buildPlan(udpWS, udpDraft, sub.id).errors.some(e => e.key === 'udpUnverified')
+  assert.ok(hasUDPError(), 'TCP-only revisions cannot enable application UDP')
+  for (const r of udpWS.routes.filter(r => draft.routeIds.includes(r.id))) {
+    r.published.requireUdpRelay = true
+    r.published.validated = true
+    r.verification = 'verified'
+  }
+  assert.ok(!hasUDPError(), 'verified demo revisions support TUN UDP')
+  udpDraft.data.subscription.client.mode = 'system_proxy'
+  assert.ok(hasUDPError(), 'system proxy does not cover application UDP')
   assert.equal(new Set(plan.entries.map(p => p.listener.id)).size, plan.entries.length)
   assert.ok(plan.rules.indexOf('RULE-SET,WorkDomains,All-Proxies') < plan.rules.length - 1)
   assert.equal(plan.rules.at(-1), 'MATCH,All-Proxies')

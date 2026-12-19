@@ -18,7 +18,7 @@ function flatten(value, prefix = '', result = {}) {
 }
 const modules = ['common', ...(await readdir(resolve(src, 'features'))).filter(name => !name.includes('.'))]
 const messages = { en: {}, 'zh-CN': {} }
-const identicalAllowed = new Set(['Meshstrata', 'English', 'REJECT', 'Shadowsocks 2022', 'Trojan + TLS', 'VLESS + REALITY / Vision', 'VLESS + REALITY/Vision', 'Hysteria 2', 'TCP', 'UDP / QUIC', 'TCP + UDP', 'REALITY short ID', 'Relay', 'Agent / Mihomo', 'Agent demo-agent / Mihomo demo-pinned', '{value} B', 'CPU', '{value}%', '{value}/s', '{value} ms', 'DNS-01', 'TUN + fake-IP', 'responseStart − requestStart'])
+const identicalAllowed = new Set(['Meshstrata', 'English', 'REJECT', 'Shadowsocks 2022', 'Trojan + TLS', 'VLESS + REALITY / Vision', 'VLESS + REALITY/Vision', 'Hysteria 2', 'TUIC v5', 'AnyTLS', 'TCP', 'UDP / QUIC', 'TCP + UDP', 'REALITY short ID', 'Relay', 'Agent / Mihomo', 'Agent demo-agent / Mihomo demo-pinned', '{value} B', 'CPU', '{value}%', '{value}/s', '{value} ms', 'DNS-01', 'TUN + fake-IP', 'responseStart − requestStart'])
 let count = 0
 for (const name of modules) {
   const directory = name === 'common' ? resolve(src, 'locales') : resolve(src, 'features', name, 'locales')
@@ -63,7 +63,7 @@ requireKeys('features.settings.errors', ['listenerConflict','required','port','r
 let staticCalls = 0, dynamicCalls = 0
 async function scan(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const file = resolve(directory, entry.name)
+    const file = resolve(directory, entry.name).replaceAll('\\', '/')
     if (entry.isDirectory()) { if (entry.name !== 'locales') await scan(file); continue }
     if (!/\.(vue|ts)$/.test(file)) continue
     const source = await readFile(file, 'utf8')

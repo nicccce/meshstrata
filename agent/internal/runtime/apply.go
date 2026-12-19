@@ -232,12 +232,13 @@ func (r *Runtime) verifyActive(ctx context.Context, next rendered, pid int) erro
 				return ErrVerification
 			}
 			sockets := make([]control.SocketV2, 0, len(next.v2.Listeners))
+			probeUDP := false
 			for _, listener := range next.v2.Listeners {
 				sockets = append(sockets, listener.Socket)
+				probeUDP = probeUDP || listener.Tail.BusinessUDP
 			}
 			for _, canary := range observation.Probes {
-				target := control.EgressTarget{NodeID: r.o.NodeID, Type: "http", Host: canary.Addr().String(), DialIP: canary.Addr().String(), Port: canary.Port()}
-				if control.CheckEgressTargetLoops(target, inventory, sockets) != nil {
+				if control.CheckProbeLoops(r.o.NodeID, canary, inventory, sockets, probeUDP) != nil {
 					return ErrVerification
 				}
 			}
@@ -346,6 +347,12 @@ func (r *Runtime) reconcile(ctx context.Context, boot bool) error {
 	defer done()
 	s, pending, err := r.snapshotState(ctx)
 	if err != nil {
+		// Expiry can interrupt the post-publish wakeup while it waits for
+		// stateMu. No kernel mutation has started. The expiry worker has
+		// queued a fresh reconciliation against the new durable binding.
+		if errors.Is(err, context.Canceled) && errors.Is(context.Cause(ctx), errRestricted) {
+			return errRestricted
+		}
 		return errors.Join(errUncertain, err, r.stopKernel())
 	}
 	if !boot && len(pending) == 0 {

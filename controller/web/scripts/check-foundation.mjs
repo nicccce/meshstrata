@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import { nextTick } from 'vue'
@@ -16,12 +16,12 @@ try {
   const js = ts.transpileModule(raw, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.replace("from './seeds'", "from './seeds.mjs'").replace("from './draft-data'", "from './draft-data.mjs'").replace("from '../domain/access-environment'", "from './access-environment.mjs'")
   await writeFile(resolve(temp, `${output}.mjs`), js)
  }
- const { sanitizeQuery, createSafeReturnTo } = await import(resolve(temp, 'query.mjs'))
- const { pageRoutes } = await import(resolve(temp, 'routes.mjs'))
- const { createSeed } = await import(resolve(temp, 'seeds.mjs'))
+ const { sanitizeQuery, createSafeReturnTo } = await import(pathToFileURL(resolve(temp, 'query.mjs')).href)
+ const { pageRoutes } = await import(pathToFileURL(resolve(temp, 'routes.mjs')).href)
+ const { createSeed } = await import(pathToFileURL(resolve(temp, 'seeds.mjs')).href)
  const memory = new Map()
  globalThis.localStorage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) }
- const { decodeWorkspace, safeJson, commands, workspace, storageKey, sessionSecrets, localClientPaired } = await import(resolve(temp, 'workspace.mjs'))
+ const { decodeWorkspace, safeJson, commands, workspace, storageKey, sessionSecrets, localClientPaired } = await import(pathToFileURL(resolve(temp, 'workspace.mjs')).href)
  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', redirect: '/overview' }, ...pageRoutes.map(({ component, ...r }) => ({ ...r, component: {} })), { path: '/:pathMatch(.*)*', name: 'not-found', component: {} }] })
  const safeReturnTo = createSafeReturnTo(router.resolve)
  assert.deepEqual(sanitizeQuery('node-new', Object.fromEntries([['constructor', 'x'], ['__proto__', 'x'], ['toString', 'x']])), {})

@@ -545,7 +545,7 @@ func checkV2Base(ctx context.Context, q *dbgen.Queries, t preparedV2) error {
 func checkV2Policy(ctx context.Context, q *dbgen.Queries, b control.BundleV2, rev int64, now time.Time) error {
 	for _, p := range b.Terminal {
 		for _, t := range p.Spec.Targets {
-			if t.Spec.Type == "node_default" && !bUsesUDP(b, p.Pin) {
+			if t.Spec.Type == "node_default" {
 				continue
 			}
 			row, e := q.B06EgressEvidence(ctx, dbgen.B06EgressEvidenceParams{NodeID: string(b.NodeID), NodeRevision: rev, TargetDigest: t.Pin.Digest, DnsDigest: p.Spec.DNS.Digest})

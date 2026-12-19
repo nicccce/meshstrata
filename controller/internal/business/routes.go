@@ -21,13 +21,14 @@ type Hop struct {
 	DialIP     string                `json:"dial_ip"`
 }
 type Route struct {
-	Pin             control.Pin  `json:"pin"`
-	Name            string       `json:"name"`
-	Hops            []Hop        `json:"hops,omitempty"`
-	Egress          control.Pin  `json:"egress"`
-	EgressIsDefault bool         `json:"egress_is_default"`
-	BusinessUDP     bool         `json:"business_udp"`
-	Published       *control.Pin `json:"published"`
+	Pin                  control.Pin  `json:"pin"`
+	Name                 string       `json:"name"`
+	Hops                 []Hop        `json:"hops,omitempty"`
+	Egress               control.Pin  `json:"egress"`
+	EgressIsDefault      bool         `json:"egress_is_default"`
+	BusinessUDP          bool         `json:"business_udp"`
+	Published            *control.Pin `json:"published"`
+	PublishedBusinessUDP *bool        `json:"published_business_udp,omitempty"`
 }
 type routeWrite struct {
 	domain.Mutation
@@ -56,9 +57,11 @@ func (s *Service) listRoutes(_ http.ResponseWriter, r *http.Request) (any, error
 		rows, e := q.I03CListRoutes(r.Context(), dbgen.I03CListRoutesParams{AfterID: after, PageSize: int64(n + 1)})
 		for _, v := range rows {
 			d := Route{Pin: safePin(v.ID, v.Revision, v.DraftDigest), Name: v.Name, Egress: safePin(v.EgressID, v.EgressRevision, v.EgressDigest), EgressIsDefault: v.NodeDefault == 1, BusinessUDP: v.BusinessUdp == 1}
-			if v.ConfirmedRevision.Valid {
+			if v.ConfirmedRevision.Valid && v.RouteDigest.Valid && v.PublishedBusinessUdp.Valid {
 				p := safePin(v.ID, v.ConfirmedRevision.Int64, v.RouteDigest.String)
 				d.Published = &p
+				udp := v.PublishedBusinessUdp.Int64 == 1
+				d.PublishedBusinessUDP = &udp
 			}
 			items = append(items, d)
 			ids = append(ids, v.ID)
@@ -76,6 +79,7 @@ func (s *Service) route(ctx context.Context, p control.Pin) (Route, error) {
 	h, e := s.Routes.PublishedHead(ctx, p.ID)
 	if e == nil {
 		v.Published = &h.Pin
+		v.PublishedBusinessUDP = &h.Tail.BusinessUDP
 	}
 	return v, nil
 }

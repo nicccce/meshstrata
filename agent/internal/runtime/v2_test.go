@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"context"
+	"errors"
 	"net/netip"
 	"testing"
 	"time"
@@ -11,6 +12,34 @@ import (
 	"github.com/nicccce/meshstrata/internal/controltest"
 	"github.com/nicccce/meshstrata/internal/domain"
 )
+
+type interruptedSnapshot struct {
+	State
+	interrupt func()
+}
+
+func (s interruptedSnapshot) Load(ctx context.Context) (control.DurableState, error) {
+	s.interrupt()
+	return s.State.Load(ctx)
+}
+
+func TestExpiryInterruptsSnapshotWithoutTerminatingRuntime(t *testing.T) {
+	f := newFixture(t)
+	v2Options(f)
+	r, err := New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	r.o.State = interruptedSnapshot{State: f.store, interrupt: func() { r.interrupt(errRestricted) }}
+	if err := r.reconcile(t.Context(), false); !errors.Is(err, errRestricted) || errors.Is(err, errUncertain) {
+		t.Fatal("interrupted read was treated as a storage failure", err)
+	}
+	r.o.State = f.store
+	if err := r.reconcile(t.Context(), false); err != nil {
+		t.Fatal("next reconciliation failed", err)
+	}
+}
 
 func v2Options(f *fixture) {
 	f.opts.EnableV2 = true
@@ -113,7 +142,8 @@ func TestV2RuntimeOfflineExpiryUsesRealOriginAndNoResurrection(t *testing.T) {
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatal("v2 expiry did not reconcile")
+			t.Fatalf("v2 expiry did not reconcile: active=%t urgent=%t running=%t tombstones=%d results=%d verified=%t",
+				r.available(), r.urgent.Load(), f.kernel.running.Load(), len(state.Tombstones), len(state.Outbox), state.Checkpoint.Verified != nil)
 		}
 		time.Sleep(20 * time.Millisecond)
 	}

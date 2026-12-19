@@ -283,7 +283,9 @@
             "ss2022",
             "trojan",
             "vless",
-            "hysteria2"
+            "hysteria2",
+            "tuic",
+            "anytls"
           ]
         },
         "cipher": {

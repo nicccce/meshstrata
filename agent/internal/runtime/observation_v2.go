@@ -281,16 +281,20 @@ func (r *Runtime) checkObservedSocket(ctx context.Context, s control.PinnedSocke
 			e.Port = 1
 		}
 	}
-	if s.Protocol == domain.Trojan || s.Protocol == domain.Hysteria2 {
+	switch s.Protocol {
+	case domain.Trojan, domain.Hysteria2, domain.AnyTLS:
 		e.Cipher = ""
 		e.UUID = ""
-	}
-	if s.Protocol == domain.VLESS {
+	case domain.TUIC:
+		e.Cipher = ""
+	case domain.VLESS:
 		e.Cipher = ""
 		e.Password = ""
-	}
-	if s.Protocol == domain.SS2022 {
+	case domain.SS2022:
 		e.UUID = ""
+		e.BusinessUDP = s.Spec.Transport == "tcp_udp"
+	default:
+		return ErrUnavailable
 	}
 	for _, item := range []struct {
 		ref *control.LocalMaterial

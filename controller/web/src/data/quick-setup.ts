@@ -23,7 +23,7 @@ export type SetupStatusWire = {
   issue?: { code: string }; observed_at: string | null; expires_at: string | null
   prepared: { allowed_next_nodes?: ID[]; preparation: PreparationWire; hop: PreparedRealityHop } | null
 }
-export interface DualRealityChoices { ingress: PreparedRealityHop; exit: PreparedRealityHop; egress: PinWire; business_udp: false }
+export interface DualRealityChoices { ingress: PreparedRealityHop; exit: PreparedRealityHop; egress: PinWire; business_udp: boolean }
 export const quickSetupAvailable = false as const
 export function requireQuickSetup(): never { throw new APIError({ code: 'NODE_SETUP_NOT_IMPLEMENTED' },501) }
 

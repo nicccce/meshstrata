@@ -9,6 +9,7 @@ import (
 )
 
 const dnsPath = "/preferences/dns"
+const udpPolicy = "meshstrata-udp"
 
 type dnsConfig struct {
 	Enable         bool                `json:"enable"`
@@ -85,6 +86,17 @@ func (p *plan) compileRules(s stage3.ClientSnapshot) error {
 	// have different destinations, ordered providers preserve the traffic
 	// rules' first-match semantics, including keywords and pinned sets.
 	ordered := needsOrderedDNS(s.Profile.Spec.Rules)
+	// A subscription can opt out on a UDP-capable route. Some transports
+	// always accept UDP, and Mihomo can skip a disabled proxy and continue
+	// to a later DIRECT rule. Preserve the same first match, replacing only
+	// proxy targets with REJECT. Keep legacy TCP-only profiles unchanged.
+	guardUDP := false
+	for _, entry := range s.Entries {
+		guardUDP = guardUDP || !prefs.BusinessUDP && entry.Route.Tail.BusinessUDP
+	}
+	if guardUDP {
+		p.preview.Rules = append(p.preview.Rules, "SUB-RULE,(NETWORK,udp),"+udpPolicy)
+	}
 	sets := map[string]string{}
 	var lastTarget, lastProvider string
 	for i, r := range s.Profile.Spec.Rules {
@@ -92,18 +104,15 @@ func (p *plan) compileRules(s stage3.ClientSnapshot) error {
 		if !ok {
 			return p.block("/profile/rules", r, domain.NotFound)
 		}
-		line := r.Kind + "," + r.Value + "," + t
+		predicate := r.Kind + "," + r.Value
 		switch r.Kind {
 		case "IP-CIDR", "IP-CIDR6", "GEOIP", "DST-PORT", "SRC-PORT", "NETWORK":
 			// These predicates apply to connections. They cannot select a
 			// resolver before the address, port or protocol is known.
 			p.issue("/profile/rules", r, dnsNotInferred)
-			if r.NoResolve {
-				line += ",no-resolve"
-			}
 		case "MATCH":
 			p.dns.Business = upstreams(t)
-			line = "MATCH," + t
+			predicate = "MATCH"
 		case "RULE-SET":
 			name, seen := sets[r.Value]
 			if !seen {
@@ -116,7 +125,7 @@ func (p *plan) compileRules(s stage3.ClientSnapshot) error {
 				p.dns.Policy["rule-set:"+name] = upstreams(t)
 				lastProvider = ""
 			}
-			line = "RULE-SET," + name + "," + t
+			predicate = "RULE-SET," + name
 		case "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "GEOSITE":
 			key, behavior := r.Value, "domain"
 			if r.Kind == "DOMAIN-SUFFIX" {
@@ -138,7 +147,18 @@ func (p *plan) compileRules(s stage3.ClientSnapshot) error {
 				p.extras[lastProvider] = provider
 			}
 		}
-		p.preview.Rules = append(p.preview.Rules, line)
+		suffix := ""
+		if r.NoResolve {
+			suffix = ",no-resolve"
+		}
+		p.preview.Rules = append(p.preview.Rules, predicate+","+t+suffix)
+		if guardUDP {
+			udpTarget := "REJECT"
+			if t == "DIRECT" {
+				udpTarget = "DIRECT"
+			}
+			p.udpRules = append(p.udpRules, predicate+","+udpTarget+suffix)
+		}
 	}
 	return nil
 }
