@@ -1,13 +1,25 @@
-# Meshstrata v0.1.0 Release Notes
+# Meshstrata v0.1.0 正式版
 
-**发布日期**：2026-12-17  
-**基线对比**：`v0.1.0-rc.2` → `v0.1.0`
+2026-12-20 · Linux amd64 · 相较 `v0.1.0-rc.3`
 
-`v0.1.0` 聚焦「**开箱即用**」的部署与日常使用体验，围绕**规则与配置生成逻辑优化**、**节点一键安装与卸载闭环**以及**控制台前端交互与文案全面重构**三部分完成交付。
+本版提供一套可直接部署的 Controller、节点安装器、Agent 与 Mihomo v1.19.33，新增节点流量预算、定时脚本和协议选项。
+
+**升级前请停服备份完整数据目录。** 首次启动会将数据库升级到 021。回退时需要同时恢复旧程序和升级前的快照。早期同名试打包文件已更新，请重新校验外层归档，保持 Controller 与节点包配套。
+
+## 节点监测和定时脚本
+
+- 在「节点 → 节点详情」按网卡设置计费方向、月额度、预警线和重置日。支持手动校准与脚本回写，达到额度后仍继续转发。
+- 在「运行记录 → 定时脚本」上传 Python 或 Shell 文件。Controller 支持手动或定时执行，保留每个任务最近 20 次记录。JSON 可呈现为状态、进度条、趋势图和表格。部署包内提供只读示例 `examples/traffic-budget.py`。
+- 脚本执行和联网默认关闭。开启需 Docker 或 Podman，运营商 API 还需单独授权联网。停机由管理员编写的脚本调用运营商接口完成。先用只读凭据测试。
+
+## 协议和节点管理
+
+- 增加 TUIC v5 和 AnyTLS。业务 UDP 需要在线路及 TUN 订阅上分别启用。升级相关 Agent 并完成端口、证书和探测配置后再开通，详见包内 `PROTOCOLS-UDP.md`。
+- 支持节点改名，简化多跳线路配置。修复节点卸载时的运行目录、权限和服务清理问题。
 
 ---
 
-## 一、规则与 Mihomo 配置生成逻辑优化
+## 规则与 Mihomo 配置生成
 
 - **开箱即用的 Mihomo 订阅生成**
   - 基于已发布线路自动组装完整客户端配置，新增 `All-Proxies` 自动测速选择、故障转移、手动选择组、`DIRECT` 直连与对应策略组。
@@ -21,10 +33,10 @@
 
 ---
 
-## 二、控制台前端开箱即用重构（Web UI）
+## 控制台
 
 - **界面排版与双语体验升级**
-  - 统一全站 12 组中英文语言包（3,143 对键通过一致性检查），消除生硬直译与晦涩术语，为 API 错误码接入友好中文/英文提示与排查指引。
+  - 统一全站中英文语言包，为 API 错误码接入中英文提示与排查指引。
   - 统一页面标题栏、空状态引导、状态徽章及人性化单位格式化（`KiB/MiB/GiB`、`B/s` 等）。
 - **折叠冗余配置，突出主流程**
   - **节点接入向导**：创建节点时区分非法 URL 与 IPv6 提示；端口配置默认「自动分配（20000–20099）」并支持切换固定端口；通过 HTTPS 域名访问控制台时自动解析并预填控制器 IPv4；第 2 步提供 3 步安装清单与 CA 指纹一键填入；节点就绪后突出显示就绪摘要与「立即去创建线路」入口。
@@ -35,8 +47,16 @@
 
 ---
 
-## 三、部署包内容
+## 安装
 
-- `meshstrata-quickstart-v0.1.0-linux-amd64.tar.gz`（含已验签 `meshstrata-controller`、`meshstrata-node.tar.gz`、`quick-controller.py`、`RELEASE-NOTES.md`、`README.md`、`NODE-UNINSTALL.md` 与 `SHA256SUMS`）
-- `meshstrata-quickstart-v0.1.0-linux-amd64.tar.gz.sha256`
-- `RELEASE-NOTES.md`
+将归档和同名 `.sha256` 文件保存在同一目录。校验通过后解压，先阅读 `quickstart/README.md`。首次安装运行 `./quick-controller.py setup`，升级请使用原数据目录。
+
+```sh
+archive=meshstrata-quickstart-v0.1.0-linux-amd64.tar.gz
+sha256sum -c "$archive.sha256" &&
+  tar -xzf "$archive" &&
+  cd quickstart &&
+  sha256sum -c SHA256SUMS
+```
+
+外层 Controller 固定了本次签名的节点归档、公钥和安装器摘要。发行包还提供 `NODE-UNINSTALL.md`、`PROTOCOLS-UDP.md`、示例和本说明。
