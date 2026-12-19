@@ -282,7 +282,8 @@ func TestUninstallPurgeCanRetryAccountFailure(t *testing.T) {
 	f.status(t, false, configDir)
 }
 
-func TestUninstallOpenRCRuntimeFilesAndSelfGroupMembership(t *testing.T) {
+// t.TempDir includes the test name in the Unix socket path (107 bytes max).
+func TestUninstallOpenRCRuntimeAndGroup(t *testing.T) {
 	f := newUninstallFixture(t, "openrc")
 	f.write(t, "/etc/group", "root:x:0:\nmeshstrata-node:x:65534:meshstrata-node\n", 0644, false)
 	f.write(t, "/run/meshstrata-node.pid", "1234\n", 0644, false)
