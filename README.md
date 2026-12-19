@@ -15,6 +15,10 @@ Linux amd64 快速部署包提供 Controller HTTPS 首装、直连子机的安�
 
 在「客户端配置 → 订阅」创建配置，选择已发布线路即可生成 Mihomo 订阅。默认提供自动选择、故障转移、手动线路和 DIRECT，支持按域名、IP 和端口分流。参阅[分流规则和 DNS 设置](documents/deployment/QUICKSTART.md#编辑分流和-dns)。
 
+当前源码支持[按节点监测月流量](documents/deployment/QUICKSTART.md#监测节点月流量)。在「节点 → 节点详情 → 月流量监测」指定公网网卡、计费方向、每月额度和重置日。节点列表展示用量进度和预警。可用运营商当前读数校准，超额后转发继续运行。已有发布包需使用新版 Controller 才有此功能。
+
+在「运行记录 → 定时脚本」可上传 Python 或 Shell 脚本，按间隔查询运营商、检查服务，在 Controller 查看 JSON 指标、趋势、表格和日志。可选用运营商读数校准流量。执行和联网默认关闭，见[启用定时脚本](documents/deployment/QUICKSTART.md#启用定时脚本)。
+
 ## 当前本地交付入口
 
 当前为 **Linux amd64 本地 RC**，不是全量 v1 或对外生产发布。管理员按目标选择入口；

@@ -22,6 +22,7 @@ import (
 	"github.com/nicccce/meshstrata/controller/internal/releases"
 	"github.com/nicccce/meshstrata/controller/internal/routes"
 	"github.com/nicccce/meshstrata/controller/internal/rules"
+	"github.com/nicccce/meshstrata/controller/internal/scripts"
 	"github.com/nicccce/meshstrata/controller/internal/secrets"
 	"github.com/nicccce/meshstrata/controller/internal/stage3"
 	"github.com/nicccce/meshstrata/controller/internal/storage"
@@ -35,6 +36,7 @@ import (
 )
 
 type secureServices struct {
+	scripts    *scripts.Service
 	logPolicy  *logpolicy.Service
 	business   *business.Service
 	admin      http.Handler
@@ -150,6 +152,7 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 		return nil, e
 	}
 	var biz *business.Service
+	var jobs *scripts.Service
 	var history *traffic.Service
 	var recordTraffic func(context.Context, domain.ID, protocol.TrafficReport) error
 	if cfg.EnableV2 {
@@ -206,6 +209,10 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	var admin http.Handler = mux
 	if cfg.EnableV2 {
 		mux.Handle("GET /api/v1/traffic/history", guard.Read(http.HandlerFunc(history.History)))
+		jobs = scripts.New(store, cipher, cfg.ScriptRuntime, cfg.ScriptNetwork)
+		jobs.Register(mux, guard)
+		mux.Handle("GET /api/v1/traffic/quotas", guard.Read(http.HandlerFunc(history.Quotas)))
+		mux.Handle("PUT /api/v1/nodes/{node_id}/traffic-quota", guard.Write(http.HandlerFunc(history.PutQuota)))
 		runtime := stage3.Runtime{DB: store}
 		targets, err := egress.NewService(stage3.EgressOptions{Runtime: runtime, Cipher: cipher})
 		if err != nil {
@@ -254,5 +261,5 @@ func composeSecureWithLocationTransport(ctx context.Context, cfg config.Controll
 	}
 	mux.Handle("/", base)
 	success = true
-	return &secureServices{logPolicy: policies, business: biz, admin: admin, node: nodes.NodeHandler(ch.Handler()), webTLS: &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{pair}, NextProtos: []string{"http/1.1"}}, nodeTLS: nodes.TLSConfig(), channel: ch, releases: publication, enrollment: nodes}, nil
+	return &secureServices{scripts: jobs, logPolicy: policies, business: biz, admin: admin, node: nodes.NodeHandler(ch.Handler()), webTLS: &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{pair}, NextProtos: []string{"http/1.1"}}, nodeTLS: nodes.TLSConfig(), channel: ch, releases: publication, enrollment: nodes}, nil
 }

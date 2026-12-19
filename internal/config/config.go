@@ -42,6 +42,8 @@ type Agent struct {
 	Runtime *AgentRuntime `json:"runtime,omitempty"`
 }
 type ControllerSecure struct {
+	ScriptRuntime        string            `json:"script_runtime,omitempty"`
+	ScriptNetwork        bool              `json:"script_network,omitempty"`
 	EnableV2             bool              `json:"enable_v2,omitempty"`
 	PublicOrigin         string            `json:"public_origin,omitempty"`
 	EgressProbes         []netip.AddrPort  `json:"egress_probes,omitempty"`
@@ -151,6 +153,9 @@ func LoadController(path string) (Controller, error) {
 	}
 	if cfg.Secure != nil {
 		s := cfg.Secure
+		if (s.ScriptRuntime != "" && (s.ScriptRuntime != "docker" && s.ScriptRuntime != "podman" || !s.EnableV2)) || (s.ScriptNetwork && s.ScriptRuntime == "") {
+			return cfg, errors.New("scripts require V2 and a docker or podman runtime")
+		}
 		if s.BootstrapLoopback && !ip.IsLoopback() {
 			return cfg, errors.New("bootstrap_loopback requires a loopback listen_address")
 		}

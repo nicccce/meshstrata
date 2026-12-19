@@ -22,6 +22,22 @@ const adminPath = new RegExp(`^/api/v1/(?:(?:system|capabilities|settings/locati
 export function controlledPath(path: string, method: Method): string {
   if (typeof path !== 'string' || path.length > 2048 || /[\\#\x00-\x20]/.test(path)) return argument()
   const [base, query, extra] = path.split('?')
+  if (base === '/api/v1/scripts') return method === 'GET' && query === undefined ? path : argument()
+  if (/^\/api\/v1\/scripts\/script_[0-9a-f]{32}(?:\/(?:run|cancel))?$/.test(base!)) {
+    const methods = /\/(?:run|cancel)$/.test(base!) ? ['POST'] : ['GET', 'PUT', 'DELETE']
+    return methods.includes(method) && query === undefined ? path : argument()
+  }
+  if (base === '/api/v1/traffic/quotas') {
+    if (method !== 'GET' || extra !== undefined || !query) return argument()
+    const params = new URLSearchParams(query)
+    const ids = params.getAll('node_id')
+    if (ids.length < 1 || ids.length > 25 || params.size !== ids.length || new Set(ids).size !== ids.length ||
+        !ids.every(id => /^node_[a-f0-9]{32}$/.test(id))) return argument()
+    return path
+  }
+  if (/^\/api\/v1\/nodes\/node_[a-f0-9]{32}\/traffic-quota$/.test(base!)) {
+    return method === 'PUT' && query === undefined ? path : argument()
+  }
   if (base === '/api/v1/egress-policies/default') return method === 'POST' && query === undefined ? path : argument()
   if (base === '/api/v1/traffic/history') {
     if (method !== 'GET' || extra !== undefined || !query) return argument()

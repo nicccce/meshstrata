@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import LiveNodeLogs from './LiveNodeLogs.vue'
 import LiveTrafficHistory from './LiveTrafficHistory.vue'
+import LiveScripts from './LiveScripts.vue'
 import { RouterLink } from 'vue-router'
 import { useB11, useCursor } from '../../data/b11/ui'
 import LiveFrame from '../subscriptions/LiveFrame.vue'
@@ -18,6 +19,9 @@ const { data, number, previous } = list
 const route = useRoute(), { t, te } = useI18n()
 const showingLogs = computed(() => route.query.tab === 'logs')
 const showingUsage = computed(() => route.query.tab === 'usage')
+const hasScripts = computed(() => ui.context.capabilities.preparation)
+const showingScripts = computed(() => hasScripts.value && route.query.tab === 'scripts')
+const showingTasks = computed(() => !showingScripts.value && !showingLogs.value && !showingUsage.value)
 
 const taskKindLabel = (kind: string) => {
   const key = `features.activity.kinds.${kind}`
@@ -28,20 +32,22 @@ const taskStateLabel = (state: string) => {
   return te(key) ? t(key) : state
 }
 
-watch([showingLogs, showingUsage], ([logs, usage]) => {
-  if (!logs && !usage && !data.value) void list.load()
+watch(showingTasks, active => {
+  if (active && !data.value) void list.load()
 }, { immediate: true })
 </script>
 <template>
-  <LiveFrame :title="t('features.activity.ActivityPage.title')" :busy="!showingLogs && !showingUsage && busy" :error="showingLogs || showingUsage ? undefined : error" :notice="notice">
+  <LiveFrame :title="t('features.activity.ActivityPage.title')" :busy="showingTasks && busy" :error="showingTasks ? error : undefined" :notice="notice">
     <nav class="tabs-bar" :aria-label="t('features.activity.ActivityPage.title')">
-      <RouterLink :aria-current="!showingLogs && !showingUsage ? 'page' : undefined" :to="{ name: 'activity', query: { tab: 'releases' } }">{{ t('features.activity.tabs.releases') }}</RouterLink>
+      <RouterLink :aria-current="showingTasks ? 'page' : undefined" :to="{ name: 'activity', query: { tab: 'releases' } }">{{ t('features.activity.tabs.releases') }}</RouterLink>
       <RouterLink :aria-current="showingLogs ? 'page' : undefined" :to="{ name: 'activity', query: { tab: 'logs' } }">{{ t('features.activity.tabs.logs') }}</RouterLink>
       <RouterLink :aria-current="showingUsage ? 'page' : undefined" :to="{ name: 'activity', query: { tab: 'usage' } }">{{ t('features.activity.tabs.usage') }}</RouterLink>
+      <RouterLink v-if="hasScripts" :aria-current="showingScripts ? 'page' : undefined" :to="{ name: 'activity', query: { tab: 'scripts' } }">{{ t('features.activity.scripts.title') }}</RouterLink>
     </nav>
 
     <LiveNodeLogs v-if="showingLogs" />
     <LiveTrafficHistory v-else-if="showingUsage" />
+    <LiveScripts v-else-if="showingScripts" />
     <template v-else>
       <div class="pager-wrap">
         <LivePager :page="number" :previous="previous" :next="!!data?.next_cursor" :busy="busy" @previous="list.back" @next="list.next" @refresh="list.refresh" />

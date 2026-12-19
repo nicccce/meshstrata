@@ -26,6 +26,7 @@ import { useB10Action, useB10Mutation } from '../routes/live'
 import LiveFeedback from '../routes/LiveFeedback.vue'
 import LiveNodeMetadata from './LiveNodeMetadata.vue'
 import LiveNodeResources from './LiveNodeResources.vue'
+import LiveTrafficQuota from './LiveTrafficQuota.vue'
 import LiveNodeProtocols from './LiveNodeProtocols.vue'
 import NodeRemoval from '../node-detail/NodeRemoval.vue'
 
@@ -547,6 +548,7 @@ onBeforeUnmount(() => { clearInterval(timer); clearSecret() })
         <div class="actions"><NButton :disabled="a.busy.value" @click="credential(pendingCredential?.kind || 'create', true)">{{ l('replayCredential') }}</NButton></div>
       </NAlert>
 
+      <LiveTrafficQuota v-if="nodeId && node && a.context.capabilities.preparation" :key="nodeId + '-quota'" :node-id="nodeId" />
       <form v-if="!nodeId" class="panel" @submit.prevent="create">
         <h2>{{ l('basics') }}</h2>
         <div class="field-grid">

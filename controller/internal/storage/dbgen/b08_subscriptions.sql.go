@@ -1152,7 +1152,12 @@ type B08SetPublishStateParams struct {
 }
 
 func (q *Queries) B08SetPublishState(ctx context.Context, arg B08SetPublishStateParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, b08SetPublishState, arg.Next, arg.RouteJson, arg.ID, arg.Expected)
+	result, err := q.db.ExecContext(ctx, b08SetPublishState,
+		arg.Next,
+		arg.RouteJson,
+		arg.ID,
+		arg.Expected,
+	)
 	if err != nil {
 		return 0, err
 	}

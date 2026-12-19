@@ -20,6 +20,7 @@ async function run() {
     const page = await browser.newPage({ locale:'zh-CN', viewport:{width:1360,height:860} })
     page.setDefaultTimeout(30000)
     let loggedIn = false, attempts = 0, removed = 0
+    let quota = { node_id: nodeId, revision: 1, interfaces: ['eth0', 'lo'], policy: null, usage: null }
     const errors = []
     let planned, generatedProfile, generatedSubscription, saved
     let profileWrites = 0, reads = 0
@@ -58,6 +59,24 @@ async function run() {
         return send({contract:'meshstrata.setup.v1',node_id:nodeId,node_revision:1,plan,expires_at:expires,choices:planned})
       }
       if (path.endsWith('/'+nodeId)) return send(node)
+      if (path.endsWith('/nodes') && url.searchParams.get('limit')==='25' && quota.revision>1) return send({items:removed?[]:[node],next_cursor:null})
+      if (path.endsWith('/traffic/quotas')) return send({items:[quota]})
+      if (path.endsWith('/traffic-quota') && req.method()==='PUT') {
+        const input = req.postDataJSON()
+        const at = '2026-12-15T12:00:00Z'
+        assert.equal(input.expected_revision, quota.revision)
+        assert.ok(req.headers()['x-csrf-token'])
+        if (!input.disable) {
+          assert.deepEqual(input.policy,{interface:'eth0',direction:'tx',limit_bytes:'500000000000',warn_percent:80,reset_day:1,utc_offset:8})
+          assert.equal(input.set_used_bytes,'425000000000')
+        }
+        quota = { ...quota, revision:quota.revision+1, policy:input.policy ?? null, usage:input.disable?null:{
+          starts_at:'2026-11-30T16:00:00Z', resets_at:'2026-12-31T16:00:00Z', as_of:at, baseline_at:at,
+          sample_count:0, expected_samples:0, baseline_bytes:input.set_used_bytes, used_bytes:input.set_used_bytes,
+          remaining_bytes:'75000000000', status:'warning',
+        }}
+        return send(quota)
+      }
       if (path.endsWith('/nodes') && req.method()==='GET' && url.searchParams.get('limit')==='200' && !removed) {
         return send({items:[
           node,
@@ -146,6 +165,34 @@ async function run() {
       await inspect('mobile-'+id)
       if (id==='detail') {
         await page.locator('#setup-summary').waitFor()
+        const monitor = page.locator('.quota')
+        await monitor.getByText('设置流量额度').click()
+        await monitor.locator('input[list]').fill('eth0')
+        await monitor.locator('label select').first().selectOption('tx')
+        await monitor.locator('#quota-limit').fill('0')
+        assert.ok(await monitor.locator('[type=submit]').isDisabled())
+        await monitor.locator('#quota-limit').fill('500')
+        await monitor.locator('#quota-reading').fill('425')
+        await inspect('mobile-quota-form')
+        await monitor.locator('[type=submit]').click()
+        await monitor.getByText('接近上限').waitFor()
+        assert.equal(await monitor.locator('progress').getAttribute('value'),'85')
+        assert.ok(await monitor.locator('h2').evaluate(el => el.getBoundingClientRect().top > 55))
+        await inspect('mobile-quota')
+        await page.setViewportSize({width:1360,height:860})
+        await monitor.scrollIntoViewIfNeeded()
+        await inspect('desktop-quota')
+        await page.goto(base+'/#/nodes')
+        await page.locator('td .meter.warning').waitFor()
+        await inspect('quota-list')
+        await page.locator('a.node-link').first().click()
+        await page.setViewportSize({width:375,height:812})
+        await monitor.getByText('调整额度').click()
+        assert.equal(await monitor.locator('#quota-reading').inputValue(),'')
+        await monitor.getByText('关闭监测并清除设置').click()
+        await monitor.getByText('设置流量额度').waitFor()
+        assert.equal(quota.policy,null)
+        await page.locator('#setup-summary').waitFor()
         assert.ok((await page.locator('#setup-summary').innerText()).includes('console.example'))
         assert.ok(!(await page.locator('#plan-advanced').evaluate(el=>el.open)))
         await page.setViewportSize({width:1360,height:860})
@@ -195,7 +242,7 @@ async function run() {
         assert.ok(await page.locator('.subscription-form .field-error').count()>=2)
         assert.equal(generatedProfile,undefined)
         await page.getByRole('button',{name:'恢复推荐 DNS'}).click()
-        await page.locator('.subscription-form input[type=checkbox]').first().check()
+        await page.locator('.subscription-form .route-row input[type=checkbox]').first().check()
         await page.getByText('查看、粘贴或编辑分流规则').click()
         await page.locator('.add-rule input').fill('docs.example')
         await page.locator('.add-rule button').click()
@@ -231,7 +278,7 @@ async function run() {
     await page.waitForURL('**/#/nodes')
     assert.equal(removed,1)
     assert.deepEqual(errors,[])
-    console.log('Console UX passed: login, onboarding, help, invalid input, mobile layouts and confirmed node removal.')
+    console.log('Console UX passed: login, onboarding, traffic quota, help, invalid input, mobile layouts and confirmed node removal.')
   } finally { await browser.close() }
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

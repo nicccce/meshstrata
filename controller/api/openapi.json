@@ -8767,6 +8767,518 @@
         }
       }
     },
+    "/api/v1/scripts": {
+      "get": {
+        "operationId": "listScripts",
+        "summary": "List scheduled checks",
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "responses": {
+          "200": {
+            "description": "Script runner configuration and job summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scripts/{id}": {
+      "get": {
+        "operationId": "getScript",
+        "summary": "Read one check and its history",
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^script_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Script source and latest twenty runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveScript",
+        "summary": "Save an idle check at the expected revision, or create with revision zero",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^script_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Script source and latest twenty runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteScript",
+        "summary": "Remove an idle check and its history",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^script_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted with history"
+          },
+          "default": {
+            "description": "Request rejected or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scripts/{id}/run": {
+      "post": {
+        "operationId": "runScript",
+        "summary": "Queue a manual check",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^script_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Script source and latest twenty runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scripts/{id}/cancel": {
+      "post": {
+        "operationId": "cancelScript",
+        "summary": "Request cancellation and pause the schedule",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^script_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Script source and latest twenty runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/traffic/quotas": {
+      "get": {
+        "operationId": "readNodeTrafficQuotas",
+        "summary": "Read monthly traffic monitors in requested node order",
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": true,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^node_[a-f0-9]{32}$"
+              },
+              "minItems": 1,
+              "maxItems": 25,
+              "uniqueItems": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current usage and settings. Recent interface names are included for single-node requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NodeTrafficQuota"
+                      },
+                      "maxItems": 25
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid quota or request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or removed node",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Traffic data unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/traffic-quota": {
+      "put": {
+        "operationId": "setNodeTrafficQuota",
+        "summary": "Configure a monthly warning or turn it off without interrupting forwarding",
+        "security": [
+          {
+            "AdminSession": [],
+            "CSRF": []
+          }
+        ],
+        "x-implemented": true,
+        "x-composition": "secure.enable_v2=true",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^node_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrafficQuotaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current node monitor after update or replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeTrafficQuota"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid quota or request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or removed node",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale revision or conflicting idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Traffic data unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/traffic/history": {
       "get": {
         "operationId": "readTrafficHistory",
@@ -13473,6 +13985,644 @@
           "entries_ok",
           "interfaces",
           "entries"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptList": {
+        "type": "object",
+        "properties": {
+          "runtime": {
+            "type": "string",
+            "enum": [
+              "",
+              "docker",
+              "podman"
+            ]
+          },
+          "network_allowed": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptSummary"
+            },
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "runtime",
+          "network_allowed",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptSummary": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "1 to 120 UTF-8 bytes"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "python",
+              "shell"
+            ]
+          },
+          "node_id": {
+            "type": "string",
+            "pattern": "^(?:node_[a-f0-9]{32})?$"
+          },
+          "sync_quota": {
+            "type": "boolean"
+          },
+          "network": {
+            "type": "boolean"
+          },
+          "interval_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^script_[a-f0-9]{32}$"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "has_secret": {
+            "type": "boolean"
+          },
+          "next_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_status": {
+            "type": "string",
+            "enum": [
+              "",
+              "ok",
+              "warning",
+              "error"
+            ]
+          },
+          "last_state": {
+            "type": "string",
+            "enum": [
+              "",
+              "queued",
+              "running",
+              "success",
+              "failed",
+              "timeout",
+              "cancelled",
+              "interrupted"
+            ]
+          },
+          "last_at": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "node_id",
+          "sync_quota",
+          "network",
+          "interval_minutes",
+          "timeout_seconds",
+          "enabled",
+          "id",
+          "revision",
+          "has_secret",
+          "next_at",
+          "last_status",
+          "last_state",
+          "last_at"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptDetail": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "1 to 120 UTF-8 bytes"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "python",
+              "shell"
+            ]
+          },
+          "node_id": {
+            "type": "string",
+            "pattern": "^(?:node_[a-f0-9]{32})?$"
+          },
+          "sync_quota": {
+            "type": "boolean"
+          },
+          "network": {
+            "type": "boolean"
+          },
+          "interval_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^script_[a-f0-9]{32}$"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "has_secret": {
+            "type": "boolean"
+          },
+          "next_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_status": {
+            "type": "string",
+            "enum": [
+              "",
+              "ok",
+              "warning",
+              "error"
+            ]
+          },
+          "last_state": {
+            "type": "string",
+            "enum": [
+              "",
+              "queued",
+              "running",
+              "success",
+              "failed",
+              "timeout",
+              "cancelled",
+              "interrupted"
+            ]
+          },
+          "last_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string",
+            "description": "Nonempty UTF-8 text, up to 32768 bytes"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptRun"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "node_id",
+          "sync_quota",
+          "network",
+          "interval_minutes",
+          "timeout_seconds",
+          "enabled",
+          "id",
+          "revision",
+          "has_secret",
+          "next_at",
+          "last_status",
+          "last_state",
+          "last_at",
+          "source",
+          "runs"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^run_[a-f0-9]{32}$"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "scheduled"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "success",
+              "failed",
+              "timeout",
+              "cancelled",
+              "interrupted"
+            ]
+          },
+          "started_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "finished_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exit_code": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": -1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "synced": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "trigger",
+          "state",
+          "started_at",
+          "finished_at",
+          "exit_code",
+          "stdout",
+          "stderr",
+          "truncated",
+          "issue",
+          "synced"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "1 to 120 UTF-8 bytes"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "python",
+              "shell"
+            ]
+          },
+          "node_id": {
+            "type": "string",
+            "pattern": "^(?:node_[a-f0-9]{32})?$"
+          },
+          "sync_quota": {
+            "type": "boolean"
+          },
+          "network": {
+            "type": "boolean"
+          },
+          "interval_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740990
+          },
+          "source": {
+            "type": "string",
+            "description": "Nonempty UTF-8 text, up to 32768 bytes"
+          },
+          "secret": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "Up to 4096 UTF-8 bytes. Omit to keep, empty string to clear."
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "node_id",
+          "sync_quota",
+          "network",
+          "interval_minutes",
+          "timeout_seconds",
+          "enabled",
+          "expected_revision",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptCommand": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "last_run_id": {
+            "type": "string",
+            "pattern": "^(?:run_[a-f0-9]{32})?$"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "last_run_id"
+        ],
+        "additionalProperties": false
+      },
+      "TrafficQuotaPolicy": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9_.-]{1,15}$"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "both",
+              "rx",
+              "tx"
+            ]
+          },
+          "limit_bytes": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Positive decimal bytes up to 9223372036854775807."
+          },
+          "warn_percent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "reset_day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          },
+          "utc_offset": {
+            "type": "integer",
+            "minimum": -12,
+            "maximum": 14,
+            "description": "Fixed UTC offset in whole hours."
+          }
+        },
+        "required": [
+          "interface",
+          "direction",
+          "limit_bytes",
+          "warn_percent",
+          "reset_day",
+          "utc_offset"
+        ],
+        "additionalProperties": false
+      },
+      "TrafficQuotaInput": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[!-~]{1,128}$"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/TrafficQuotaPolicy"
+          },
+          "set_used_bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "description": "Optional current provider reading up to 9223372036854775807 bytes. Count new deltas from the next minute."
+          },
+          "disable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "idempotency_key"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "policy"
+            ],
+            "properties": {
+              "disable": {
+                "const": false
+              }
+            }
+          },
+          {
+            "required": [
+              "disable"
+            ],
+            "properties": {
+              "disable": {
+                "const": true
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "policy"
+                  ]
+                },
+                {
+                  "required": [
+                    "set_used_bytes"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "NodeTrafficQuota": {
+        "type": "object",
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "pattern": "^node_[a-f0-9]{32}$"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "interfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9_.-]{1,15}$"
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          },
+          "policy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TrafficQuotaPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "usage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TrafficQuotaUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "node_id",
+          "revision",
+          "interfaces",
+          "policy",
+          "usage"
+        ],
+        "additionalProperties": false
+      },
+      "TrafficQuotaUsage": {
+        "type": "object",
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resets_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "baseline_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "baseline_bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,39})$"
+          },
+          "last_observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sample_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expected_samples": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "normal",
+              "warning",
+              "exhausted"
+            ]
+          },
+          "used_bytes": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,39})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remaining_bytes": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,39})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "starts_at",
+          "resets_at",
+          "as_of",
+          "sample_count",
+          "expected_samples",
+          "status",
+          "used_bytes",
+          "remaining_bytes"
         ],
         "additionalProperties": false
       },

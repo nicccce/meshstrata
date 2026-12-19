@@ -219,6 +219,24 @@ Agent 每个 UTC 分钟向现有节点 mTLS 接口 `POST /control/v1/usage/histo
 
 分钟明细保留约 48 小时，清理前在同一事务汇总进月度账本。创建以来累计按对象 ID 汇总所有已保存的样本，本月和累计行可提供该范围的最早有效记录 `recorded_since`。以前已清理及采集开始前的用量无法回填，创建以来有数据时以 `partial` 表达覆盖不确定。月初第一分钟或累计尚无样本时，响应的 `started_at` 可以等于 `ended_at`。`received_bytes` 和 `transmitted_bytes` 在网卡维度表示收发，在订阅及线路维度表示下载和上传。`sample_count` 统计有效的节点分钟读数。业务短连接可能漏计，数据用于用量比较。
 
+## Controller 定时脚本（迁移 021）
+
+启用 V2 后，`GET /api/v1/scripts` 返回运行环境、联网开关和最多 64 个任务摘要。`GET /api/v1/scripts/{id}` 另含源码及最新的 20 次运行，按入队顺序倒序排列。时间为 Unix 毫秒，尚未发生时为 0。管理员会话必需，所有写入另检查 Origin 和 CSRF。接口不返回专用凭据。
+
+`PUT /api/v1/scripts/{id}` 使用客户端生成的 `script_` 加 32 位小写十六进制 ID。创建时传 `expected_revision=0`，更新时传当前版本，保存完整配置与源码。可选字段 `secret` 省略表示保留，空串表示清除。默认只能保存未启用的任务。执行需配置 `secure.script_runtime`，联网还需同时开启 `secure.script_network` 和任务的 `network`。
+
+`POST /api/v1/scripts/{id}/run` 手动入队，`POST /api/v1/scripts/{id}/cancel` 请求取消并暂停，`DELETE /api/v1/scripts/{id}` 删除空闲任务及记录。三种操作都使用 JSON 正文 `expected_revision` 与 `last_run_id`，后者传最近一次运行 ID，没有记录时传空串。任务版本和最近运行共同防止重复入队，冲突返回 409。删除成功返回 204，其他写操作返回 200 和当前详情。取消可能仍在进行中，需再读取记录确认。脚本运行独立于 Agent 任务队列。输出及回写约定见[部署指南](../../documents/deployment/QUICKSTART.md#启用定时脚本)。
+
+## 节点月流量监测（迁移 020）
+
+启用 V2 后，管理员用 `GET /api/v1/traffic/quotas?node_id=…` 读取节点的监测设置与当前用量。可重复传入 1 至 25 个不同的节点 ID，返回的 `items` 顺序与请求一致。单节点查询还返回最近 48 小时的网卡建议。关闭监测时 `policy` 和 `usage` 为 null。初始 `revision` 为 1，独立于节点的运行配置版本。
+
+`PUT /api/v1/nodes/{node_id}/traffic-quota` 需要管理员会话和 CSRF。请求包含 `expected_revision`、`idempotency_key` 和完整 `policy`，或用 `disable: true` 清除监测设置。并发冲突和相同键不同请求返回 409，重放相同请求返回当前状态，不移动校准时间。方向 `rx` 为入站，`tx` 为出站，`both` 合计。计量范围仅限一张指定网卡。额度和可选的运营商读数 `set_used_bytes` 使用十进制字节字符串，最大值为 9223372036854775807。重置日为 1–31，按固定整小时时差 UTC−12 到 UTC+14 的当日零点计算，短月取最后一天。
+
+每分钟区间使用左开右闭的结束编号。校准值覆盖截至保存时所在分钟编号的统计，此后只累计新样本。修改计量范围或账期会取消校准，修改阈值或额度会保留校准。分钟数据清理时按网卡额外汇总最近 33 天的小时数据，校准所在小时在校准点分开汇总。未校准的 UTC+8 自然月直接复用月度账本，其他账期使用小时数据，两者均加上尚未归档的分钟样本。
+
+`sample_count` 与 `expected_samples` 表示从账期起点或校准点起的有效和应有分钟数。两者不等时可能少计。无有效样本且未校准时状态为 `unknown`，已用和剩余量均为 null。其余状态为 `normal`、`warning`（达到预警百分比）和 `exhausted`（达到额度，剩余量下限为零）。监测不影响线路和节点转发。
+
 ## V2 协议与业务 UDP（迁移 019）
 
 节点准备、线路、入口及 V2 控制面接受 `tuic`（v5）和 `anytls`。TUIC 需要 UUID 和独立密码，外层为 UDP。AnyTLS 使用密码，外层为 TCP。两者的证书引用只指向节点本地材料。

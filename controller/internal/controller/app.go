@@ -84,6 +84,12 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 	local, cancel := context.WithCancel(ctx)
 	defer cancel()
 	count := 5
+	if services.scripts != nil {
+		if err := services.scripts.Recover(local); err != nil {
+			return fmt.Errorf("recover scheduled scripts: %w", err)
+		}
+		count++
+	}
 	if services.business != nil {
 		count++
 	}
@@ -113,6 +119,9 @@ func runSecure(ctx context.Context, cfg config.Controller, store *storage.Store,
 		go func() { done <- serveUDPProbe(local, udpProbe) }()
 	}
 	go func() { done <- services.logPolicy.Run(local) }()
+	if services.scripts != nil {
+		go func() { done <- services.scripts.Run(local) }()
+	}
 	if services.business != nil {
 		go func() { done <- services.business.Run(local) }()
 	}

@@ -974,6 +974,29 @@ type NodeProtocolDefault struct {
 	OuterTransport string
 }
 
+type NodeTrafficHour struct {
+	NodeID           string
+	InterfaceName    string
+	StartSlot        int64
+	Received         int64
+	Transmitted      int64
+	ObservedSlots    int64
+	LastObservedSlot int64
+}
+
+type NodeTrafficQuota struct {
+	NodeID        string
+	Revision      int64
+	InterfaceName string
+	Direction     string
+	LimitBytes    int64
+	WarnPercent   int64
+	ResetDay      int64
+	UtcOffset     int64
+	BaselineSlot  int64
+	BaselineBytes int64
+}
+
 type PortReservation struct {
 	ID                 string
 	NodeID             string
@@ -1062,6 +1085,41 @@ type RuleProfileRevision struct {
 	Revision       int64
 	FallbackTarget string
 	SourceText     string
+}
+
+type ScriptJob struct {
+	ID              string
+	Revision        int64
+	Name            string
+	Language        string
+	NodeID          sql.NullString
+	SyncQuota       int64
+	Network         int64
+	IntervalMinutes int64
+	TimeoutSeconds  int64
+	Enabled         int64
+	NextAt          int64
+	KeyID           string
+	Payload         []byte
+	HasSecret       int64
+}
+
+type ScriptRun struct {
+	Seq          int64
+	ID           string
+	JobID        string
+	Revision     int64
+	TriggerKind  string
+	State        string
+	StartedAt    int64
+	FinishedAt   int64
+	ExitCode     sql.NullInt64
+	Stdout       string
+	Stderr       string
+	ReportStatus string
+	Truncated    int64
+	Issue        string
+	Synced       int64
 }
 
 type Setting struct {

@@ -9,6 +9,8 @@ import { useFormat } from '../../composables/useFormat'
 import { useB10Action } from '../routes/live'
 import LiveFeedback from '../routes/LiveFeedback.vue'
 import LiveLocationBatch from './LiveLocationBatch.vue'
+import QuotaMeter from './QuotaMeter.vue'
+import { useTrafficQuotas } from './useTrafficQuotas'
 import Icon from '../../components/Icon.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import PageHeader from '../../components/PageHeader.vue'
@@ -18,6 +20,8 @@ const a = useB10Action()
 const { t } = useI18n()
 const { date } = useFormat()
 const rows = shallowRef<Page<NodeSummary>>()
+const hasQuotas = computed(() => a.context.capabilities.preparation)
+const { rows: quotas, error: quotaError } = useTrafficQuotas(() => hasQuotas.value ? rows.value?.items.map(n => n.id) ?? [] : [])
 const pages = createCursorPages()
 const number = ref(1)
 const search = ref('')
@@ -75,6 +79,7 @@ onMounted(() => load())
         </div>
       </div>
 
+      <p v-if="quotaError" class="callout warning" role="alert">{{ t('features.nodes.quota.failed') }} · {{ quotaError.problem.code }}</p>
       <EmptyState v-if="rows && !rows.items.length" icon="nodes" :title="l('empty')" :body="l('emptyBody')">
         <RouterLink class="primary-link" :to="pageLocation('node-new')"><Icon name="plus" :size="16" /> {{ l('add') }}</RouterLink>
       </EmptyState>
@@ -86,6 +91,7 @@ onMounted(() => load())
               <th>{{ l('name') }}</th>
               <th>{{ l('address') }}</th>
               <th>{{ l('connection') }}</th>
+              <th v-if="hasQuotas">{{ t('features.nodes.quota.title') }}</th>
               <th>{{ l('revision') }}</th>
               <th></th>
             </tr>
@@ -104,6 +110,10 @@ onMounted(() => load())
                   <StatusBadge :status="node.control" />
                   <small>{{ t(`features.nodes.mode.${node.mode}`) }}</small>
                 </div>
+              </td>
+              <td v-if="hasQuotas">
+                <QuotaMeter v-if="quotas[node.id]" :quota="quotas[node.id]" />
+                <span v-else class="muted">—</span>
               </td>
               <td>
                 <span>r{{ node.revision }}</span>
